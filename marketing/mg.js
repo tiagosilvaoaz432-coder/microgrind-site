@@ -640,29 +640,37 @@
     });
   });
 
-  /* ---------- Plans: monthly / yearly ---------- */
+  /* ---------- Plans: billing period (Mensal, Trimestral, Semestral, Anual) ---------- */
+  // A radio group: click or Space/Enter picks; arrows move to the previous/next period, Home/End to the first/last.
+  // The cards show the period in data-period on [data-plans] (CSS hides the others).
 
   $$('[data-plans]').forEach(function (plans) {
-    var choices = $$('[data-interval-choice]', plans);
+    var choices = $$('[data-period-choice]', plans);
+    if (!choices.length) return;
     function pick(value, focus) {
-      plans.setAttribute('data-interval', value);
+      plans.setAttribute('data-period', value);
       choices.forEach(function (b) {
-        var on = b.getAttribute('data-interval-choice') === value;
+        var on = b.getAttribute('data-period-choice') === value;
         b.setAttribute('aria-checked', String(on));
         b.tabIndex = on ? 0 : -1;
         if (on && focus) b.focus();
       });
     }
     choices.forEach(function (b, i) {
-      b.addEventListener('click', function () { pick(b.getAttribute('data-interval-choice'), false); });
+      b.addEventListener('click', function () { pick(b.getAttribute('data-period-choice'), false); });
       b.addEventListener('keydown', function (e) {
-        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
+        var n = choices.length;
+        var to;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = (i + 1) % n;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = (i - 1 + n) % n;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = n - 1;
+        else return;
         e.preventDefault();
-        var next = choices[(i + 1) % choices.length];
-        pick(next.getAttribute('data-interval-choice'), true);
+        pick(choices[to].getAttribute('data-period-choice'), true);
       });
     });
-    pick(plans.getAttribute('data-interval') || 'year', false);
+    pick(plans.getAttribute('data-period') || 'year', false);
   });
 
   // Lesson

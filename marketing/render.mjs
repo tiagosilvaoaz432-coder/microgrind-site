@@ -3,7 +3,7 @@ import { headAssets, renderCookieBanner, renderFooter, renderHeader, renderInsta
 import { RETIRED_VS_SLUGS, comparePair } from './compare.mjs';
 import { CONTACT_EMAIL, DEFINITION, ORIGIN, PAIRS, WEB_APP } from './content.mjs';
 import { closingBand, pageHero, pageKind, relatedCards, tocNav } from './page-layout.mjs';
-import { FEATURED_PLAN, PLAN_COPY, PLAN_FACTS, PLAN_ORDER, annualCents, euros, planCard, pricingPair, savingsPercent, yearlyPerMonthCents } from './plans.mjs';
+import { DEFAULT_PERIOD, FEATURED_PLAN, PERIODS, PLAN_COPY, PLAN_FACTS, PLAN_ORDER, bestValuePeriod, periodSavingsPercent, planCard, pricingPair } from './plans.mjs';
 import { renderInstallGuide } from './install.mjs';
 import { pageMotionScript, renderWhoLevels } from './who.mjs';
 import { ogImageTags, ogImageUrl } from './og.mjs';
@@ -105,38 +105,92 @@ function renderFaq(block) {
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>';
 
-function planPrice(card, locale) {
-  const t = PLAN_COPY[locale];
-  const p = card.plan;
-  if (p.monthlyCents) {
-    const year = euros(yearlyPerMonthCents(p.monthlyCents), locale);
-    const month = euros(p.monthlyCents, locale);
-    const annual = euros(annualCents(p.monthlyCents), locale);
-    return `<p class="pl-price"><span class="pl-year"><b>${year}</b><small>${t.perMonth}</small></span><span class="pl-month"><b>${month}</b><small>${t.perMonth}</small></span></p>
-<p class="pl-bill"><span class="pl-year">${escapeHtml(t.billedYearly(annual))} · <em>${escapeHtml(t.save(savingsPercent(p.monthlyCents)))}</em><br>${escapeHtml(t.orMonthly(month))}</span><span class="pl-month">${escapeHtml(t.billedMonthly)}</span></p>`;
-  }
-  if (p.onceCents) {
-    return `<p class="pl-price"><b>${euros(p.onceCents, locale)}</b><small>${escapeHtml(t.once)}</small></p><p class="pl-bill">${escapeHtml(t.noRenewal)}</p>`;
-  }
-  return `<p class="pl-price"><b>${t.free}</b></p><p class="pl-bill">${escapeHtml(t.freeNote)}</p>`;
+function factItem(text, periods = '') {
+  return `<li${periods ? ` data-period="${periods}"` : ''}>${CHECK}<span>${escapeHtml(text)}</span></li>`;
 }
 
+/**
+ * The facts that depend on the billing period (how it renews, monthly credits), each tagged with the periods that
+ * show it (data-period="quarter semester year"). For every period, the visible list is the card's shared facts
+ * followed by that period's own facts, in planCard() order.
+ */
+function periodFactItems(card) {
+  const shared = card.facts.length;
+  const longest = Math.max(...PERIODS.map((period) => card.periods[period].facts.length)) - shared;
+  const items = [];
+  for (let i = 0; i < longest; i += 1) {
+    const periodsByText = new Map();
+    for (const period of PERIODS) {
+      const text = card.periods[period].facts[shared + i];
+      if (text === undefined) continue;
+      periodsByText.set(text, [...(periodsByText.get(text) ?? []), period]);
+    }
+    for (const [text, periods] of periodsByText) items.push(factItem(text, periods.join(' ')));
+  }
+  return items.join('');
+}
+
+/** Billing period choices, each with its saving against monthly; the best value carries a badge (PeriodPicker in the app). */
+function periodPicker(locale) {
+  const t = PLAN_COPY[locale];
+  const best = bestValuePeriod();
+  const radios = PERIODS.map((period) => {
+    const on = period === DEFAULT_PERIOD;
+    const save = periodSavingsPercent(period);
+    const label = [t.periods[period], save > 0 ? t.periodSaveA11y(save) : null, period === best ? t.bestValue : null].filter(Boolean).join('. ');
+    const saving = save > 0 ? `<span class="pl-period-save">${escapeHtml(t.periodSave(save))}</span>` : `<span class="pl-period-save is-base">${escapeHtml(t.noSaving)}</span>`;
+    const badge = period === best ? `<span class="pl-period-best">${escapeHtml(t.bestValue)}</span>` : '';
+    return `<button type="button" role="radio"${period === best ? ' class="is-best"' : ''} aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-label="${escapeHtml(label)}" data-period-choice="${period}"><span class="pl-period-name">${escapeHtml(t.periods[period])}</span>${saving}${badge}</button>`;
+  }).join('');
+  return `<div class="pl-periods" role="radiogroup" aria-label="${escapeHtml(t.periodLabel)}">${radios}</div>`;
+}
+
+/**
+ * One billing period of a paid card (PeriodPrice in the app): the monthly equivalent in front, the amount charged and
+ * how often, the saving and, on the best value, its badge. The badge comes last, as in the app's accessibility label,
+ * so the prices of every card stay on one line; it only wraps at « · ».
+ */
+function offerHtml(offer, locale) {
+  const t = PLAN_COPY[locale];
+  const best = offer.best ? `<p class="pl-best">${t.bestValueLong.split(' · ').map((part) => `<span>${escapeHtml(part)}</span>`).join(' · ')}</p>` : '';
+  // "(119,88 € → 47,88 €)" stays on one line.
+  const cut = offer.save ? offer.save.lastIndexOf(' (') : -1;
+  const saving = !offer.save
+    ? ''
+    : cut < 0
+      ? `<span class="pl-saving">${escapeHtml(offer.save)}</span>`
+      : `<span class="pl-saving">${escapeHtml(offer.save.slice(0, cut))} <span class="pl-nowrap">${escapeHtml(offer.save.slice(cut + 1))}</span></span>`;
+  const price = `<p class="pl-price"><span class="visually-hidden">${escapeHtml(t.equivalentA11y(offer.equivalent))}</span><span class="pl-amount" aria-hidden="true"><b>${escapeHtml(offer.equivalent)}</b><small>${escapeHtml(t.perMonth)}</small></span></p>`;
+  return `<div class="pl-offer" data-period="${offer.period}">${price}<p class="pl-bill">${escapeHtml(offer.billed)}${saving}</p>${best}</div>`;
+}
+
+/**
+ * Plan cards with the billing period picker. Every period's prices and terms are in the HTML; CSS shows the chosen
+ * one (data-period on .pl) and mg.js switches it. Without JavaScript the picker is hidden and the page shows the
+ * default period (Anual); the table further down lists every period.
+ */
 function renderPlans(block, locale) {
   const t = PLAN_COPY[locale];
   const cards = PLAN_ORDER.map((code) => {
     const card = planCard(code, locale);
     const featured = code === FEATURED_PLAN;
-    const facts = card.facts.map((f) => `<li>${CHECK}<span>${escapeHtml(f)}</span></li>`).join('');
-    const label = code === 'free' ? t.cta.free : code === 'season' ? t.cta.season : t.cta.paid(card.name);
-    const href = code === 'free' ? WEB_APP : `${WEB_APP}plans`;
+    const offers = card.periods
+      ? PERIODS.map((period) => offerHtml(card.periods[period], locale)).join('')
+      : `<div class="pl-offer"><p class="pl-price"><span class="pl-amount"><b>${escapeHtml(t.free)}</b></span></p><p class="pl-bill">${escapeHtml(t.freeNote)}</p></div>`;
+    const price = `<div class="pl-offers">${offers}</div>`;
+    const facts = card.facts.map((f) => factItem(f)).join('') + (card.periods ? periodFactItems(card) : '');
+    const label = card.periods ? t.cta.paid(card.name) : t.cta.free;
+    const href = card.periods ? `${WEB_APP}plans` : WEB_APP;
     const badge = featured ? `<span class="pl-badge">${escapeHtml(t.featured)}</span>` : '';
-    return `<li class="pl-card mg-glass${featured ? ' is-featured' : ''}" id="plano-${code}" data-spotlight>${badge}<h3>${escapeHtml(card.name)}</h3><p class="pl-tag">${escapeHtml(card.tagline)}</p>${planPrice(card, locale)}<ul class="pl-facts">${facts}</ul><a class="btn${featured ? ' btn-shine' : ' btn-ghost'}" href="${href}">${escapeHtml(label)}</a></li>`;
+    return `<li class="pl-card mg-glass${featured ? ' is-featured' : ''}" id="plano-${code}" data-spotlight>${badge}<h3>${escapeHtml(card.name)}</h3><p class="pl-tag">${escapeHtml(card.tagline)}</p>${price}<ul class="pl-facts">${facts}</ul><a class="btn${featured ? ' btn-shine' : ' btn-ghost'}" href="${href}">${escapeHtml(label)}</a></li>`;
   }).join('');
-  const save = savingsPercent(499);
-  return `<div class="pl" data-plans data-interval="year">
-<div class="pl-switch" role="radiogroup" aria-label="${escapeHtml(t.intervalLabel)}"><button type="button" role="radio" aria-checked="false" data-interval-choice="month">${escapeHtml(t.monthly)}</button><button type="button" role="radio" aria-checked="true" data-interval-choice="year">${escapeHtml(t.yearly)} <span class="pl-save">${escapeHtml(t.save(save))}</span></button></div>
+  return `<div class="pl" data-plans data-period="${DEFAULT_PERIOD}">
+${periodPicker(locale)}
+<p class="pl-intro">${escapeHtml(t.periodIntro)}</p>
+<noscript><p class="pl-intro">${escapeHtml(t.noScript)}</p></noscript>
 <ul class="pl-grid">${cards}</ul>
-<p class="pl-note">${escapeHtml(t.yearlyNote)}</p>
+<p class="pl-note">${escapeHtml(t.note)}</p>
+<p class="pl-note">${escapeHtml(t.seasonEnded)}</p>
 </div>`;
 }
 
@@ -184,10 +238,13 @@ export function collectFaqs(page) {
   return faqs;
 }
 
-/** Price range of MicroGrind's plans (EUR): Free up to the dearest monthly plan, from plans.mjs. */
+/**
+ * Price range of MicroGrind's plans (EUR), one offer per plan on sale at its monthly price: Free up to the dearest
+ * monthly plan, from plans.mjs. Passe Época is no longer sold, so it is not an offer.
+ */
 export const APP_PRICE_RANGE = {
   low: '0',
-  high: (Math.max(...PLAN_ORDER.map((code) => PLAN_FACTS[code].monthlyCents ?? PLAN_FACTS[code].onceCents ?? 0)) / 100).toFixed(2),
+  high: (Math.max(...PLAN_ORDER.map((code) => PLAN_FACTS[code].prices?.month ?? 0)) / 100).toFixed(2),
   count: PLAN_ORDER.length,
 };
 

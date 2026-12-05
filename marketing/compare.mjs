@@ -5,14 +5,15 @@
  * every MicroGrind row is ✓, the community-library row was dropped, and a price row
  * shows each app's cheapest paid plan from public sources (they vary by country and store).
  * The old /vs-* pages redirect here (see VS_REDIRECT_RULES in render.mjs).
- * MicroGrind's price comes from plans.mjs (cheapest paid plan per month: Plus on yearly billing).
+ * MicroGrind's prices come from plans.mjs (the 2026 catalog): the cheapest paid price per month is Plus on yearly
+ * billing, and Plus on monthly billing is the price without a commitment.
  */
 import { PLAN_FACTS, cheapestMonthlyCents, euros } from './plans.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
 const FROM_EN = euros(cheapestMonthlyCents(), 'en');
-const PLUS_PT = euros(PLAN_FACTS.plus.monthlyCents, 'pt');
-const PLUS_EN = euros(PLAN_FACTS.plus.monthlyCents, 'en');
+const PLUS_PT = euros(PLAN_FACTS.plus.prices.month, 'pt');
+const PLUS_EN = euros(PLAN_FACTS.plus.prices.month, 'en');
 export const COMPARE_COLUMNS = ['Quizlet', 'Knowunity', 'Gemini Notebook', 'Anki', 'Astra AI', 'MicroGrind'];
 
 export const comparePair = { pt: '/comparar/', en: '/en/compare/' };

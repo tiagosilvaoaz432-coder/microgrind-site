@@ -1,11 +1,18 @@
 /**
  * Plans and prices for the public /planos/ and /en/pricing/ pages.
- * Every number mirrors what the app's plans screen shows (components/plans/PlansOffer.tsx, creditFacts()):
- * - prices: public.plans.price_cents and docs/stripe-precos-teste.md (yearly = monthly × 12 × 0.8, rounded to the cent;
- *   the per-month figure is the yearly total ÷ 12, floored to the cent, like yearlyMonthlyEquivalent()).
+ * Every number and line mirrors the app's plans screen with the 2026 catalog (switch pricing_2026 on):
+ * components/plans/PlansOffer.tsx (creditFacts(), periodFacts()), PeriodPicker.tsx and PeriodPrice.tsx, with the
+ * copy of locales/<pt-PT|en>/plans.json (block catalog2026).
+ * - Prices: PRICES_2026 in lib/app-limits.mjs (public.plan_prices, catalog '2026'). Plus, Pro and Ultra on four
+ *   billing periods: Mensal (1 month), Trimestral (3), Semestral (6) and Anual (12). The price in front is the monthly
+ *   equivalent (amount ÷ months, floored to the cent), then the amount charged and how often, then the saving against
+ *   paying the monthly price for the same months (floored to a whole percent), like get_plan_catalog(). The page opens
+ *   on Anual, the best value, like the app.
+ * - Passe Época is no longer sold: no card, no table column, no structured data. One line in the note under the
+ *   cards says that students who have one keep it.
  * - AI credits: public.plans.credit_quota (supabase/migrations, docs/creditos-ia.md). One pool for the tutor,
- *   exercises, maps, AI exams, test plans, battles, hints, grading and podcasts. Monthly on Plus, Pro and Ultra
- *   (yearly billing too), once on Free, across the 56-day pass on Passe Época.
+ *   exercises, maps, AI exams, test plans, battles, hints, grading and podcasts. The pool comes back every month on
+ *   Plus, Pro and Ultra, whatever the billing period; Free gets it once.
  * - "Enough for": ≈ credits tutor messages (1 credit per normal-mode message) or ≈ credits ÷ mapCredits(3000)
  *   map pages (6 credits per 1 000 characters, 3 000 characters a page), like creditFacts().
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
@@ -14,31 +21,67 @@
  * seo-site.test.mjs checks this file against lib/app-limits.mjs. Change the app first, then this file.
  */
 import { featureHref } from './anchors.mjs';
-import { MAP_CREDITS_PER_1000_CHARACTERS } from '../lib/app-limits.mjs';
+import { MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PRICES_2026 } from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
-  free: { monthlyCents: null, onceCents: null, credits: 1000, creditWindow: 'once', exams: 0, examWindow: 'month', advanced: false },
-  plus: { monthlyCents: 499, onceCents: null, credits: 2000, creditWindow: 'month', exams: 3, examWindow: 'month', advanced: false },
-  pro: { monthlyCents: 999, onceCents: null, credits: 4000, creditWindow: 'month', exams: 10, examWindow: 'month', advanced: true },
-  ultra: { monthlyCents: 2499, onceCents: null, credits: 10_000, creditWindow: 'month', exams: 15, examWindow: 'month', advanced: true },
-  season: { monthlyCents: null, onceCents: 1999, credits: 6000, creditWindow: 'pass', exams: 20, examWindow: 'pass', advanced: false, durationDays: 56 },
+  free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0, advanced: false },
+  plus: { prices: PRICES_2026.plus, credits: 2000, creditWindow: 'month', exams: 3, advanced: false },
+  pro: { prices: PRICES_2026.pro, credits: 4000, creditWindow: 'month', exams: 10, advanced: true },
+  ultra: { prices: PRICES_2026.ultra, credits: 10_000, creditWindow: 'month', exams: 15, advanced: true },
 };
 
-export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra', 'season'];
+export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra'];
+export const PAID_PLANS = PLAN_ORDER.filter((code) => PLAN_FACTS[code].prices);
 export const FEATURED_PLAN = 'pro';
 export const CHARACTERS_PER_PAGE = 3000;
 
-export function annualCents(monthlyCents) {
-  return Math.round(monthlyCents * 12 * 0.8);
+/** Billing periods, in the order of the app's period picker (PERIOD_ORDER in lib/plan-catalog.logic.ts). */
+export const PERIODS = ['month', 'quarter', 'semester', 'year'];
+
+/** The period the page opens on. The app's plans screen opens on the yearly period too. */
+export const DEFAULT_PERIOD = 'year';
+
+/** Monthly equivalent of a price: amount ÷ months, floored to the cent (monthlyEquivalentCents in get_plan_catalog). */
+export function monthlyEquivalentCents(amountCents, period) {
+  return Math.floor(amountCents / PERIOD_MONTHS[period]);
 }
 
-export function yearlyPerMonthCents(monthlyCents) {
-  return Math.floor(annualCents(monthlyCents) / 12);
+/** What the same months cost at the plan's monthly price (monthlyTotalCents in get_plan_catalog). */
+export function monthlyTotalCents(prices, period) {
+  return prices.month * PERIOD_MONTHS[period];
 }
 
-export function savingsPercent(monthlyCents) {
-  const base = monthlyCents * 12;
-  return Math.floor(((base - annualCents(monthlyCents)) * 100) / base);
+/** Whole percent saved against paying monthly for the same months, floored (savingsPercent in get_plan_catalog). */
+export function savingsPercent(prices, period) {
+  if (period === 'month') return 0;
+  const total = monthlyTotalCents(prices, period);
+  return Math.max(0, Math.floor(((total - prices[period]) * 100) / total));
+}
+
+/** The largest saving any plan has on this period, shown on the period picker (periodSavingsPercent in the app). */
+export function periodSavingsPercent(period) {
+  return Math.max(0, ...PAID_PLANS.map((code) => savingsPercent(PLAN_FACTS[code].prices, period)));
+}
+
+/**
+ * The period with the lowest monthly equivalent, as a share of the monthly price averaged over the plans
+ * (bestValuePeriod in the app). It carries the «Melhor preço» badge.
+ */
+export function bestValuePeriod() {
+  let best = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const period of PERIODS) {
+    const score =
+      PAID_PLANS.reduce((sum, code) => {
+        const prices = PLAN_FACTS[code].prices;
+        return sum + monthlyEquivalentCents(prices[period], period) / prices.month;
+      }, 0) / PAID_PLANS.length;
+    if (score < bestScore) {
+      bestScore = score;
+      best = period;
+    }
+  }
+  return best;
 }
 
 /** Credits one map page uses (mapCredits(CHARACTERS_PER_PAGE) in the app). */
@@ -56,9 +99,11 @@ export function tutorMessages(credits) {
   return credits;
 }
 
-/** Cheapest paid price per month: Plus on yearly billing. */
+/** Cheapest paid price per month: the lowest monthly equivalent on sale (Plus on the yearly period). */
 export function cheapestMonthlyCents() {
-  return Math.min(...PLAN_ORDER.map((code) => PLAN_FACTS[code].monthlyCents).filter(Boolean).map(yearlyPerMonthCents));
+  return Math.min(
+    ...PAID_PLANS.flatMap((code) => PERIODS.map((period) => monthlyEquivalentCents(PLAN_FACTS[code].prices[period], period)))
+  );
 }
 
 export function euros(cents, locale) {
@@ -71,97 +116,126 @@ export function count(value, locale) {
   return locale === 'en' ? digits.replaceAll('\u202f', ',') : digits;
 }
 
+/* Lines marked "app" are the app's own copy (locales/<pt-PT|en>/plans.json, block catalog2026), word for word. */
 const PT = {
-  names: { free: 'Grátis', plus: 'Plus', pro: 'Pro', ultra: 'Ultra', season: 'Passe Época' },
+  names: { free: 'Grátis', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
   taglines: {
     free: 'Para experimentar com uma disciplina.',
     plus: 'Para estudar todas as semanas.',
     pro: 'Para várias disciplinas e o tutor avançado.',
     ultra: 'Para quem usa muito o tutor e os mapas.',
-    season: 'Para a época de exames, sem subscrição.',
   },
   featured: 'Mais escolhido',
-  monthly: 'Mensal',
-  yearly: 'Anual',
-  save: (p) => `Poupas ${p}%`,
-  intervalLabel: 'Faturação',
+  periodLabel: 'Período de faturação',
+  periods: { month: 'Mensal', quarter: 'Trimestral', semester: 'Semestral', year: 'Anual' }, // app
+  periodSave: (p) => `−${p}%`, // app
+  periodSaveA11y: (p) => `Poupas ${p}% face ao mensal`, // app
+  noSaving: 'Preço base', // app
+  bestValue: 'Melhor preço', // app
+  bestValueLong: 'Melhor preço · o mais barato por mês', // app
+  periodIntro: 'Quanto mais longo o período, menos pagas por mês. Os créditos de IA renovam todos os meses, em qualquer período.', // app
   perMonth: '/mês',
-  billedYearly: (v) => `Faturado anualmente: ${v}`,
-  orMonthly: (v) => `Ou ${v}/mês no mensal`,
-  billedMonthly: 'Renova todos os meses até cancelares',
-  renewsYearly: 'Renova todos os anos até cancelares',
-  once: 'Pagamento único · 8 semanas',
-  noRenewal: 'Um pagamento, sem renovação',
+  equivalentA11y: (v) => `Equivalente a ${v} por mês`, // app
+  billed: {
+    month: (v) => `Cobrado ${v} todos os meses`,
+    quarter: (v) => `Cobrado ${v} a cada 3 meses`,
+    semester: (v) => `Cobrado ${v} a cada 6 meses`,
+    year: (v) => `Cobrado ${v} uma vez por ano`,
+  }, // app
+  save: (p, instead, price) => `Poupas ${p}% face ao mensal (${instead} → ${price})`, // app
+  renews: {
+    month: (v) => `Renova automaticamente todos os meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do mês pago.`,
+    quarter: (v) => `Renova automaticamente a cada 3 meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago.`,
+    semester: (v) => `Renova automaticamente a cada 6 meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago.`,
+    year: (v) => `Renova automaticamente todos os anos, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.`,
+  }, // app
+  creditsMonthly: 'Os créditos de IA renovam todos os meses, não só no fim do período', // app
   free: '0\u00a0€',
   freeNote: 'Sem pagamento',
   credits: (c, w) =>
     w === 'once'
       ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
-      : w === 'pass'
-        ? `${c} créditos de IA ao longo de 8 semanas, para o tutor, exercícios, mapas e exames`
-        : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
+      : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
-  monthlyRenewal: 'Os créditos de IA renovam todos os meses, também no plano anual',
-  exams: (n, w) =>
-    n === 0
-      ? 'Sem simulações de exame com IA'
-      : w === 'pass'
-        ? `${n} simulações de exame com IA em 8 semanas`
-        : `${n} simulações de exame com IA por mês`,
+  exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   advanced: 'Modo avançado do tutor',
   base: 'Mapa da matéria, lições, flashcards, quizzes e modo exame',
-  cta: { free: 'Começar grátis', paid: (n) => `Escolher o ${n}`, season: 'Comprar o passe' },
-  yearlyNote:
-    'No anual, o preço em destaque é o total anual a dividir por 12, só para comparar. O valor cobrado é o total anual, uma vez por ano. O Passe Época não tem preço anual.',
+  cta: { free: 'Começar grátis', paid: (n) => `Escolher o ${n}` },
+  noScript: 'Mostramos os preços do período anual. Os dos outros períodos estão na tabela «O que inclui cada plano», mais abaixo.',
+  note: 'O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar. Os preços incluem IVA.',
+  seasonEnded: 'O Passe Época deixou de estar à venda. Quem já o tem mantém-no até ao fim.',
+  tableSave: (p) => `poupas ${p}%`,
+  tablePrice: {
+    month: (amount) => `${amount}/mês`,
+    quarter: (amount, monthly) => `${amount} a cada 3 meses (${monthly}/mês)`,
+    semester: (amount, monthly) => `${amount} a cada 6 meses (${monthly}/mês)`,
+    year: (amount, monthly) => `${amount} por ano (${monthly}/mês)`,
+  },
 };
 
 const EN = {
-  names: { free: 'Free', plus: 'Plus', pro: 'Pro', ultra: 'Ultra', season: 'Passe Época' },
+  names: { free: 'Free', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
   taglines: {
     free: 'To try it with one subject.',
     plus: 'To study every week.',
     pro: 'For several subjects and the advanced tutor.',
     ultra: 'For heavy use of the tutor and maps.',
-    season: 'For exam season, without a subscription.',
   },
   featured: 'Most popular',
-  monthly: 'Monthly',
-  yearly: 'Yearly',
-  save: (p) => `Save ${p}%`,
-  intervalLabel: 'Billing',
+  periodLabel: 'Billing period',
+  periods: { month: 'Monthly', quarter: 'Quarterly', semester: '6 months', year: 'Yearly' }, // app
+  periodSave: (p) => `−${p}%`, // app
+  periodSaveA11y: (p) => `You save ${p}% compared with monthly`, // app
+  noSaving: 'Base price', // app
+  bestValue: 'Best value', // app
+  bestValueLong: 'Best value · lowest price per month', // app
+  periodIntro: 'The longer the period, the less you pay per month. AI credits renew every month, on every period.', // app
   perMonth: '/month',
-  billedYearly: (v) => `Billed annually: ${v}`,
-  orMonthly: (v) => `Or ${v}/month on monthly`,
-  billedMonthly: 'Renews every month until you cancel',
-  renewsYearly: 'Renews every year until you cancel',
-  once: 'One payment · 8 weeks',
-  noRenewal: 'One payment, no renewal',
+  equivalentA11y: (v) => `Equivalent to ${v} a month`, // app
+  billed: {
+    month: (v) => `Billed ${v} every month`,
+    quarter: (v) => `Billed ${v} every 3 months`,
+    semester: (v) => `Billed ${v} every 6 months`,
+    year: (v) => `Billed ${v} once a year`,
+  }, // app
+  save: (p, instead, price) => `You save ${p}% compared with monthly (${instead} → ${price})`, // app
+  renews: {
+    month: (v) => `Renews automatically every month, for ${v}, until you cancel. If you cancel, you keep access until the end of the month you paid for.`,
+    quarter: (v) => `Renews automatically every 3 months, for ${v}, until you cancel. If you cancel, you keep access until the end of the period you paid for.`,
+    semester: (v) => `Renews automatically every 6 months, for ${v}, until you cancel. If you cancel, you keep access until the end of the period you paid for.`,
+    year: (v) => `Renews automatically every year, for ${v}, until you cancel. If you cancel, you keep access until the end of the year you paid for.`,
+  }, // app
+  creditsMonthly: 'AI credits renew every month, not only at the end of the period', // app
   free: '€0',
   freeNote: 'No payment',
   credits: (c, w) =>
     w === 'once'
       ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
-      : w === 'pass'
-        ? `${c} AI credits over 8 weeks, for the tutor, exercises, maps and exams`
-        : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
+      : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
-  monthlyRenewal: 'AI credits renew every month, on yearly billing too',
-  exams: (n, w) =>
-    n === 0
-      ? 'No AI exam simulations'
-      : w === 'pass'
-        ? `${n} AI exam simulations over 8 weeks`
-        : `${n} AI exam simulations per month`,
+  exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   advanced: 'Advanced tutor mode',
   base: 'Subject Map, lessons, flashcards, quizzes and exam mode',
-  cta: { free: 'Start for free', paid: (n) => `Choose ${n}`, season: 'Buy the pass' },
-  yearlyNote:
-    'On yearly billing, the headline price is the yearly total divided by 12, for comparison only. You are charged the yearly total once a year. Passe Época has no yearly price.',
+  cta: { free: 'Start for free', paid: (n) => `Choose ${n}` },
+  noScript: 'Showing yearly prices. The prices for the other periods are in the “What each plan includes” table further down.',
+  note: 'The price per month shown is the amount billed divided by the months in the period, for comparison only. Prices include VAT.',
+  seasonEnded: 'Passe Época is no longer sold. If you already have one, you keep it until it ends.',
+  tableSave: (p) => `save ${p}%`,
+  tablePrice: {
+    month: (amount) => `${amount}/month`,
+    quarter: (amount, monthly) => `${amount} every 3 months (${monthly}/month)`,
+    semester: (amount, monthly) => `${amount} every 6 months (${monthly}/month)`,
+    year: (amount, monthly) => `${amount} a year (${monthly}/month)`,
+  },
 };
 
 export const PLAN_COPY = { pt: PT, en: EN };
 
-/** One card's text, in the order the app's plans screen lists the facts. */
+/**
+ * One card's text, in the order the app's plans screen lists the facts. `facts` holds what every period shares;
+ * `periods` (paid plans only) holds, per billing period, the price block and the full list of facts shown when
+ * that period is chosen: the shared facts, how it renews and is cancelled, and that credits still renew monthly.
+ */
 export function planCard(code, locale) {
   const t = PLAN_COPY[locale];
   const p = PLAN_FACTS[code];
@@ -169,33 +243,51 @@ export function planCard(code, locale) {
     t.base,
     t.credits(count(p.credits, locale), p.creditWindow),
     t.equivalent(count(tutorMessages(p.credits), locale), count(mapPages(p.credits), locale)),
-    t.exams(p.exams, p.examWindow),
+    t.exams(p.exams),
   ];
   if (p.advanced) facts.push(t.advanced);
-  if (p.creditWindow === 'month') facts.push(t.monthlyRenewal);
-  return { code, name: t.names[code], tagline: t.taglines[code], facts, plan: p };
+  const periods = p.prices ? Object.fromEntries(PERIODS.map((period) => [period, periodOffer(code, period, locale, facts)])) : null;
+  return { code, name: t.names[code], tagline: t.taglines[code], facts, periods, plan: p };
+}
+
+/** A paid plan on one billing period: what PeriodPrice and periodFacts() show in the app. */
+function periodOffer(code, period, locale, sharedFacts) {
+  const t = PLAN_COPY[locale];
+  const prices = PLAN_FACTS[code].prices;
+  const charged = euros(prices[period], locale);
+  const percent = savingsPercent(prices, period);
+  const renews = t.renews[period](charged);
+  return {
+    period,
+    best: period === bestValuePeriod(),
+    equivalent: euros(monthlyEquivalentCents(prices[period], period), locale),
+    charged,
+    billed: t.billed[period](charged),
+    save: percent > 0 ? t.save(percent, euros(monthlyTotalCents(prices, period), locale), charged) : null,
+    renews,
+    facts: [...sharedFacts, renews, ...(period === 'month' ? [] : [t.creditsMonthly])],
+  };
 }
 
 /* ---------- Pricing pages (/planos/ and /en/pricing/) ---------- */
 
-
 const APP = 'https://microgrind.app/app/';
 
-function priceRow(locale) {
+const monthlyPrice = (code, locale) => euros(PLAN_FACTS[code].prices.month, locale);
+const periodPrice = (code, period, locale) => euros(PLAN_FACTS[code].prices[period], locale);
+const periodEquivalent = (code, period, locale) => euros(monthlyEquivalentCents(PLAN_FACTS[code].prices[period], period), locale);
+
+function periodRowLabel(locale, period) {
   const t = PLAN_COPY[locale];
-  return PLAN_ORDER.map((code) => {
-    const p = PLAN_FACTS[code];
-    if (p.monthlyCents) return `${euros(p.monthlyCents, locale)}${t.perMonth}`;
-    if (p.onceCents) return `${euros(p.onceCents, locale)} (${locale === 'en' ? '8 weeks' : '8 semanas'})`;
-    return t.free;
-  });
+  const save = periodSavingsPercent(period);
+  return save > 0 ? `${t.periods[period]} (${t.tableSave(save)})` : t.periods[period];
 }
 
-function yearRow(locale) {
+function priceRow(locale, period) {
+  const t = PLAN_COPY[locale];
   return PLAN_ORDER.map((code) => {
-    const p = PLAN_FACTS[code];
-    if (!p.monthlyCents) return '—';
-    return `${euros(annualCents(p.monthlyCents), locale)}${locale === 'en' ? '/year' : '/ano'}`;
+    if (!PLAN_FACTS[code].prices) return period === 'month' ? t.free : '—';
+    return t.tablePrice[period](periodPrice(code, period, locale), periodEquivalent(code, period, locale));
   });
 }
 
@@ -203,14 +295,8 @@ function creditsRow(locale) {
   return PLAN_ORDER.map((code) => {
     const p = PLAN_FACTS[code];
     const c = count(p.credits, locale);
-    if (locale === 'en') {
-      if (p.creditWindow === 'once') return `${c} (once)`;
-      if (p.creditWindow === 'pass') return `${c} over 8 weeks`;
-      return `${c} a month`;
-    }
-    if (p.creditWindow === 'once') return `${c} (uma vez)`;
-    if (p.creditWindow === 'pass') return `${c} em 8 semanas`;
-    return `${c} por mês`;
+    if (locale === 'en') return p.creditWindow === 'once' ? `${c} (once)` : `${c} a month`;
+    return p.creditWindow === 'once' ? `${c} (uma vez)` : `${c} por mês`;
   });
 }
 
@@ -224,11 +310,7 @@ function equivalentRow(locale) {
 }
 
 function examRow(locale) {
-  return PLAN_ORDER.map((code) => {
-    const p = PLAN_FACTS[code];
-    if (p.examWindow === 'pass') return locale === 'en' ? `${p.exams} over 8 weeks` : `${p.exams} em 8 semanas`;
-    return locale === 'en' ? `${p.exams} per month` : `${p.exams} por mês`;
-  });
+  return PLAN_ORDER.map((code) => (locale === 'en' ? `${PLAN_FACTS[code].exams} per month` : `${PLAN_FACTS[code].exams} por mês`));
 }
 
 function marks(locale, test) {
@@ -253,8 +335,7 @@ function planTable(locale) {
     caption: pt ? 'O que inclui cada plano da MicroGrind' : 'What each MicroGrind plan includes',
     headers: [pt ? 'Plano' : 'Plan', ...names],
     rows: [
-      [pt ? 'Preço' : 'Price', ...priceRow(locale)],
-      [pt ? 'No anual (poupas 20%)' : 'Yearly (save 20%)', ...yearRow(locale)],
+      ...PERIODS.map((period) => [periodRowLabel(locale, period), ...priceRow(locale, period)]),
       [link(locale, 'map', pt ? 'Mapa da matéria' : 'Subject Map'), ...marks(locale, () => true)],
       [link(locale, 'lessons', pt ? 'Lições' : 'Lessons'), ...marks(locale, () => true)],
       [link(locale, 'flashcards', 'Flashcards'), ...marks(locale, () => true)],
@@ -270,6 +351,8 @@ function planTable(locale) {
 
 export const pricingPair = { pt: '/planos/', en: '/en/pricing/' };
 
+const save = (period) => periodSavingsPercent(period);
+
 export const pricingPages = [
   {
     id: 'planos',
@@ -280,8 +363,7 @@ export const pricingPages = [
     ptPath: pricingPair.pt,
     enPath: pricingPair.en,
     title: 'Planos e preços | MicroGrind',
-    description:
-      'Planos da MicroGrind: Grátis, Plus (4,99 €/mês), Pro (9,99 €/mês), Ultra (24,99 €/mês) e Passe Época (19,99 €, 8 semanas). No anual poupas 20%.',
+    description: `Planos da MicroGrind: Grátis, Plus (${monthlyPrice('plus', 'pt')}/mês), Pro (${monthlyPrice('pro', 'pt')}/mês) e Ultra (${monthlyPrice('ultra', 'pt')}/mês). No anual poupas ${save('year')}%: desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
     kicker: 'Planos e preços',
     h1: 'Planos e preços',
     lede:
@@ -313,15 +395,11 @@ export const pricingPages = [
         items: [
           {
             q: 'Quanto custa a MicroGrind?',
-            a: 'Há um plano Grátis. O Plus custa 4,99 € por mês, o Pro 9,99 € por mês e o Ultra 24,99 € por mês. No anual pagas 47,90 €, 95,90 € ou 239,90 € por ano e poupas 20%. O Passe Época custa 19,99 €, num só pagamento, e dura 8 semanas.',
+            a: `Há um plano Grátis. O Plus custa ${monthlyPrice('plus', 'pt')} por mês, o Pro ${monthlyPrice('pro', 'pt')} por mês e o Ultra ${monthlyPrice('ultra', 'pt')} por mês. Nos períodos mais longos pagas menos por mês: face ao mensal, poupas ${save('quarter')}% no trimestral, ${save('semester')}% no semestral e ${save('year')}% no anual. No anual, o Plus fica a ${periodEquivalent('plus', 'year', 'pt')} por mês (${periodPrice('plus', 'year', 'pt')} por ano), o Pro a ${periodEquivalent('pro', 'year', 'pt')} por mês (${periodPrice('pro', 'year', 'pt')} por ano) e o Ultra a ${periodEquivalent('ultra', 'year', 'pt')} por mês (${periodPrice('ultra', 'year', 'pt')} por ano).`,
           },
           {
-            q: 'Como funciona o plano anual?',
-            a: 'O preço por mês mostrado no anual é o total anual a dividir por 12, só para comparar. O valor cobrado é o total anual, uma vez por ano. Os créditos de IA renovam todos os meses, também no anual.',
-          },
-          {
-            q: 'O que é o Passe Época?',
-            a: 'Um pagamento único de 19,99 € que dá 8 semanas de acesso, sem renovação. Serve para a época de exames, sem subscrição.',
+            q: 'Como funcionam o mensal, o trimestral, o semestral e o anual?',
+            a: 'Escolhes pagar todos os meses, a cada 3 meses, a cada 6 meses ou uma vez por ano. O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar: pagas o valor do período de uma vez e a subscrição renova automaticamente no fim de cada período, até cancelares. Em qualquer período, os créditos de IA renovam todos os meses, e não só no fim do período.',
           },
           {
             q: 'O que são os créditos de IA?',
@@ -329,11 +407,11 @@ export const pricingPages = [
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, também no anual. No Grátis, os créditos são para usar uma vez. No Passe Época, duram as 8 semanas.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez.',
           },
           {
             q: 'Posso cancelar?',
-            a: 'Sim. Plus, Pro e Ultra renovam até cancelares. Gere a subscrição no ecrã Planos da app. O Passe Época não renova.',
+            a: 'Sim. O Plus, o Pro e o Ultra renovam automaticamente até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago. Gere a subscrição no ecrã Planos da app.',
           },
           {
             q: 'Onde compro um plano?',
@@ -353,8 +431,7 @@ export const pricingPages = [
     ptPath: pricingPair.pt,
     enPath: pricingPair.en,
     title: 'Plans and pricing | MicroGrind',
-    description:
-      'MicroGrind plans: Free, Plus (€4.99/month), Pro (€9.99/month), Ultra (€24.99/month) and Passe Época (€19.99, 8 weeks). Save 20% on yearly billing.',
+    description: `MicroGrind plans: Free, Plus (${monthlyPrice('plus', 'en')}/month), Pro (${monthlyPrice('pro', 'en')}/month) and Ultra (${monthlyPrice('ultra', 'en')}/month). Save ${save('year')}% on yearly billing: from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
     kicker: 'Plans and pricing',
     h1: 'Plans and pricing',
     lede:
@@ -386,15 +463,11 @@ export const pricingPages = [
         items: [
           {
             q: 'How much does MicroGrind cost?',
-            a: 'There is a Free plan. Plus is €4.99 a month, Pro €9.99 a month and Ultra €24.99 a month. On yearly billing you pay €47.90, €95.90 or €239.90 a year and save 20%. Passe Época is €19.99, one payment, for 8 weeks.',
+            a: `There is a Free plan. Plus is ${monthlyPrice('plus', 'en')} a month, Pro ${monthlyPrice('pro', 'en')} a month and Ultra ${monthlyPrice('ultra', 'en')} a month. Longer periods cost less per month: compared with monthly, you save ${save('quarter')}% on quarterly, ${save('semester')}% on 6-month and ${save('year')}% on yearly billing. On yearly billing, Plus works out at ${periodEquivalent('plus', 'year', 'en')} a month (${periodPrice('plus', 'year', 'en')} a year), Pro at ${periodEquivalent('pro', 'year', 'en')} a month (${periodPrice('pro', 'year', 'en')} a year) and Ultra at ${periodEquivalent('ultra', 'year', 'en')} a month (${periodPrice('ultra', 'year', 'en')} a year).`,
           },
           {
-            q: 'How does yearly billing work?',
-            a: 'The monthly price shown on yearly billing is the yearly total divided by 12, for comparison only. You are charged the yearly total once a year. AI credits renew every month, on yearly billing too.',
-          },
-          {
-            q: 'What is Passe Época?',
-            a: 'A one-off payment of €19.99 for 8 weeks of access, with no renewal. It is meant for exam season, without a subscription.',
+            q: 'How do monthly, quarterly, 6-month and yearly billing work?',
+            a: 'You choose to pay every month, every 3 months, every 6 months or once a year. The price per month shown is the amount billed divided by the months in the period, for comparison only: you pay the period’s amount in one go, and your subscription renews automatically at the end of each period until you cancel. On every period, AI credits renew every month, not only at the end of the period.',
           },
           {
             q: 'What are AI credits?',
@@ -402,11 +475,11 @@ export const pricingPages = [
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on yearly billing too. On Free, the credits are for one-time use. On Passe Época, they last the 8 weeks.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use.',
           },
           {
             q: 'Can I cancel?',
-            a: 'Yes. Plus, Pro and Ultra renew until you cancel. Manage your subscription on the Plans screen in the app. Passe Época does not renew.',
+            a: 'Yes. Plus, Pro and Ultra renew automatically until you cancel. If you cancel, you keep access until the end of the period you paid for. Manage your subscription on the Plans screen in the app.',
           },
           {
             q: 'Where do I buy a plan?',
