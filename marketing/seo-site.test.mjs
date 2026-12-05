@@ -10,9 +10,25 @@ import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './
 import { buildSeoSite } from './build-seo-site.mjs';
 import { NICHE_REDIRECT_RULES, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
 import { collidingAppFiles } from '../scripts/check-site-static.mjs';
-import { EXAM_SIMULATIONS, PLAN_CREDITS } from '../lib/app-limits.mjs';
+import { EXAM_SIMULATIONS, PERIOD_MONTHS, PLAN_CREDITS, PRICES_2026 } from '../lib/app-limits.mjs';
 import { FEATURE_ANCHORS } from './anchors.mjs';
-import { PLAN_FACTS, cheapestMonthlyCents, creditsPerMapPage, euros, mapPages, planCard, pricingPair } from './plans.mjs';
+import {
+  DEFAULT_PERIOD,
+  PERIODS,
+  PLAN_COPY,
+  PLAN_FACTS,
+  PLAN_ORDER,
+  bestValuePeriod,
+  cheapestMonthlyCents,
+  creditsPerMapPage,
+  euros,
+  mapPages,
+  monthlyEquivalentCents,
+  periodSavingsPercent,
+  planCard,
+  pricingPair,
+  savingsPercent,
+} from './plans.mjs';
 import { REGISTER_URL } from './content.mjs';
 import { practicePath } from './practice-page.mjs';
 import { PRACTICE_HUB, practicePages } from './practice/index.mjs';
@@ -26,7 +42,24 @@ const here = dirname(fileURLToPath(import.meta.url));
 const siteStatic = join(here, '..', 'site-static');
 const out = mkdtempSync(join(tmpdir(), 'mg-seo-'));
 
+/** The offer sold until the 2026 prices: old prices and Passe Época sales copy. Checked on every page, home included. */
+const RETIRED_OFFER = [
+  '24,99',
+  '€24.99',
+  '47,90',
+  '€47.90',
+  '95,90',
+  '€95.90',
+  '239,90',
+  '€239.90',
+  'comprar o passe',
+  'buy the pass',
+  'faturado anualmente',
+  'billed annually',
+];
+
 const DEFERRED = [
+  ...RETIRED_OFFER,
   'excerto exato',
   'excerto exacto',
   'exact passage',
@@ -157,8 +190,8 @@ try {
     const app = graph.find((node) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]).includes('SoftwareApplication'));
     assert.equal(app.offers['@type'], 'AggregateOffer', `${rel} app offers`);
     assert.equal(app.offers.lowPrice, '0', `${rel} there is a Free plan`);
-    assert.equal(app.offers.highPrice, '24.99', `${rel} dearest monthly plan`);
-    assert.equal(app.offers.offerCount, 5, rel);
+    assert.equal(app.offers.highPrice, '49.99', `${rel} dearest monthly plan (Ultra, 2026 prices)`);
+    assert.equal(app.offers.offerCount, 4, `${rel} Free, Plus, Pro and Ultra: Passe Época is no longer sold`);
     assert.equal(app.offers.priceCurrency, 'EUR', rel);
     assert.doesNotMatch(JSON.stringify(app.featureList), /5 a 25|5–25|Battles entre|between students|streaks|Mini-li/, `${rel} feature list matches the app`);
     assert.ok(app.featureList.length >= 8, rel);
@@ -452,6 +485,11 @@ try {
     assert.equal(prices.at(-1), page.locale === 'pt' ? 'Grátis · pago desde 3,99\u00a0€/mês' : 'Free · paid from €3.99/month');
     assert.doesNotMatch(html, /4 € por mês|€4 a month|5 a 25|5–25/);
     assert.match(html, page.locale === 'pt' ? /Há um plano Grátis/ : /There is a Free plan/);
+    // The cheapest price per month is Plus yearly; without a commitment, Plus monthly (2026 prices).
+    assert.ok(
+      html.includes(page.locale === 'pt' ? 'começam em 3,99\u00a0€/mês (Plus, no anual) ou 9,99\u00a0€ no mensal' : 'start at €3.99/month (Plus, billed yearly) or €9.99 billed monthly'),
+      `${page.path} names the 2026 Plus prices`
+    );
     assert.match(html, /https:\/\/quizlet\.com\/upgrade/);
     assert.doesNotMatch(html, /Studingo|N\/D|N\/A/);
     assert.equal((html.match(/<summary>/g) ?? []).length, 5, page.path);
@@ -764,46 +802,243 @@ try {
   assert.equal(existsSync(join(siteStatic, 'direito', 'index.html')), false);
   assert.equal(existsSync(join(siteStatic, 'en', 'law', 'index.html')), false);
 
-  // Pricing page: numbers match the app, both languages are paired, every card renders.
+  // Pricing pages: the 2026 catalog the app sells (public.plan_prices, catalog 2026), on four billing periods,
+  // opening on Anual. Amount charged in cents with VAT, the monthly equivalent shown in front (amount ÷ months,
+  // floored to the cent) and the saving against paying monthly for the same months (floored).
+  const CATALOG_2026 = {
+    plus: { month: 999, quarter: 2397, semester: 3594, year: 4788 },
+    pro: { month: 1999, quarter: 4797, semester: 7194, year: 9588 },
+    ultra: { month: 4999, quarter: 11997, semester: 17994, year: 23988 },
+  };
+  const PER_MONTH_2026 = {
+    plus: { month: 999, quarter: 799, semester: 599, year: 399 },
+    pro: { month: 1999, quarter: 1599, semester: 1199, year: 799 },
+    ultra: { month: 4999, quarter: 3999, semester: 2999, year: 1999 },
+  };
+  const SAVING_2026 = { month: 0, quarter: 20, semester: 40, year: 60 };
+  assert.deepEqual(PRICES_2026, CATALOG_2026, 'lib/app-limits.mjs holds the 2026 price table');
+  assert.deepEqual(PERIOD_MONTHS, { month: 1, quarter: 3, semester: 6, year: 12 });
+  assert.deepEqual(PERIODS, ['month', 'quarter', 'semester', 'year'], 'Mensal, Trimestral, Semestral and Anual, in that order');
+  assert.deepEqual(PLAN_ORDER, ['free', 'plus', 'pro', 'ultra'], 'Passe Época is no longer sold');
+  assert.deepEqual(Object.keys(PLAN_FACTS), PLAN_ORDER);
+  assert.deepEqual(Object.keys(PLAN_CREDITS), PLAN_ORDER, 'lib/app-limits.mjs lists the plans the site shows');
   for (const [code, plan] of Object.entries(PLAN_FACTS)) {
     assert.equal(plan.credits, PLAN_CREDITS[code], `${code} AI credits match the app`);
     assert.equal(plan.exams, EXAM_SIMULATIONS[code], `${code} exam simulations match the app`);
+    assert.deepEqual(plan.prices, CATALOG_2026[code] ?? null, `${code} prices are the 2026 catalog`);
   }
+  for (const [code, prices] of Object.entries(CATALOG_2026)) {
+    for (const period of PERIODS) {
+      assert.equal(monthlyEquivalentCents(prices[period], period), PER_MONTH_2026[code][period], `${code} ${period}: price per month`);
+      assert.equal(savingsPercent(prices, period), SAVING_2026[period], `${code} ${period}: saving against monthly`);
+    }
+  }
+  assert.deepEqual(PERIODS.map((period) => periodSavingsPercent(period)), [0, 20, 40, 60], 'saving shown on each period');
+  assert.equal(bestValuePeriod(), 'year', 'Anual is the best value');
+  assert.equal(DEFAULT_PERIOD, 'year', 'the page opens on Anual, like the app');
   assert.equal(creditsPerMapPage(), 18, 'a 3 000-character map page costs 18 credits, like mapCredits(3000)');
   assert.deepEqual(
     Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, mapPages(PLAN_FACTS[code].credits)])),
-    { free: 55, plus: 111, pro: 222, ultra: 555, season: 333 },
+    { free: 55, plus: 111, pro: 222, ultra: 555 },
     'map pages per plan, floored like the app'
   );
   assert.equal(cheapestMonthlyCents(), 399, 'cheapest paid price: Plus yearly, €3.99 a month');
-  assert.deepEqual(planCard('plus', 'pt').facts, [
+  assert.equal(euros(cheapestMonthlyCents(), 'pt'), '3,99\u00a0€');
+
+  // Card copy: the app's own words (locales/<pt-PT|en>/plans.json, block catalog2026), period by period.
+  const plusPt = planCard('plus', 'pt');
+  assert.deepEqual(plusPt.periods.year.facts, [
     'Mapa da matéria, lições, flashcards, quizzes e modo exame',
     '2\u202f000 créditos de IA por mês, para o tutor, exercícios, mapas e exames',
     'Dá para ≈ 2\u202f000 mensagens do tutor ou ≈ 111 páginas de mapa',
     '3 simulações de exame com IA por mês',
-    'Os créditos de IA renovam todos os meses, também no plano anual',
+    'Renova automaticamente todos os anos, por 47,88\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.',
+    'Os créditos de IA renovam todos os meses, não só no fim do período',
   ]);
+  assert.deepEqual(plusPt.periods.month.facts.slice(4), [
+    'Renova automaticamente todos os meses, por 9,99\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do mês pago.',
+  ]);
+  assert.deepEqual(plusPt.periods.quarter.facts.slice(4), [
+    'Renova automaticamente a cada 3 meses, por 23,97\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago.',
+    'Os créditos de IA renovam todos os meses, não só no fim do período',
+  ]);
+  assert.deepEqual(
+    PERIODS.map((period) => {
+      const offer = plusPt.periods[period];
+      return [offer.equivalent, offer.billed, offer.save, offer.best];
+    }),
+    [
+      ['9,99\u00a0€', 'Cobrado 9,99\u00a0€ todos os meses', null, false],
+      ['7,99\u00a0€', 'Cobrado 23,97\u00a0€ a cada 3 meses', 'Poupas 20% face ao mensal (29,97\u00a0€ → 23,97\u00a0€)', false],
+      ['5,99\u00a0€', 'Cobrado 35,94\u00a0€ a cada 6 meses', 'Poupas 40% face ao mensal (59,94\u00a0€ → 35,94\u00a0€)', false],
+      ['3,99\u00a0€', 'Cobrado 47,88\u00a0€ uma vez por ano', 'Poupas 60% face ao mensal (119,88\u00a0€ → 47,88\u00a0€)', true],
+    ]
+  );
+  const ultraEn = planCard('ultra', 'en');
+  assert.deepEqual(
+    PERIODS.map((period) => {
+      const offer = ultraEn.periods[period];
+      return [offer.equivalent, offer.billed, offer.save];
+    }),
+    [
+      ['€49.99', 'Billed €49.99 every month', null],
+      ['€39.99', 'Billed €119.97 every 3 months', 'You save 20% compared with monthly (€149.97 → €119.97)'],
+      ['€29.99', 'Billed €179.94 every 6 months', 'You save 40% compared with monthly (€299.94 → €179.94)'],
+      ['€19.99', 'Billed €239.88 once a year', 'You save 60% compared with monthly (€599.88 → €239.88)'],
+    ]
+  );
+  assert.deepEqual(ultraEn.periods.semester.facts.slice(-2), [
+    'Renews automatically every 6 months, for €179.94, until you cancel. If you cancel, you keep access until the end of the period you paid for.',
+    'AI credits renew every month, not only at the end of the period',
+  ]);
+  assert.ok(planCard('pro', 'en').facts.includes('Advanced tutor mode'));
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes and exam mode',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
     'Enough for ≈ 1,000 tutor messages or ≈ 55 map pages',
     'No AI exam simulations',
   ]);
-  assert.ok(planCard('season', 'pt').facts.includes('6\u202f000 créditos de IA ao longo de 8 semanas, para o tutor, exercícios, mapas e exames'));
-  assert.ok(planCard('pro', 'en').facts.includes('Advanced tutor mode'));
-  assert.equal(euros(cheapestMonthlyCents(), 'pt'), '3,99\u00a0€');
+  assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
   assert.ok(PAIRS.some((pair) => pair.pt === pricingPair.pt && pair.en === pricingPair.en));
-  for (const [rel, prices] of [
-    ['planos/index.html', ['4,99\u00a0€', '9,99\u00a0€', '24,99\u00a0€', '19,99\u00a0€', '47,90\u00a0€', '95,90\u00a0€', '239,90\u00a0€']],
-    ['en/pricing/index.html', ['€4.99', '€9.99', '€24.99', '€19.99', '€47.90', '€95.90', '€239.90']],
+
+  const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const textOf = (fragment) => decode(fragment.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  for (const [rel, locale] of [
+    ['planos/index.html', 'pt'],
+    ['en/pricing/index.html', 'en'],
   ]) {
-    const html = readFileSync(join(out, rel), 'utf8');
-    assert.equal((html.match(/class="pl-card/g) ?? []).length, 5, rel);
-    for (const price of prices) assert.ok(html.includes(price), `${rel} shows ${price}`);
+    const html = read(rel);
+    const t = PLAN_COPY[locale];
+    const money = (cents) => euros(cents, locale);
+    const start = html.indexOf('<div class="pl" data-plans');
+    const plans = html.slice(start, html.indexOf('<h2>', start));
+    // Four cards: Free, Plus, Pro and Ultra. Passe Época is not on sale.
+    const cards = Object.fromEntries(plans.split('<li class="pl-card').slice(1).map((chunk) => [chunk.match(/id="plano-(\w+)"/)[1], chunk]));
+    assert.deepEqual(Object.keys(cards), PLAN_ORDER, rel);
+    // Period picker: a labelled radio group from Mensal to Anual, opening on Anual (the best value).
+    assert.ok(plans.startsWith('<div class="pl" data-plans data-period="year">'), `${rel} opens on Anual`);
+    assert.ok(plans.includes(`<div class="pl-periods" role="radiogroup" aria-label="${t.periodLabel}">`), `${rel} labelled radio group`);
+    const radios = [
+      ...plans.matchAll(/<button type="button" role="radio"( class="is-best")? aria-checked="(true|false)" tabindex="(-?\d)" aria-label="([^"]+)" data-period-choice="(\w+)">([\s\S]*?)<\/button>/g),
+    ];
+    assert.deepEqual(radios.map((m) => m[5]), PERIODS, `${rel} four periods, in order`);
+    assert.deepEqual(radios.map((m) => m[2]), ['false', 'false', 'false', 'true'], `${rel} Anual is chosen`);
+    assert.deepEqual(radios.map((m) => m[3]), ['-1', '-1', '-1', '0'], `${rel} one tab stop`);
+    assert.deepEqual(radios.map((m) => Boolean(m[1])), [false, false, false, true], `${rel} Anual is the best value`);
+    assert.deepEqual(
+      radios.map((m) => m[4]),
+      locale === 'pt'
+        ? ['Mensal', 'Trimestral. Poupas 20% face ao mensal', 'Semestral. Poupas 40% face ao mensal', 'Anual. Poupas 60% face ao mensal. Melhor preço']
+        : ['Monthly', 'Quarterly. You save 20% compared with monthly', '6 months. You save 40% compared with monthly', 'Yearly. You save 60% compared with monthly. Best value'],
+      `${rel} spoken period names`
+    );
+    assert.deepEqual(
+      radios.map((m) => textOf(m[6])),
+      locale === 'pt'
+        ? ['Mensal Preço base', 'Trimestral −20%', 'Semestral −40%', 'Anual −60% Melhor preço']
+        : ['Monthly Base price', 'Quarterly −20%', '6 months −40%', 'Yearly −60% Best value'],
+      `${rel} period chips`
+    );
+    assert.ok(plans.includes(`<p class="pl-intro">${escapeHtml(t.periodIntro)}</p>`), `${rel} explains the periods`);
+    assert.ok(plans.includes(`<noscript><p class="pl-intro">${escapeHtml(t.noScript)}</p></noscript>`), `${rel} without JavaScript, points to the table`);
+    // Every paid card has every period: price per month in front, amount charged and how often, saving, renewal terms.
+    for (const code of ['plus', 'pro', 'ultra']) {
+      const card = cards[code];
+      for (const period of PERIODS) {
+        const offer = card.match(new RegExp(`<div class="pl-offer" data-period="${period}">([\\s\\S]*?)</div>`));
+        assert.ok(offer, `${rel} ${code} ${period} price block`);
+        const amount = money(CATALOG_2026[code][period]);
+        const perMonth = money(PER_MONTH_2026[code][period]);
+        const expectedText = [`${perMonth} ${t.perMonth}`, t.billed[period](amount)];
+        if (period !== 'month') expectedText.push(t.save(SAVING_2026[period], money(CATALOG_2026[code].month * PERIOD_MONTHS[period]), amount));
+        if (period === 'year') expectedText.push(t.bestValueLong);
+        assert.equal(textOf(offer[1].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/, '')), textOf(expectedText.join(' ')), `${rel} ${code} ${period}`);
+        assert.ok(offer[1].includes(`<span class="visually-hidden">${escapeHtml(t.equivalentA11y(perMonth))}</span>`), `${rel} ${code} ${period} spoken price`);
+        assert.match(
+          card,
+          new RegExp(`<li data-period="${period}"><svg[^>]*>[\\s\\S]*?</svg><span>${escapeRe(escapeHtml(t.renews[period](amount)))}</span></li>`),
+          `${rel} ${code} ${period} renewal and cancellation terms`
+        );
+      }
+      assert.match(
+        card,
+        new RegExp(`<li data-period="quarter semester year"><svg[^>]*>[\\s\\S]*?</svg><span>${escapeRe(escapeHtml(t.creditsMonthly))}</span></li>`),
+        `${rel} ${code}: credits renew monthly on the longer periods`
+      );
+      assert.ok(card.includes(`href="https://microgrind.app/app/plans">${escapeHtml(t.cta.paid(t.names[code]))}</a>`), `${rel} ${code} CTA`);
+    }
+    assert.match(cards.free, /<div class="pl-offer"><p class="pl-price"><span class="pl-amount"><b>(0\u00a0€|€0)<\/b><\/span><\/p>/, `${rel} Free costs nothing`);
+    assert.equal(cards.free.includes('data-period'), false, `${rel} Free has no billing period`);
+    assert.ok(cards.free.includes(`href="https://microgrind.app/app/">${escapeHtml(t.cta.free)}</a>`), `${rel} Free CTA`);
+    // Plan table: one row per period with the amount charged and the price per month of each plan.
+    const table = html.match(/<div class="compare compare-adv">[\s\S]*?<\/table><\/div>/)[0];
+    assert.deepEqual(
+      [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1]),
+      [locale === 'pt' ? 'Plano' : 'Plan', ...PLAN_ORDER.map((code) => t.names[code])],
+      `${rel} table columns`
+    );
+    const rows = [...table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th>([\s\S]*?)<\/tr>/g)].map((m) => [
+      textOf(m[1]),
+      ...[...m[2].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((cell) => textOf(cell[1])),
+    ]);
+    assert.deepEqual(
+      rows.slice(0, 4),
+      (locale === 'pt'
+        ? [
+            ['Mensal', '0 €', '9,99 €/mês', '19,99 €/mês', '49,99 €/mês'],
+            ['Trimestral (poupas 20%)', '—', '23,97 € a cada 3 meses (7,99 €/mês)', '47,97 € a cada 3 meses (15,99 €/mês)', '119,97 € a cada 3 meses (39,99 €/mês)'],
+            ['Semestral (poupas 40%)', '—', '35,94 € a cada 6 meses (5,99 €/mês)', '71,94 € a cada 6 meses (11,99 €/mês)', '179,94 € a cada 6 meses (29,99 €/mês)'],
+            ['Anual (poupas 60%)', '—', '47,88 € por ano (3,99 €/mês)', '95,88 € por ano (7,99 €/mês)', '239,88 € por ano (19,99 €/mês)'],
+          ]
+        : [
+            ['Monthly', '€0', '€9.99/month', '€19.99/month', '€49.99/month'],
+            ['Quarterly (save 20%)', '—', '€23.97 every 3 months (€7.99/month)', '€47.97 every 3 months (€15.99/month)', '€119.97 every 3 months (€39.99/month)'],
+            ['6 months (save 40%)', '—', '€35.94 every 6 months (€5.99/month)', '€71.94 every 6 months (€11.99/month)', '€179.94 every 6 months (€29.99/month)'],
+            ['Yearly (save 60%)', '—', '€47.88 a year (€3.99/month)', '€95.88 a year (€7.99/month)', '€239.88 a year (€19.99/month)'],
+          ]
+      ).map((row) => row.map(textOf)),
+      `${rel} period price rows`
+    );
+    // Meta description, FAQ and structured data state the 2026 prices; Passe Época is not offered anywhere.
+    const description = decode(html.match(/<meta name="description" content="(.*?)"/)[1]);
+    assert.ok(description.length <= 160, `${rel} description has ${description.length} characters`);
+    assert.equal(
+      textOf(description),
+      locale === 'pt'
+        ? 'Planos da MicroGrind: Grátis, Plus (9,99 €/mês), Pro (19,99 €/mês) e Ultra (49,99 €/mês). No anual poupas 60%: desde 3,99 €/mês.'
+        : 'MicroGrind plans: Free, Plus (€9.99/month), Pro (€19.99/month) and Ultra (€49.99/month). Save 60% on yearly billing: from €3.99/month.',
+      `${rel} description`
+    );
+    const graph = jsonLd(html)['@graph'];
+    const app = graph.find((node) => [node['@type']].flat().includes('SoftwareApplication'));
+    assert.deepEqual([app.offers.lowPrice, app.offers.highPrice, app.offers.offerCount], ['0', '49.99', 4], `${rel} offers`);
+    const howMuch = graph.find((node) => node['@type'] === 'FAQPage').mainEntity[0].acceptedAnswer.text;
+    for (const cents of [999, 1999, 4999, 399, 4788, 799, 9588, 23988]) assert.ok(howMuch.includes(money(cents)), `${rel} FAQ states ${money(cents)}`);
+    for (const percent of [20, 40, 60]) assert.ok(howMuch.includes(`${percent}%`), `${rel} FAQ states the ${percent}% saving`);
+    assert.doesNotMatch(JSON.stringify(graph), /Passe|[ÉéEe]poca|season|8 semanas|8 weeks/, `${rel}: structured data does not offer Passe Época`);
+    assert.equal((html.match(/Passe Época/g) ?? []).length, 1, `${rel} names Passe Época once`);
+    assert.ok(plans.includes(`<p class="pl-note">${escapeHtml(t.seasonEnded)}</p>`), `${rel}: one line for students who already have Passe Época`);
+    assert.doesNotMatch(html, /plano-season|epoca_8w|8 semanas|8 weeks|4,99|€4\.99/, `${rel} no Passe Época card and no old prices`);
     assert.ok(html.includes('href="https://microgrind.app/app/plans"'), `${rel} links to the app plans screen`);
     assert.doesNotMatch(html, /caracteres|characters|tokens/i, `${rel} no longer sells the retired character and token limits`);
-    assert.match(html, rel.startsWith('en/') ? /AI credits/ : /créditos de IA/, `${rel} sells AI credits`);
+    assert.match(html, locale === 'en' ? /AI credits/ : /créditos de IA/, `${rel} sells AI credits`);
   }
+  // Every page: no old price and no Passe Época sales copy; only the pricing pages name Passe Época (one line).
+  for (const rel of builtPages) {
+    const html = read(rel);
+    for (const phrase of RETIRED_OFFER) assert.equal(html.toLowerCase().includes(phrase), false, `${rel} still states the retired offer: ${phrase}`);
+    const named = (html.match(/Passe Época/g) ?? []).length;
+    assert.equal(named, rel === 'planos/index.html' || rel === 'en/pricing/index.html' ? 1 : 0, `${rel} names Passe Época ${named} times`);
+  }
+  // Only the chosen period shows (CSS), Anual without JS (picker hidden), 2 × 2 on phones; mg.js drives the radio group.
+  for (const period of PERIODS) {
+    assert.ok(designCss.includes(`.pl[data-period="${period}"] [data-period]:not([data-period~="${period}"])`), `mg.css shows only the chosen period (${period})`);
+  }
+  assert.ok(designCss.includes('html:not(.js) .pl-periods { display: none; }'), 'without JavaScript the period picker is hidden');
+  assert.ok(designCss.includes('@media (max-width: 560px) { .pl-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'), 'the four periods fit a phone in a 2 × 2 grid');
+  assert.ok(runtime.includes("var choices = $$('[data-period-choice]', plans);"), 'mg.js drives the period picker');
+  for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End']) assert.ok(runtime.includes(`e.key === '${key}'`), `period picker handles ${key}`);
+  assert.doesNotMatch(runtime, /data-interval/, 'the old monthly/yearly switch is gone');
 
   // Homepage: each study mode has its own anchor, and each studio tab names it.
   for (const [locale, rel] of [['pt', 'index.html'], ['en', 'en/index.html']]) {

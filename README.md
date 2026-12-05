@@ -16,12 +16,13 @@ Fontes das páginas públicas de https://microgrind.app (PT-PT e inglês). Não 
   - `404.html` — o Cloudflare Pages devolve-o com código 404 para endereços que não existem (sem ele, mostrava a página inicial com 200).
 - `deploy/site-root/` — ficheiros que só existem no site publicado (favicons, `og.png`, `logo-mark.png`).
 - `lib/ga4.mjs` — Google Analytics/pixel (só depois do consentimento). Cópia do `lib/ga4.ts` da app.
-- `lib/app-limits.mjs` — números dos planos copiados da app.
+- `lib/app-limits.mjs` — números dos planos copiados da app: créditos de IA, simulações de exame e a tabela de preços de 2026 (`public.plan_prices`, catálogo `2026`: Plus, Pro e Ultra em mensal, trimestral, semestral e anual). O `public.plans.price_cents` guarda os preços antigos de quem já pagava e nunca é a referência. O Passe Época já não se vende e não aparece no site.
+- `marketing/plans.mjs` — conteúdo de `/planos/` e `/en/pricing/`, com o texto do ecrã Planos da app (`locales/<pt-PT|en>/plans.json`, bloco `catalog2026`). A página abre no Anual; o seletor de período é um grupo de rádios em `mg.js` e, sem JavaScript, fica escondido e mostra o Anual (a tabela tem os quatro períodos).
 - `lib/attribution.mjs`, `lib/web-hit.mjs` — origem da visita (`utm_*`, guardada em `sessionStorage['mg-attr']`) e contador de visitas sem cookies (`record_web_hit`). Cópias de `lib/attribution.ts` e `lib/web-hit.ts` da app.
 - `marketing/mg-attr-boot.mjs` — script de todas as páginas: guarda a origem, junta os `utm_*` aos links para `/app/` (`href`, `data-web`, `data-ig-copy`) e conta a visita (`site` ou `mapa`). Corre sem consentimento de cookies; o GA4 e o pixel continuam à espera do «Aceitar».
 - `marketing/bundle-mg-attr.mjs` — junta os três ficheiros acima em `site-static/mg-attr.js` (IIFE, sem comentários, sem dependências).
 - `scripts/assemble-pages-site.mjs` — junta `deploy/site-root` + `site-static` + o export da app (`dist/`) na pasta enviada ao Cloudflare Pages e, se houver `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` no ambiente, injeta `window.__MG_HIT__` nas páginas (`scripts/inject-web-hit-config.mjs`).
-- `scripts/check-app-parity.mjs` — confirma que `lib/app-limits.mjs`, `lib/ga4.mjs`, `lib/attribution.mjs`, `lib/web-hit.mjs` e o aviso de cookies batem certo com a app e com as funções SQL (`private.ads_clean_*`, `record_web_hit`).
+- `scripts/check-app-parity.mjs` — confirma que `lib/app-limits.mjs`, `lib/ga4.mjs`, `lib/attribution.mjs`, `lib/web-hit.mjs` e o aviso de cookies batem certo com a app e com as funções SQL (`private.ads_clean_*`, `record_web_hit`). Os preços comparam-se com o catálogo 2026 da app: o `PRICE_CATALOG` de `supabase/functions/_shared/stripe-billing.ts` e as linhas de `public.plan_prices` nas migrações (lidas por `scripts/plan-prices.mjs`). Com uma app sem esse catálogo, a verificação falha e o site não é publicado.
 
 ## Comandos (Node.js 22.18+)
 

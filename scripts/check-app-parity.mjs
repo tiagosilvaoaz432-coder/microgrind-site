@@ -1,6 +1,9 @@
 /**
  * Confirms what the site copied from the app still matches it:
- *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, GA4 / pixel IDs);
+ *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, GA4 / pixel IDs), including the prices: PRICES_2026 against
+ *     the app's 2026 catalog, both PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts and the
+ *     public.plan_prices rows in supabase/migrations. Never against public.plans.price_cents, which keeps the
+ *     prices sold before 2026-12-05 for earlier subscribers;
  *   - lib/attribution.mjs and lib/web-hit.mjs (mg-attr.js) against the app's lib/attribution.ts and
  *     lib/web-hit.ts: constants, patterns, and the same output for a set of tricky inputs;
  *   - the cleaning rules against the SQL helpers in the app's migrations (private.ads_clamp_source,
@@ -16,12 +19,13 @@ import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { EXAM_SIMULATIONS, MAP_CREDITS_PER_1000_CHARACTERS, PLAN_CREDITS } from '../lib/app-limits.mjs';
+import { EXAM_SIMULATIONS, MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PLAN_CREDITS, PRICES_2026 } from '../lib/app-limits.mjs';
 import * as siteAttr from '../lib/attribution.mjs';
 import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
 import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
+import { planPricesFromMigrations } from './plan-prices.mjs';
 
 const appRoot = process.argv[2];
 if (!appRoot) {
@@ -59,7 +63,9 @@ const migrations = readdirSync(migrationsDir)
   .filter((name) => name.endsWith('.sql'))
   .sort()
   .map((name) => ({ name, sql: readFileSync(path.join(migrationsDir, name), 'utf8') }));
-assert.deepEqual(PLAN_CREDITS, planCreditsFromMigrations(migrations), 'AI credits per plan (public.plans.credit_quota)');
+// The site lists only the plans it shows (Free and the plans on sale); the app also keeps Passe Época for its holders.
+const shownPlans = (byPlan) => Object.fromEntries(Object.keys(PLAN_CREDITS).map((code) => [code, byPlan[code]]));
+assert.deepEqual(PLAN_CREDITS, shownPlans(planCreditsFromMigrations(migrations)), 'AI credits per plan (public.plans.credit_quota)');
 
 const uploadLimit = readFileSync(path.resolve(appRoot, 'lib/upload-limit.ts'), 'utf8');
 const mapRate = uploadLimit.match(/export function mapCredits\([^)]*\)[^{]*\{[\s\S]*?Math\.ceil\(\(characters \* (\d+)\) \/ 1000\)/);
@@ -68,8 +74,38 @@ assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, Number(mapRate[1]), 'map credits p
 
 assert.deepEqual(
   EXAM_SIMULATIONS,
-  Object.fromEntries(Object.entries(exams.EXAM_SIMULATION_ALLOWANCE).map(([code, v]) => [code, v.simulations])),
+  shownPlans(Object.fromEntries(Object.entries(exams.EXAM_SIMULATION_ALLOWANCE).map(([code, v]) => [code, v.simulations]))),
   'exam simulations'
+);
+
+// ---------- Prices (lib/app-limits.mjs PRICES_2026 ↔ the app's 2026 catalog) ----------
+const billing = await load('supabase/functions/_shared/stripe-billing.ts');
+assert.ok(
+  Array.isArray(billing.PRICE_CATALOG) && billing.PRICE_CATALOG.some((row) => row.catalog === '2026'),
+  'The app has no 2026 price catalog (PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts). The site shows the 2026 prices: publish it only with an app that sells them (switch pricing_2026).'
+);
+const byPlanAndMonths = (rows) => [...rows].sort((a, b) => a.plan.localeCompare(b.plan) || a.months - b.months);
+const sitePrices = byPlanAndMonths(
+  Object.entries(PRICES_2026).flatMap(([plan, periods]) =>
+    Object.entries(periods).map(([period, amountCents]) => ({ plan, period, months: PERIOD_MONTHS[period], amountCents, currency: 'eur' }))
+  )
+);
+const appCatalog = billing.PRICE_CATALOG.filter((row) => row.catalog === '2026').map((row) => ({
+  plan: row.planCode,
+  period: row.period,
+  months: row.months,
+  amountCents: row.amountCents,
+  currency: row.currency,
+}));
+assert.deepEqual(sitePrices, byPlanAndMonths(appCatalog), '2026 prices (PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts)');
+const appRows = planPricesFromMigrations(migrations)
+  .filter((row) => row.catalog === '2026')
+  .map((row) => ({ plan: row.plan_code, period: row.period, months: row.months, amountCents: row.amount_cents, currency: row.currency ?? 'eur' }));
+assert.deepEqual(sitePrices, byPlanAndMonths(appRows), '2026 prices (public.plan_prices in supabase/migrations)');
+assert.deepEqual(
+  Object.keys(PLAN_CREDITS).sort(),
+  ['free', ...new Set(appCatalog.map((row) => row.plan))].sort(),
+  'the site shows Free and exactly the plans the app sells'
 );
 assert.equal(GA4_MEASUREMENT_ID_PRODUCTION, ga4.GA4_MEASUREMENT_ID_PRODUCTION, 'GA4 measurement ID');
 assert.equal(GA4_CONSENT_KEY, ga4.GA4_CONSENT_KEY, 'consent key');
@@ -410,4 +446,4 @@ for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
   }
 }
 
-console.log('Site numbers, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2026 prices, attribution and counter rules, SQL helpers and cookie banner match the app.');
