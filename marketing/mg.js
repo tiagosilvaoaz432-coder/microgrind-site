@@ -689,6 +689,68 @@
     });
   });
 
+  // Chapter podcast: Ouvir plays the transcript line by line, Velocidade changes the pace.
+  $$('[data-podcast]').forEach(function (el) {
+    var lines = $$('.st-pod-line', el);
+    var fill = $('[data-pod-fill]', el);
+    var play = $('[data-pod-play]', el);
+    var label = $('[data-pod-label]', el);
+    var speedBtn = $('[data-pod-speed]', el);
+    var speeds = [];
+    try { speeds = JSON.parse(el.getAttribute('data-speeds') || '[]'); } catch (err) { speeds = []; }
+    var rates = [1, 1.25, 1.5, 2];
+    var speed = 0;
+    var heard = 0;
+    var timer = 0;
+    var playing = false;
+    function paint() {
+      lines.forEach(function (li, i) {
+        li.classList.toggle('is-heard', i < heard);
+        li.classList.toggle('is-now', playing && i === heard);
+      });
+      if (fill) fill.style.width = (lines.length ? (Math.min(heard, lines.length) / lines.length) * 100 : 0) + '%';
+    }
+    function setLabel(name) { if (label) label.textContent = el.getAttribute('data-label-' + name) || ''; }
+    function stop() {
+      window.clearTimeout(timer);
+      playing = false;
+      el.classList.remove('is-playing');
+    }
+    function finish() {
+      stop();
+      heard = lines.length;
+      paint();
+      setLabel('replay');
+    }
+    function next() {
+      timer = window.setTimeout(function () {
+        heard += 1;
+        if (heard >= lines.length) { finish(); return; }
+        paint();
+        next();
+      }, 2000 / rates[speed]);
+    }
+    play.addEventListener('click', function () {
+      if (playing) { stop(); paint(); setLabel('play'); return; }
+      if (heard >= lines.length) heard = 0;
+      if (reduced()) { finish(); return; }
+      playing = true;
+      el.classList.add('is-playing');
+      setLabel('pause');
+      paint();
+      next();
+    });
+    if (speedBtn && speeds.length) {
+      speedBtn.addEventListener('click', function () {
+        speed = (speed + 1) % Math.min(speeds.length, rates.length);
+        speedBtn.textContent = speeds[speed];
+        speedBtn.setAttribute('aria-label', (el.getAttribute('data-label-speed') || '') + ' ' + speeds[speed]);
+        if (playing) { window.clearTimeout(timer); next(); }
+      });
+    }
+    onMotionChange(function () { if (reduced() && playing) finish(); });
+  });
+
   // Flashcards
   $$('[data-cards]').forEach(function (el) {
     var deck = JSON.parse(el.getAttribute('data-deck') || '[]');

@@ -1,5 +1,8 @@
 /**
  * Study-level panel for «Para quem» / «Who it is for».
+ * The four cycles the app asks about in onboarding («Sobre os teus estudos», locales/<pt-PT|en>/onboarding.json,
+ * studies.cycles): CTeSP, licenciatura, mestrado and doutoramento. Since 9 Dec 2026 the app asks only about higher
+ * education, so the panel no longer lists ensino básico or secundário.
  * Illustrative only: not links, and not a list of degree names.
  */
 
@@ -21,28 +24,31 @@ const ICONS = {
     '<path d="M5 5.4A2.2 2.2 0 0 1 7.2 3.2H19.5v15.6H7.2A2.2 2.2 0 0 0 5 21z"></path><path d="M5 5.4A2.2 2.2 0 0 1 7.2 7.6H19.5"></path>'
   ),
   map: icon('<path d="M3 10 12 5.4 21 10 12 14.6z"></path><path d="M6.4 12v3.4c0 1.4 2.5 2.7 5.6 2.7s5.6-1.3 5.6-2.7V12"></path>'),
+  scroll: icon('<path d="M7 4.5h10.5a2 2 0 0 1 2 2V16"></path><path d="M7 4.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7"></path><path d="M9 9h7M9 12.5h5"></path><circle cx="17.5" cy="17.5" r="2.5"></circle><path d="m16.3 19.6-.8 2.4 2-1 2 1-.8-2.4"></path>'),
 };
 
 const COPY = {
   pt: {
-    listLabel: 'Níveis de ensino',
+    listLabel: 'Ciclos de estudos',
     levels: [
-      { icon: 'one', label: 'Ensino básico' },
-      { icon: 'two', label: 'Secundário' },
-      { icon: 'map', label: 'Superior' },
+      { icon: 'one', label: 'CTeSP' },
+      { icon: 'two', label: 'Licenciatura' },
+      { icon: 'map', label: 'Mestrado' },
+      { icon: 'scroll', label: 'Doutoramento' },
     ],
     note: 'Qualquer curso ou disciplina — do teu material.',
-    words: ['Biologia', 'História', 'Economia', 'Inglês'],
+    words: ['Biologia', 'História', 'Economia', 'Psicologia'],
   },
   en: {
-    listLabel: 'Levels of study',
+    listLabel: 'Degree levels',
     levels: [
-      { icon: 'one', label: 'Primary' },
-      { icon: 'two', label: 'Secondary' },
-      { icon: 'map', label: 'Higher education' },
+      { icon: 'one', label: 'Short-cycle (CTeSP)' },
+      { icon: 'two', label: 'Bachelor’s' },
+      { icon: 'map', label: 'Master’s' },
+      { icon: 'scroll', label: 'Doctorate' },
     ],
     note: 'Any course or subject — from your own material.',
-    words: ['Biology', 'History', 'Economics', 'English'],
+    words: ['Biology', 'History', 'Economics', 'Psychology'],
   },
 };
 

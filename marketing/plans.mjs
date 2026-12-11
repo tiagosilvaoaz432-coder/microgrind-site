@@ -11,8 +11,11 @@
  * - Passe Época is no longer sold: no card, no table column, no structured data. One line in the note under the
  *   cards says that students who have one keep it.
  * - AI credits: public.plans.credit_quota (supabase/migrations, docs/creditos-ia.md). One pool for the tutor,
- *   exercises, maps, AI exams, test plans, battles, hints, grading and podcasts. The pool comes back every month on
- *   Plus, Pro and Ultra, whatever the billing period; Free gets it once.
+ *   exercises, maps, AI exams, the Agenda's AI (assistant, reading a timetable, «Porque este plano?»), battles, hints,
+ *   grading and podcasts. The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
+ *   gets it once. Planning and re-planning the Agenda never use credits.
+ * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
+ *   the account starts on Free.
  * - "Enough for": ≈ credits tutor messages (1 credit per normal-mode message) or ≈ credits ÷ mapCredits(3000)
  *   map pages (6 credits per 1 000 characters, 3 000 characters a page), like creditFacts().
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
@@ -21,6 +24,7 @@
  * seo-site.test.mjs checks this file against lib/app-limits.mjs. Change the app first, then this file.
  */
 import { featureHref } from './anchors.mjs';
+import { AE_FAQ } from './partners.mjs';
 import { MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PRICES_2026 } from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
@@ -159,7 +163,7 @@ const PT = {
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   advanced: 'Modo avançado do tutor',
-  base: 'Mapa da matéria, lições, flashcards, quizzes e modo exame',
+  base: 'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
   cta: { free: 'Começar grátis', paid: (n) => `Escolher o ${n}` },
   noScript: 'Mostramos os preços do período anual. Os dos outros períodos estão na tabela «O que inclui cada plano», mais abaixo.',
   note: 'O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar. Os preços incluem IVA.',
@@ -215,7 +219,7 @@ const EN = {
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   advanced: 'Advanced tutor mode',
-  base: 'Subject Map, lessons, flashcards, quizzes and exam mode',
+  base: 'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
   cta: { free: 'Start for free', paid: (n) => `Choose ${n}` },
   noScript: 'Showing yearly prices. The prices for the other periods are in the “What each plan includes” table further down.',
   note: 'The price per month shown is the amount billed divided by the months in the period, for comparison only. Prices include VAT.',
@@ -374,7 +378,7 @@ export const pricingPages = [
       planTable('pt'),
       {
         type: 'p',
-        text: 'O mapa da matéria, as lições, os flashcards, os quizzes, o tutor e o modo exame com as questões do teu mapa estão em todos os planos. O que muda são os créditos de IA, um só saldo para o tutor, os exercícios, os mapas, os exames com IA, os planos de teste e as batalhas, e as simulações de exame com IA.',
+        text: 'O mapa da matéria, as lições, os flashcards, os quizzes, o tutor, o modo exame com as questões do teu mapa e a Agenda estão em todos os planos. O que muda são os créditos de IA, um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas, e as simulações de exame com IA.',
       },
       { type: 'h2', text: 'Funcionalidades' },
       {
@@ -382,11 +386,13 @@ export const pricingPages = [
         ordered: false,
         items: [
           [{ href: featureHref('pt', 'map'), text: 'Mapa da matéria' }, { text: ': a tua disciplina em capítulos e lições, a partir do teu material.' }],
-          [{ href: featureHref('pt', 'lessons'), text: 'Lições' }, { text: ': lições curtas, capítulo a capítulo, com um checkpoint no fim de cada capítulo.' }],
+          [{ href: featureHref('pt', 'lessons'), text: 'Lições' }, { text: ': lições curtas, pela ordem que quiseres, com um checkpoint em cada capítulo.' }],
+          [{ href: featureHref('pt', 'podcast'), text: 'Podcast' }, { text: ': cada capítulo explicado a duas vozes, com transcrição.' }],
           [{ href: featureHref('pt', 'flashcards'), text: 'Flashcards' }, { text: ': cartões gerados a partir dos teus tópicos.' }],
           [{ href: featureHref('pt', 'quiz'), text: 'Quizzes' }, { text: ': perguntas sobre o teu documento, com explicação.' }],
-          [{ href: featureHref('pt', 'exam'), text: 'Simulação de exame' }, { text: ': treina com tempo, como no dia do teste.' }],
+          [{ href: featureHref('pt', 'exam'), text: 'Simulação de exame' }, { text: ': com tempo, como no dia do teste, na app ou em papel.' }],
           [{ href: featureHref('pt', 'tutor'), text: 'Tutor IA' }, { text: ': pergunta o que não percebeste, sobre a tua matéria.' }],
+          [{ href: featureHref('pt', 'agenda'), text: 'Agenda' }, { text: ': sessões curtas encaixadas no teu horário, à volta dos testes.' }],
         ],
       },
       {
@@ -403,7 +409,7 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os exames com IA, os planos de teste e as batalhas. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo normal gasta 1 crédito e uma página de mapa cerca de ${creditsPerMapPage()}. Antes de gerares um mapa ou um capítulo, a app mostra quantos créditos vai usar.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo normal gasta 1 crédito e uma página de mapa cerca de ${creditsPerMapPage()}. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -417,6 +423,7 @@ export const pricingPages = [
             q: 'Onde compro um plano?',
             a: 'No ecrã Planos da MicroGrind, aberta no navegador em microgrind.app/app. O pagamento é feito pelo Stripe e o recibo segue para o email da tua conta.',
           },
+          AE_FAQ.pt,
         ],
       },
       { type: 'cta', href: APP, label: 'Começar grátis em microgrind.app' },
@@ -442,7 +449,7 @@ export const pricingPages = [
       planTable('en'),
       {
         type: 'p',
-        text: 'The Subject Map, lessons, flashcards, quizzes, the tutor and exam mode with the questions in your map are on every plan. What changes are the AI credits, one balance for the tutor, exercises, maps, AI exams, test plans and battles, and the AI exam simulations.',
+        text: 'The Subject Map, lessons, flashcards, quizzes, the tutor, exam mode with the questions in your map and the Agenda are on every plan. What changes are the AI credits, one balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles, and the AI exam simulations.',
       },
       { type: 'h2', text: 'Features' },
       {
@@ -450,11 +457,13 @@ export const pricingPages = [
         ordered: false,
         items: [
           [{ href: featureHref('en', 'map'), text: 'Subject Map' }, { text: ': your subject in chapters and lessons, from your own material.' }],
-          [{ href: featureHref('en', 'lessons'), text: 'Lessons' }, { text: ': short lessons, chapter by chapter, with a checkpoint at the end of each chapter.' }],
+          [{ href: featureHref('en', 'lessons'), text: 'Lessons' }, { text: ': short lessons, in any order, with a checkpoint for each chapter.' }],
+          [{ href: featureHref('en', 'podcast'), text: 'Podcast' }, { text: ': each chapter talked through by two voices, with a transcript.' }],
           [{ href: featureHref('en', 'flashcards'), text: 'Flashcards' }, { text: ': cards built from your topics.' }],
           [{ href: featureHref('en', 'quiz'), text: 'Quizzes' }, { text: ': questions about your document, with explanations.' }],
-          [{ href: featureHref('en', 'exam'), text: 'Mock exams' }, { text: ': practise against the clock, like on test day.' }],
+          [{ href: featureHref('en', 'exam'), text: 'Mock exams' }, { text: ': against the clock, like on test day, in the app or on paper.' }],
           [{ href: featureHref('en', 'tutor'), text: 'AI Tutor' }, { text: ': ask about whatever didn’t click, on your material.' }],
+          [{ href: featureHref('en', 'agenda'), text: 'Agenda' }, { text: ': short sessions fitted into your timetable, around your tests.' }],
         ],
       },
       {
@@ -471,7 +480,7 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, AI exams, test plans and battles. Each request uses what it costs: on average, a tutor message in normal mode uses 1 credit and a map page about ${creditsPerMapPage()}. Before you generate a map or a chapter, the app shows how many credits it will use.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles. Each request uses what it costs: on average, a tutor message in normal mode uses 1 credit and a map page about ${creditsPerMapPage()}. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',
@@ -485,6 +494,7 @@ export const pricingPages = [
             q: 'Where do I buy a plan?',
             a: 'On the Plans screen in MicroGrind, opened in your browser at microgrind.app/app. Payment is handled by Stripe and the receipt goes to your account email.',
           },
+          AE_FAQ.en,
         ],
       },
       { type: 'cta', href: APP, label: 'Start for free at microgrind.app' },

@@ -1,6 +1,7 @@
 /**
  * Confirms what the site copied from the app still matches it:
- *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, GA4 / pixel IDs), including the prices: PRICES_2026 against
+ *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, the minutes for a streak day (private.study_rules) and the
+ *     chapter podcast lengths (PODCAST_LENGTHS), GA4 / pixel IDs), including the prices: PRICES_2026 against
  *     the app's 2026 catalog, both PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts and the
  *     public.plan_prices rows in supabase/migrations. Never against public.plans.price_cents, which keeps the
  *     prices sold before 2026-12-05 for earlier subscribers;
@@ -19,12 +20,21 @@ import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { EXAM_SIMULATIONS, MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PLAN_CREDITS, PRICES_2026 } from '../lib/app-limits.mjs';
+import {
+  EXAM_SIMULATIONS,
+  MAP_CREDITS_PER_1000_CHARACTERS,
+  PERIOD_MONTHS,
+  PLAN_CREDITS,
+  PODCAST_MINUTES,
+  PRICES_2026,
+  STREAK_DAY_MINUTES,
+} from '../lib/app-limits.mjs';
 import * as siteAttr from '../lib/attribution.mjs';
 import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
 import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
+import { streakDaySeconds } from './study-rules.mjs';
 import { planPricesFromMigrations } from './plan-prices.mjs';
 
 const appRoot = process.argv[2];
@@ -76,6 +86,17 @@ assert.deepEqual(
   EXAM_SIMULATIONS,
   shownPlans(Object.fromEntries(Object.entries(exams.EXAM_SIMULATION_ALLOWANCE).map(([code, v]) => [code, v.simulations]))),
   'exam simulations'
+);
+
+// «A sequência conta os dias seguidos com pelo menos 5 minutos de estudo»: the server's valid day.
+assert.equal(STREAK_DAY_MINUTES * 60, streakDaySeconds(migrations), 'streak: minutes of study for a day to count (private.study_rules)');
+
+// «Curto · cerca de 5 minutos», «Completo, de cerca de 10»: the chapter podcast lengths.
+const podcast = await load('supabase/functions/_shared/chapter-podcast.ts');
+assert.deepEqual(
+  PODCAST_MINUTES,
+  { short: podcast.PODCAST_LENGTHS?.short?.minutes, long: podcast.PODCAST_LENGTHS?.long?.minutes },
+  'chapter podcast lengths in minutes (PODCAST_LENGTHS)'
 );
 
 // ---------- Prices (lib/app-limits.mjs PRICES_2026 ↔ the app's 2026 catalog) ----------
@@ -446,4 +467,4 @@ for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
   }
 }
 
-console.log('Site numbers, 2026 prices, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2026 prices, streak day and podcast lengths, attribution and counter rules, SQL helpers and cookie banner match the app.');
