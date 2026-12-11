@@ -1,11 +1,17 @@
 /**
  * Copy for the homepage (PT-PT and EN).
- * Approved SEO lines (definition, steps, who, principle, FAQ) are kept word for word.
+ * Approved SEO lines (definition, steps, who, principle, FAQ) are kept word for word, except where the app changed:
+ * on 11 Dec 2026 «Para quem» moved to higher education (the app's onboarding asks only about faculties, courses and
+ * cadeiras), the map lessons open in any order (MicroGrind PR #322), the Agenda replaced the test plan, and the
+ * homepage gained the chapter podcast, paper-marked mock exams and the faculty features (shared materials, rankings,
+ * places near the faculty). Every feature named here is on for students in production.
  * Demo data is fictional and every demo is labelled as an illustration.
  * No statistics, testimonials, ratings or grade guarantees. Prices come from plans.mjs.
  */
 import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ } from './content.mjs';
+import { AE_FAQ } from './partners.mjs';
 import { cheapestMonthlyCents, euros } from './plans.mjs';
+import { PODCAST_MINUTES, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
 const FROM_EN = euros(cheapestMonthlyCents(), 'en');
@@ -26,7 +32,7 @@ export const HOME_COPY = {
       lede: DEFINITION.pt,
       primary: 'Começar a estudar',
       secondary: 'Ver como funciona',
-      support: 'Para qualquer curso ou disciplina, do ensino básico ao superior.',
+      support: 'Para qualquer curso do ensino superior: CTeSP, licenciatura, mestrado ou doutoramento.',
       formats: ['PDF', 'Word', 'Slides em PDF', 'Fotos dos apontamentos'],
       formatsLabel: 'Formatos que podes carregar',
       deviceLabel: 'Demonstração animada da app: carregar a matéria, ver o mapa e estudar numa sessão curta.',
@@ -41,8 +47,8 @@ export const HOME_COPY = {
       chipCardText: 'O que é a osmose?',
     },
     marquee: {
-      label: 'Funciona com qualquer disciplina: Biologia, História, Economia, Inglês, Matemática, Física e Química, Português, Geografia, Filosofia, Contabilidade, Programação e Psicologia.',
-      items: ['Biologia', 'História', 'Economia', 'Inglês', 'Matemática', 'Física e Química', 'Português', 'Geografia', 'Filosofia', 'Contabilidade', 'Programação', 'Psicologia'],
+      label: 'Funciona com qualquer disciplina: Biologia, História, Economia, Direito, Matemática, Gestão, Estatística, Geografia, Filosofia, Contabilidade, Programação e Psicologia.',
+      items: ['Biologia', 'História', 'Economia', 'Direito', 'Matemática', 'Gestão', 'Estatística', 'Geografia', 'Filosofia', 'Contabilidade', 'Programação', 'Psicologia'],
       materials: ['Sebenta', 'Manual', 'Slides', 'Apontamentos', 'Resumos', 'Fichas', 'Fotos do caderno', 'Exames anteriores'],
     },
     problem: {
@@ -61,7 +67,7 @@ export const HOME_COPY = {
       id: 'mapa',
       kicker: 'O mapa da matéria',
       h2: 'Vês a disciplina inteira antes de estudares a primeira página.',
-      body: 'A partir do teu material, a MicroGrind monta o <strong class="ink-mark">mapa da matéria</strong>: a estrutura da disciplina, tópico a tópico. Vês como a matéria está organizada e como os temas se ligam.',
+      body: 'A partir do teu material, a MicroGrind monta o <strong class="ink-mark">mapa da matéria</strong>: a estrutura da disciplina, tópico a tópico. Vês como a matéria está organizada e como os temas se ligam, e fazes as lições pela ordem que quiseres.',
       order: 'Os tópicos seguem a ordem dos teus resumos.',
       emph: 'O mapa é o meio. As sessões são o hábito. No fim da semana, o que conta é o que já trabalhaste — e não quantos cartões passaste.',
       tabsLabel: 'Disciplina da demonstração',
@@ -82,8 +88,10 @@ export const HOME_COPY = {
         examMode: 'Modo exame',
         done: (score) => `Lição concluída · ${score}% correto`,
         checkpointDone: (score) => `Capítulo concluído! · Pontuação de ${score}%`,
-        locked: 'Bloqueado — termina a lição anterior para desbloquear esta.',
-        checkpointLocked: 'Completa todas as lições deste capítulo primeiro.',
+        open: 'Disponível · podes fazê-la já, pela ordem que quiseres.',
+        checkpointOpen: 'Disponível · o teste do capítulo, quando quiseres.',
+        outlined: 'Capítulo por gerar · toca em «Gerar este capítulo» para preparar estas lições.',
+        generate: 'Gerar este capítulo',
       },
       subjects: [
         {
@@ -126,7 +134,7 @@ export const HOME_COPY = {
       kicker: 'Como funciona',
       h2: 'Uma app para estudar em três passos. Não tens de montar nada nem de aprender a usá-la antes de estudar.',
       steps: [
-        { h3: 'Carregas a matéria', p: 'Apontamentos, manual, sebenta ou slides. O que já usas para estudar.' },
+        { h3: 'Carregas a matéria', p: 'Apontamentos, manual, sebenta ou slides das tuas cadeiras. O que já usas para estudar.' },
         { h3: 'Vês o mapa', p: 'A app organiza a tua matéria em capítulos, tópicos e conceitos para veres como os temas se ligam.' },
         { h3: 'Estudas em sessões curtas', p: 'Estudas o mapa lição a lição ou numa sessão curta. Ao iniciares uma sessão, escolhes quantos itens queres estudar: 5, 10, 20 ou os que quiseres. Cabe no teu dia.' },
       ],
@@ -155,14 +163,15 @@ export const HOME_COPY = {
     features: {
       id: 'funcionalidades',
       kicker: 'Funcionalidades',
-      h2: 'Do teu material saem lições, flashcards, quizzes e simulações de exame.',
+      h2: 'Do teu material saem lições, podcasts, flashcards, quizzes e simulações de exame.',
       lede: 'Tudo parte do mapa da matéria. Experimenta aqui cada modo — são demos com uma matéria de exemplo.',
       tabsLabel: 'Modos de estudo',
       tabs: [
-        { id: 'licoes', label: 'Lições', blurb: 'Lições curtas do mapa, capítulo a capítulo.' },
+        { id: 'licoes', label: 'Lições', blurb: 'Lições curtas do mapa, pela ordem que quiseres.' },
+        { id: 'podcast', label: 'Podcast', blurb: 'Cada capítulo explicado a duas vozes.' },
         { id: 'flashcards', label: 'Flashcards', blurb: 'Cartões gerados a partir dos teus tópicos.' },
         { id: 'quiz', label: 'Quizzes', blurb: 'Perguntas sobre o teu documento, com explicação.' },
-        { id: 'exame', label: 'Simulação de exame', blurb: 'Treina com tempo, como no dia do teste.' },
+        { id: 'exame', label: 'Simulação de exame', blurb: 'Com tempo, na app ou em papel.' },
         { id: 'tutor', label: 'Tutor IA', blurb: 'Pergunta o que não percebeste, sobre a tua matéria.' },
       ],
       lesson: {
@@ -174,6 +183,26 @@ export const HOME_COPY = {
         ],
         next: 'Seguinte',
         restart: 'Recomeçar',
+      },
+      podcast: {
+        title: 'Podcast do capítulo',
+        topic: 'Biologia · Membrana',
+        meta: `Curto · cerca de ${PODCAST_MINUTES.short} minutos`,
+        voices: ['Voz 1', 'Voz 2'],
+        lines: [
+          { voice: 0, text: 'Hoje é a membrana da célula. Porque é que uma uva passa incha em água?' },
+          { voice: 1, text: 'Por osmose: a água atravessa a membrana para o lado mais concentrado.' },
+          { voice: 0, text: 'E a difusão? É a mesma coisa?' },
+          { voice: 1, text: 'Quase: na difusão é o soluto que passa. Nenhuma das duas gasta ATP.' },
+          { voice: 0, text: 'Ao contrário do transporte ativo, que gasta energia.' },
+        ],
+        transcript: 'Transcrição',
+        play: 'Ouvir',
+        pause: 'Pausa',
+        replay: 'Ouvir outra vez',
+        speed: 'Velocidade',
+        speeds: ['1×', '1,25×', '1,5×', '2×'],
+        note: 'Criado uma vez por capítulo, a partir das tuas lições. Vês os créditos antes e descarregas o MP3.',
       },
       cards: {
         deck: [
@@ -206,6 +235,7 @@ export const HOME_COPY = {
         topics: [['Membrana', 80], ['Núcleo', 60], ['Mitocôndria', 90], ['Ciclo celular', 40]],
         resultNote: 'Os tópicos mais fracos entram nas próximas sessões.',
         restart: 'Repetir',
+        paper: 'Preferes papel? Descarrega o PDF, resolve à mão e fotografa as folhas para a correção.',
       },
       tutor: {
         title: 'Tutor IA',
@@ -222,24 +252,66 @@ export const HOME_COPY = {
     extras: {
       id: 'mais-funcionalidades',
       kicker: 'Também na app',
-      h2: 'O mapa adapta-se a ti. O estudo, ao teu calendário.',
+      h2: 'O mapa adapta-se a ti. E o exame pode ser em papel.',
       lede: 'O que a app também faz e que não cabe numa demo.',
       items: [
         { icon: 'layers', h3: 'Capítulos quando quiseres', p: 'O mapa gera logo a estrutura completa e o primeiro capítulo. Os outros geras quando lá chegares, e vês antes os créditos que vão usar.' },
         { icon: 'edit', h3: 'Ajustar mapa', p: 'Pede por escrito o que queres mudar: uma lição mais simples, mais exemplos, outra ordem, dividir ou juntar capítulos. Vês as alterações antes de aplicar e podes desfazer durante 7 dias.' },
-        { icon: 'calendar', h3: 'Plano de teste', p: 'Dizes a data do teste e os temas que saem. A IA monta um plano dia a dia e os passos marcam-se sozinhos à medida que estudas.' },
+        { icon: 'camera', h3: 'Corrigir em papel', p: 'Pedes ao tutor uma simulação a partir dos teus materiais ou de um exame antigo do professor. Descarregas o PDF, resolves em papel e fotografas as folhas: confirmas as respostas lidas e o exame é corrigido como na app.' },
+        { icon: 'note', h3: 'Notas', p: 'Escreves resumos em cada disciplina, com imagens, e abres as notas na lição ou no podcast; no computador, ficam ao lado. Exportas em PDF, e o tutor só as lê se deixares.' },
         { icon: 'target', h3: 'Pontos fracos', p: 'O que falhaste de verdade numa disciplina, no mapa, nas sessões, nos exames e nos flashcards, num só sítio, para reveres só isso.' },
-        { icon: 'globe', h3: 'Idioma de estudo', p: 'Ao criares um plano de teste, escolhes em que idioma estudas a disciplina. O mapa, as lições e as perguntas saem nesse idioma, mesmo que os ficheiros estejam noutro.' },
-        { icon: 'bell', h3: 'Lembretes de estudo', p: 'Recebes o lembrete no telemóvel ou no computador, mesmo com a app fechada. No iPhone, adiciona primeiro a app ao ecrã principal.' },
+        { icon: 'bell', h3: 'Lembretes de estudo', p: 'Recebes o lembrete de estudo e o aviso de que a sequência está em risco, no telemóvel ou no computador, mesmo com a app fechada. No iPhone, adiciona primeiro a app ao ecrã principal.' },
+      ],
+    },
+    agenda: {
+      id: 'agenda',
+      kicker: 'Agenda',
+      h2: 'O estudo encaixa no teu horário. E reorganiza-se quando falhas.',
+      lede: 'Envias um print do horário ou marcas as aulas num calendário semanal. Juntas os testes e os trabalhos, e a Agenda encaixa sessões curtas no teu tempo livre, com pausas, a começar pelo teste mais próximo.',
+      points: [
+        { icon: 'camera', h3: 'Do print ao calendário', p: 'A IA lê o horário de uma captura, de uma foto ou de um PDF, e tu corriges no calendário. Também podes ligar um calendário .ics.' },
+        { icon: 'list', h3: 'As matérias de cada teste', p: 'Escolhes o que sai, a partir dos teus ficheiros. As sessões seguem essa lista e o último dia de estudo revê tudo.' },
+        { icon: 'refresh', h3: 'Falhaste uma sessão?', p: 'Passa para o próximo tempo livre antes do teste. As mudanças maiores esperam que as aproves.' },
+        { icon: 'spark', h3: 'Planear é grátis', p: 'Encaixar e reorganizar sessões não gasta créditos de IA. Só ler o horário, o assistente e «Porque este plano?» gastam.' },
+      ],
+      demo: {
+        label: 'Exemplo do ecrã Hoje da Agenda, com aulas e sessões de estudo',
+        title: 'Hoje',
+        progress: '1 de 3 sessões feitas',
+        planned: '50 min planeados',
+        rescheduled: 'Reorganizámos 1 sessão perdida.',
+        start: 'Começar',
+        done: 'Feita',
+        moved: 'Reorganizada',
+        test: 'Teste de Microeconomia · sexta',
+        minutes: (n) => `${n} min`,
+        rows: [
+          { time: '09:00', until: '11:00', kind: 'class', title: 'Aula · Microeconomia' },
+          { time: '11:15', kind: 'done', minutes: 10, title: 'Flashcards · Microeconomia' },
+          { time: '14:30', kind: 'next', minutes: 15, title: 'Lição do mapa · Microeconomia', moved: true },
+          { time: '16:00', until: '18:00', kind: 'class', title: 'Aula · Estatística' },
+          { time: '18:30', kind: 'session', minutes: 25, title: 'Prática · Estatística' },
+        ],
+      },
+    },
+    faculty: {
+      id: 'faculdade',
+      kicker: 'Na tua faculdade',
+      h2: 'Colegas, materiais e sítios para estudar, à volta da tua faculdade.',
+      lede: 'Escolhes a faculdade e o curso a partir das listas oficiais e ligas cada disciplina a uma cadeira do curso. A app passa a mostrar-te o que é da tua faculdade.',
+      items: [
+        { icon: 'share', h3: 'Materiais da tua faculdade', p: 'Resumos, apontamentos e exames partilhados por colegas da tua faculdade, por cadeira. Com «Estudar isto», um ficheiro passa para a tua biblioteca, e também podes partilhar os teus. Cada ficheiro passa por uma verificação automática antes de chegar aos colegas.' },
+        { icon: 'trophy', h3: 'Rankings do curso e da faculdade', p: 'Pontos pelo estudo de cada dia, na semana, no mês e desde o início. Os colegas veem o teu nome e a inicial do apelido, e podes ficar anónimo ou sair quando quiseres.' },
+        { icon: 'pin', h3: 'Locais perto da faculdade', p: 'Bibliotecas, espaços de estudo, cafés, reprografias, papelarias e cantinas à volta da faculdade, com a distância, o horário e o percurso no mapa.' },
       ],
     },
     progress: {
       id: 'progresso',
       kicker: 'Progresso',
       h2: 'Progresso que se vê. E amigos para desafiar.',
-      lede: 'O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos. Nas batalhas, desafias amigos para um teste sobre a mesma matéria, e cada um joga quando pode.',
+      lede: `O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos com pelo menos ${STREAK_DAY_MINUTES} minutos de estudo. Nas batalhas, desafias amigos para um teste sobre a mesma matéria, e cada um joga quando pode.`,
       score: { title: 'Grind Score', note: 'O MicroGrind recompensa consistência, não maratonas.', max: '/100', delta: '+4 esta semana', label: 'Focado', breakdownTitle: 'Do que é feito', breakdown: [['Consistência', 80], ['Objetivos Diários', 63], ['Sequência', 60], ['Lições do mapa', 87]] },
-      streak: { title: 'Sequência', unit: 'dias seguidos', note: 'Faz a sessão de hoje para manter a chama acesa.', action: 'Fazer a sessão de hoje', doneLabel: 'Feito hoje', days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
+      streak: { title: 'Sequência', unit: 'dias seguidos', note: `${STREAK_DAY_MINUTES} minutos de estudo hoje mantêm a chama acesa.`, action: 'Fazer a sessão de hoje', doneLabel: 'Feito hoje', days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
       battle: {
         title: 'Batalhas',
         subject: 'Revolução Francesa · 5 perguntas',
@@ -257,7 +329,7 @@ export const HOME_COPY = {
       id: 'para-quem',
       kicker: 'Para quem',
       h3: 'Para quem',
-      p: 'Para quem estuda no ensino básico, secundário ou superior, em qualquer curso ou disciplina. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides.',
+      p: 'Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides.',
       principleKicker: 'O princípio',
       principleH2: 'Feito a partir do teu material',
       principleP: 'A MicroGrind monta o mapa da matéria a partir dos teus apontamentos, do manual, da sebenta ou dos slides. Estudas a partir do material que já usas na tua disciplina.',
@@ -277,9 +349,10 @@ export const HOME_COPY = {
       items: [
         { ...MIND_MAP_FAQ.pt, negation: true },
         { q: 'Funciona com manuais densos e slides dados a correr?', a: 'Foi para isso que a pensámos. O mapa separa a matéria em capítulos, tópicos e conceitos para veres o fio condutor antes de estudar.' },
-        { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'As sessões são curtas e cabem entre aulas: ao iniciares uma sessão, escolhes quantos itens queres estudar. Uma sessão de 5 minutos já conta. Se tiveres um teste marcado, o plano de teste reparte a matéria pelos dias que faltam.' },
+        { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'As sessões são curtas e cabem entre aulas: ao iniciares uma sessão, escolhes quantos itens queres estudar. Uma sessão de 5 minutos já conta. Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste.' },
         FILES_FAQ.pt,
         { q: 'Posso usar?', a: 'Sim. Há um plano Grátis: abre na web ou instala a app no telemóvel.' },
+        AE_FAQ.pt,
         { q: 'Quanto custa?', a: `Podes começar grátis. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual). Vê todos os preços na página Planos e como a MicroGrind se compara com outras apps de estudo na página Comparar.` },
       ],
     },
@@ -310,7 +383,7 @@ export const HOME_COPY = {
       lede: DEFINITION.en,
       primary: 'Start studying',
       secondary: 'See how it works',
-      support: 'For any course or subject, from primary school to higher education.',
+      support: 'For any course in higher education, from bachelor’s to doctorate.',
       formats: ['PDF', 'Word', 'Slides as PDF', 'Photos of your notes'],
       formatsLabel: 'Formats you can upload',
       deviceLabel: 'Animated demo of the app: upload your material, see the map and study in a short session.',
@@ -325,8 +398,8 @@ export const HOME_COPY = {
       chipCardText: 'What is osmosis?',
     },
     marquee: {
-      label: 'Works with any subject: Biology, History, Economics, English, Maths, Physics, Chemistry, Literature, Geography, Philosophy, Accounting, Programming and Psychology.',
-      items: ['Biology', 'History', 'Economics', 'English', 'Maths', 'Physics', 'Chemistry', 'Literature', 'Geography', 'Philosophy', 'Accounting', 'Programming', 'Psychology'],
+      label: 'Works with any subject: Biology, History, Economics, Law, Maths, Physics, Chemistry, Management, Geography, Philosophy, Accounting, Programming and Psychology.',
+      items: ['Biology', 'History', 'Economics', 'Law', 'Maths', 'Physics', 'Chemistry', 'Management', 'Geography', 'Philosophy', 'Accounting', 'Programming', 'Psychology'],
       materials: ['Course pack', 'Textbook', 'Slides', 'Notes', 'Summaries', 'Worksheets', 'Notebook photos', 'Past papers'],
     },
     problem: {
@@ -345,7 +418,7 @@ export const HOME_COPY = {
       id: 'subject-map',
       kicker: 'The Subject Map',
       h2: 'See the whole subject before you study the first page.',
-      body: 'From your own material, it builds a <strong class="ink-mark">Subject Map</strong>. You see where to start and how the material fits together.',
+      body: 'From your own material, it builds a <strong class="ink-mark">Subject Map</strong>. You see where to start and how the material fits together, and you take the lessons in any order.',
       order: 'Topics follow the order of your own summaries.',
       emph: 'The map is the means. The sessions are the habit. What counts by the end of the week is what you have already worked through — not how many cards you flipped.',
       tabsLabel: 'Demo subject',
@@ -366,8 +439,10 @@ export const HOME_COPY = {
         examMode: 'Exam mode',
         done: (score) => `Lesson complete · ${score}% correct`,
         checkpointDone: (score) => `Chapter complete! · You scored ${score}%`,
-        locked: 'Locked — finish the lesson before this one to unlock it.',
-        checkpointLocked: 'Complete every lesson in this chapter first.',
+        open: 'Available · take it now, in any order.',
+        checkpointOpen: 'Available · the chapter test, whenever you like.',
+        outlined: 'Chapter not generated yet · tap “Generate this chapter” to prepare these lessons.',
+        generate: 'Generate this chapter',
       },
       subjects: [
         {
@@ -410,7 +485,7 @@ export const HOME_COPY = {
       kicker: 'How it works',
       h2: 'A study app in three steps. Nothing to set up, nothing to learn first.',
       steps: [
-        { h3: 'Upload your material', p: 'Notes, textbook or slides. What you already use to study.' },
+        { h3: 'Upload your material', p: 'Notes, textbook or slides from your course units. What you already use to study.' },
         { h3: 'See your Subject Map', p: 'The app organises your material into chapters, topics and concepts so you can see how they connect.' },
         { h3: 'Study in short sessions', p: 'Work through your map lesson by lesson, or in a short session. When you start a session, you choose how many items to study: 5, 10, 20 or your own number. It fits your day.' },
       ],
@@ -439,14 +514,15 @@ export const HOME_COPY = {
     features: {
       id: 'features',
       kicker: 'Features',
-      h2: 'Your material becomes lessons, flashcards, quizzes and mock exams.',
+      h2: 'Your material becomes lessons, podcasts, flashcards, quizzes and mock exams.',
       lede: 'Everything starts from your Subject Map. Try each mode here — these are demos with sample material.',
       tabsLabel: 'Study modes',
       tabs: [
-        { id: 'licoes', label: 'Lessons', blurb: 'Short map lessons, chapter by chapter.' },
+        { id: 'licoes', label: 'Lessons', blurb: 'Short map lessons, in any order.' },
+        { id: 'podcast', label: 'Podcast', blurb: 'Each chapter talked through by two voices.' },
         { id: 'flashcards', label: 'Flashcards', blurb: 'Cards built from your topics.' },
         { id: 'quiz', label: 'Quizzes', blurb: 'Questions about your document, with explanations.' },
-        { id: 'exame', label: 'Mock exams', blurb: 'Practise against the clock, like on test day.' },
+        { id: 'exame', label: 'Mock exams', blurb: 'Against the clock, in the app or on paper.' },
         { id: 'tutor', label: 'AI Tutor', blurb: 'Ask about whatever didn’t click, on your material.' },
       ],
       lesson: {
@@ -458,6 +534,26 @@ export const HOME_COPY = {
         ],
         next: 'Next',
         restart: 'Start again',
+      },
+      podcast: {
+        title: 'Chapter podcast',
+        topic: 'Biology · Membrane',
+        meta: `Short · about ${PODCAST_MINUTES.short} minutes`,
+        voices: ['Voice 1', 'Voice 2'],
+        lines: [
+          { voice: 0, text: 'Today it’s the cell membrane. Why does a raisin swell in water?' },
+          { voice: 1, text: 'Osmosis: water crosses the membrane towards the more concentrated side.' },
+          { voice: 0, text: 'And diffusion? Is that the same thing?' },
+          { voice: 1, text: 'Almost: in diffusion it’s the solute that moves. Neither uses ATP.' },
+          { voice: 0, text: 'Unlike active transport, which uses energy.' },
+        ],
+        transcript: 'Transcript',
+        play: 'Play',
+        pause: 'Pause',
+        replay: 'Play again',
+        speed: 'Speed',
+        speeds: ['1×', '1.25×', '1.5×', '2×'],
+        note: 'Made once per chapter, from your lessons. You see the credits first, and you can download the MP3.',
       },
       cards: {
         deck: [
@@ -490,6 +586,7 @@ export const HOME_COPY = {
         topics: [['Membrane', 80], ['Nucleus', 60], ['Mitochondria', 90], ['Cell cycle', 40]],
         resultNote: 'Your weakest topics go into your next sessions.',
         restart: 'Run again',
+        paper: 'Prefer paper? Download the PDF, answer by hand and photograph your sheets to get them marked.',
       },
       tutor: {
         title: 'AI Tutor',
@@ -506,24 +603,66 @@ export const HOME_COPY = {
     extras: {
       id: 'more-features',
       kicker: 'Also in the app',
-      h2: 'Your map adapts to you. Your studying, to your calendar.',
+      h2: 'Your map adapts to you. And your mock exam can be on paper.',
       lede: 'What else the app does that does not fit in a demo.',
       items: [
         { icon: 'layers', h3: 'Chapters when you want them', p: 'Your map gets its full structure and first chapter straight away. You generate the others when you get there, and see the credits they will use first.' },
         { icon: 'edit', h3: 'Adjust map', p: 'Write what you want to change: a simpler lesson, more examples, a different order, split or merge chapters. You see the changes before applying them and can undo for 7 days.' },
-        { icon: 'calendar', h3: 'Test plan', p: 'Give it the test date and the topics. AI builds a day-by-day plan, and the steps tick themselves off as you study.' },
+        { icon: 'camera', h3: 'Mark my paper', p: 'Ask the tutor for a mock exam from your material or from one of your lecturer’s past exams. Download the PDF, answer on paper and photograph your sheets: you check the answers it read, and it is marked just like in the app.' },
+        { icon: 'note', h3: 'Notes', p: 'Write summaries in each subject, with images, and open your notes from a lesson or the podcast; on a computer they sit alongside. Export them as PDF, and the tutor only reads them if you let it.' },
         { icon: 'target', h3: 'Weak points', p: 'What you actually got wrong in a subject, on the map, in sessions, exams and flashcards, in one place, so you review just that.' },
-        { icon: 'globe', h3: 'Study language', p: 'When you create a test plan, you choose the language you study the subject in. The map, lessons and questions come out in that language, even if your files are in another.' },
-        { icon: 'bell', h3: 'Study reminders', p: 'Get your reminder on your phone or computer, even with the app closed. On iPhone, add the app to your Home Screen first.' },
+        { icon: 'bell', h3: 'Study reminders', p: 'Get your study reminder, and a heads-up when your streak is at risk, on your phone or computer, even with the app closed. On iPhone, add the app to your Home Screen first.' },
+      ],
+    },
+    agenda: {
+      id: 'agenda',
+      kicker: 'Agenda',
+      h2: 'Study that fits your timetable. And re-plans when you miss a session.',
+      lede: 'Send a screenshot of your timetable or mark your classes on a weekly calendar. Add your tests and assignments, and the Agenda fits short sessions into your free time, with breaks, starting with the nearest test.',
+      points: [
+        { icon: 'camera', h3: 'From screenshot to calendar', p: 'AI reads your timetable from a screenshot, a photo or a PDF, and you fix anything on the calendar. You can also link an .ics calendar.' },
+        { icon: 'list', h3: 'The topics on each test', p: 'Pick what is on it, from your own files. Sessions follow that list and the last study day reviews everything.' },
+        { icon: 'refresh', h3: 'Missed a session?', p: 'It moves to your next free slot before the test. Bigger changes wait for your approval.' },
+        { icon: 'spark', h3: 'Planning is free', p: 'Fitting and re-planning sessions uses no AI credits. Only reading your timetable, the assistant and “Why this plan?” do.' },
+      ],
+      demo: {
+        label: 'Example of the Agenda’s Today screen, with classes and study sessions',
+        title: 'Today',
+        progress: '1 of 3 sessions done',
+        planned: '50 min planned',
+        rescheduled: 'We rescheduled 1 missed session.',
+        start: 'Start',
+        done: 'Done',
+        moved: 'Rescheduled',
+        test: 'Microeconomics test · Friday',
+        minutes: (n) => `${n} min`,
+        rows: [
+          { time: '09:00', until: '11:00', kind: 'class', title: 'Class · Microeconomics' },
+          { time: '11:15', kind: 'done', minutes: 10, title: 'Flashcards · Microeconomics' },
+          { time: '14:30', kind: 'next', minutes: 15, title: 'Map lesson · Microeconomics', moved: true },
+          { time: '16:00', until: '18:00', kind: 'class', title: 'Class · Statistics' },
+          { time: '18:30', kind: 'session', minutes: 25, title: 'Practice · Statistics' },
+        ],
+      },
+    },
+    faculty: {
+      id: 'your-faculty',
+      kicker: 'At your faculty',
+      h2: 'Classmates, materials and places to study, around your faculty.',
+      lede: 'Pick your faculty and course from the official lists, and link each subject to one of your course units. The app then shows you what is going on at your faculty.',
+      items: [
+        { icon: 'share', h3: 'Your faculty’s materials', p: 'Summaries, notes and exams shared by classmates at your faculty, by course unit. “Study this” copies a file into your library, and you can share your own. Every file goes through an automatic check before classmates see it.' },
+        { icon: 'trophy', h3: 'Course and faculty rankings', p: 'Points for each day’s study, by week, by month and all time. Classmates see your first name and last initial, and you can go anonymous or leave at any time.' },
+        { icon: 'pin', h3: 'Places near your faculty', p: 'Libraries, study spaces, cafés, copy shops, stationers and canteens around your faculty, with the distance, opening hours and directions on the map.' },
       ],
     },
     progress: {
       id: 'progress',
       kicker: 'Progress',
       h2: 'Progress you can see. And friends to challenge.',
-      lede: 'Your Grind Score, from 0 to 100, measures how consistently you have studied over the last 30 days. Your streak counts days in a row. In battles, you challenge friends to a test on the same material, and each of you plays when you can.',
+      lede: `Your Grind Score, from 0 to 100, measures how consistently you have studied over the last 30 days. Your streak counts days in a row with at least ${STREAK_DAY_MINUTES} minutes of study. In battles, you challenge friends to a test on the same material, and each of you plays when you can.`,
       score: { title: 'Grind Score', note: 'MicroGrind rewards consistency, not cramming.', max: '/100', delta: '+4 this week', label: 'Locked In', breakdownTitle: 'What it is made of', breakdown: [['Consistency', 80], ['Daily Goals', 63], ['Streak', 60], ['Map lessons', 87]] },
-      streak: { title: 'Streak', unit: 'day streak', note: 'Do today’s session to keep the flame going.', action: 'Do today’s session', doneLabel: 'Done today', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+      streak: { title: 'Streak', unit: 'day streak', note: `${STREAK_DAY_MINUTES} minutes of study today keeps the flame going.`, action: 'Do today’s session', doneLabel: 'Done today', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
       battle: {
         title: 'Battles',
         subject: 'French Revolution · 5 questions',
@@ -541,7 +680,7 @@ export const HOME_COPY = {
       id: 'who-it-is-for',
       kicker: 'Who it is for',
       h3: 'Who it is for',
-      p: 'For students at any level — primary, secondary or higher education — in any course or subject. Your Subject Map is built from your own notes, textbook or slides.',
+      p: 'For students in higher education, from short-cycle courses to doctorates, whatever you study. Your Subject Map is built from your own notes, textbook or slides.',
       principleKicker: 'The principle',
       principleH2: 'Built from your own material',
       principleP: 'MicroGrind builds your Subject Map from your notes, textbook or slides. Study from the material you already use for your subject.',
@@ -561,9 +700,10 @@ export const HOME_COPY = {
       items: [
         { ...MIND_MAP_FAQ.en, negation: true },
         { q: 'Does it work with dense textbooks and slides that were rushed through?', a: 'That’s what we designed it for. The map separates the material into chapters, topics and concepts so you can see how it fits together before you study.' },
-        { q: 'I have little time and several subjects to study. Is this for me?', a: 'Sessions are short and fit between classes: when you start a session, you choose how many items to study. A 5-minute session already counts. If you have a test coming up, the test plan spreads the material over the days you have left.' },
+        { q: 'I have little time and several subjects to study. Is this for me?', a: 'Sessions are short and fit between classes: when you start a session, you choose how many items to study. A 5-minute session already counts. With the Agenda, sessions fit around your timetable and spread the material over the days left before each test.' },
         FILES_FAQ.en,
         { q: 'Can I use it?', a: 'Yes. There is a Free plan: open it on the web, or install it on your phone.' },
+        AE_FAQ.en,
         { q: 'How much does it cost?', a: `You can start for free. Paid plans start at ${FROM_EN}/month (Plus, billed yearly). See every price on the Pricing page and how MicroGrind compares with other study apps on the Compare page.` },
       ],
     },

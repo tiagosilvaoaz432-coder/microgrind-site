@@ -1,19 +1,19 @@
 {
   "/": {
-    "hash": "49f4c4ba7e06f573",
-    "date": "2026-11-21"
+    "hash": "41c53cc205d7d6e0",
+    "date": "2026-12-11"
   },
   "/comparar/": {
     "hash": "594875ebc4476124",
     "date": "2026-12-05"
   },
   "/en/": {
-    "hash": "5b1e97427b2bdb75",
-    "date": "2026-11-21"
+    "hash": "bbbab93245fdcd71",
+    "date": "2026-12-11"
   },
   "/en/about/": {
-    "hash": "5989836449e453e2",
-    "date": "2026-11-21"
+    "hash": "44b62add3aeacd3f",
+    "date": "2026-12-11"
   },
   "/en/compare/": {
     "hash": "5d2d0e2518b42c27",
@@ -68,8 +68,8 @@
     "date": "2026-11-21"
   },
   "/en/pricing/": {
-    "hash": "1b2e0989f485cc51",
-    "date": "2026-12-05"
+    "hash": "76797fbf027bab38",
+    "date": "2026-12-11"
   },
   "/en/privacy/": {
     "hash": "a943dcb4bfe2c64e",
@@ -104,8 +104,8 @@
     "date": "2026-11-21"
   },
   "/en/subject-map/": {
-    "hash": "a46351e648da570e",
-    "date": "2026-11-21"
+    "hash": "8b28da29aae231d5",
+    "date": "2026-12-11"
   },
   "/estudar-sebenta/": {
     "hash": "4ae1826bd208addc",
@@ -176,12 +176,12 @@
     "date": "2026-11-21"
   },
   "/mapa-da-materia/": {
-    "hash": "5054813f9637f3f3",
-    "date": "2026-11-21"
+    "hash": "946cf1418838f991",
+    "date": "2026-12-11"
   },
   "/planos/": {
-    "hash": "576cdde3f9c749a7",
-    "date": "2026-12-05"
+    "hash": "ccb7a7f3f58a9f62",
+    "date": "2026-12-11"
   },
   "/praticar/": {
     "hash": "9702214f89b7188d",
@@ -252,7 +252,7 @@
     "date": "2026-11-21"
   },
   "/sobre/": {
-    "hash": "22c8c2f437ac1ea6",
-    "date": "2026-11-21"
+    "hash": "6d6d18a26455015a",
+    "date": "2026-12-11"
   }
 }

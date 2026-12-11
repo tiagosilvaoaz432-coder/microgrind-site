@@ -1,6 +1,9 @@
 /**
- * Safe SEO copy (Bea, 5 Nov 2026, Tiago ~21:55 Europe/Lisbon), updated 21 Nov 2026 to match the app.
- * Any course, any level: básico, secundário, superior.
+ * Safe SEO copy (Bea, 5 Nov 2026, Tiago ~21:55 Europe/Lisbon), updated 21 Nov and 11 Dec 2026 to match the app.
+ * Any course in higher education: CTeSP, licenciatura, mestrado, doutoramento (11 Dec 2026, Tiago). The app's
+ * onboarding asks only about faculties, courses and cadeiras since 9 Dec 2026, so the site no longer says
+ * «do ensino básico ao superior». The free practice pages and study guides for secondary school stay as they are.
+ * Map lessons open in any order (MicroGrind PR #322). The Agenda replaced the test plan for new students.
  * Sessions: the student picks how many items to study (5, 10, 20 or a custom number), as in the app's
  * session setup. There is no minute picker, so the copy never says "you choose 5–25 minutes".
  * Niche pages /direito and /en/law are retired (redirect, do not link).
@@ -8,6 +11,7 @@
  * validation, "não inventa", or concept-mastery claims.
  * The comparison page (one table with every app) lives in compare.mjs.
  */
+import { PODCAST_MINUTES } from '../lib/app-limits.mjs';
 import { compareLinks, comparePages, comparePair } from './compare.mjs';
 import { cheapestMonthlyCents, euros, pricingPages, pricingPair } from './plans.mjs';
 
@@ -232,13 +236,18 @@ export const pages = [
         items: [
           'Carregas os apontamentos, o manual, a sebenta ou os slides.',
           'A app monta o mapa da matéria: tópicos, conceitos, definições e relações.',
-          'Estudas o mapa lição a lição, com um checkpoint no fim de cada capítulo, ou em sessões curtas em que escolhes quantos itens queres estudar.',
+          'Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo, ou em sessões curtas em que escolhes quantos itens queres estudar.',
         ],
       },
       { type: 'h2', text: 'Capítulos quando quiseres e ajustes ao mapa' },
       {
         type: 'p',
         text: 'O mapa gera logo a estrutura completa e o primeiro capítulo. Os outros geras quando lá chegares, e vês antes os créditos de IA que vão usar. Se quiseres mudar alguma coisa, usas «Ajustar mapa»: pedes por escrito uma lição mais simples, mais exemplos, outra ordem ou dividir e juntar capítulos, vês as alterações antes de aplicar e podes desfazer durante 7 dias.',
+      },
+      { type: 'h2', text: 'Um podcast para cada capítulo' },
+      {
+        type: 'p',
+        text: `Cada capítulo do mapa pode ter um podcast curto, de cerca de ${PODCAST_MINUTES.short} minutos, ou completo, de cerca de ${PODCAST_MINUTES.long}: duas vozes explicam a matéria em conversa, a partir das tuas lições e dos teus ficheiros, e a transcrição acompanha o que vais ouvindo. É criado uma vez, vês antes os créditos de IA que usa e podes descarregar o MP3.`,
       },
       faq('pt', 'Perguntas frequentes'),
       { type: 'cta', href: WEB_APP, label: 'Começar em microgrind.app' },
@@ -303,7 +312,7 @@ export const pages = [
       { type: 'h2', text: 'Para quem' },
       {
         type: 'p',
-        text: 'Para quem estuda no ensino básico, secundário ou superior, em qualquer curso ou disciplina. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides.',
+        text: 'Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides.',
       },
       { type: 'levels' },
       { type: 'h2', text: 'Como funciona' },
@@ -313,6 +322,7 @@ export const pages = [
           'Carregas a matéria: PDF, Word, texto ou fotos dos apontamentos, da sebenta, do manual ou dos slides.',
           'Vês o mapa da matéria, com tópicos, conceitos, definições e relações.',
           'Estudas a matéria organizada no mapa, lição a lição ou em sessões curtas em que escolhes quantos itens queres estudar.',
+          'Com a Agenda, as sessões encaixam no teu horário, à volta das aulas e dos testes.',
         ],
       },
       {
@@ -376,12 +386,17 @@ export const pages = [
       { type: 'h2', text: 'Why structure beats a diagram for studying' },
       {
         type: 'p',
-        text: 'The Subject Map organises your material into topics and concepts for study. You work through it lesson by lesson, with a checkpoint at the end of each chapter, or in short sessions where you choose how many items to study.',
+        text: 'The Subject Map organises your material into topics and concepts for study. You work through it lesson by lesson, in any order, with a checkpoint for each chapter, or in short sessions where you choose how many items to study.',
       },
       { type: 'h2', text: 'Chapters when you want them, and changes to the map' },
       {
         type: 'p',
         text: 'Your map gets its full structure and first chapter straight away. You generate the others when you get there, and see the AI credits they will use first. To change something, use Adjust map: ask in writing for a simpler lesson, more examples, a different order or to split and merge chapters, see the changes before applying them and undo for 7 days.',
+      },
+      { type: 'h2', text: 'A podcast for every chapter' },
+      {
+        type: 'p',
+        text: `Each chapter of your map can have a podcast, short (about ${PODCAST_MINUTES.short} minutes) or full (about ${PODCAST_MINUTES.long}): two voices talk you through the material, from your lessons and files, and the transcript follows along as you listen. It is made once, you see the AI credits it uses first, and you can download the MP3.`,
       },
       { type: 'h2', text: 'Is it the same as a syllabus map or a course map?' },
       {
@@ -459,7 +474,7 @@ export const pages = [
       { type: 'h2', text: 'Who it is for' },
       {
         type: 'p',
-        text: 'For students at any level — primary, secondary or higher education — in any course or subject. Your Subject Map is built from your own notes, textbook or slides.',
+        text: 'For students in higher education, from short-cycle courses to doctorates, whatever you study. Your Subject Map is built from your own notes, textbook or slides.',
       },
       { type: 'levels' },
       { type: 'h2', text: 'How it works' },
@@ -469,6 +484,7 @@ export const pages = [
           'Upload the material: PDF, Word, text or photos of your notes, course pack, textbook or slides.',
           'See the Subject Map: topics, concepts, definitions and relations.',
           'Study the material organised in your Subject Map, lesson by lesson or in short sessions where you choose how many items to study.',
+          'With the Agenda, sessions fit around your timetable, your classes and your tests.',
         ],
       },
       {
@@ -495,8 +511,8 @@ export const pages = [
 ].concat(installPages, pricingPages, comparePages);
 
 const CHROME_COURSES = {
-  pt: 'Do ensino básico ao superior, em qualquer disciplina.',
-  en: 'From primary to higher education, in any subject.',
+  pt: 'Do CTeSP ao doutoramento, em qualquer curso.',
+  en: 'From short-cycle courses to doctorates, whatever you study.',
 };
 
 /** Homepage meta and footer links. The page itself is rendered by home.mjs from home-copy.mjs. */

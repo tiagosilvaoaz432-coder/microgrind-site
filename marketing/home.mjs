@@ -1,7 +1,7 @@
 /**
  * Homepage renderer (PT-PT and EN).
- * Story: hero → the problem → the Subject Map → how it works → study modes → progress
- * → who it is for → call to action → FAQ.
+ * Story: hero → the problem → the Subject Map → how it works → study modes → Agenda → also in the app → progress
+ * → at your faculty → who it is for → call to action → FAQ.
  * Interactive demos are driven by /mg.js and work without it as static illustrations.
  */
 import { ogImageTags, ogImageUrl } from './og.mjs';
@@ -45,8 +45,16 @@ const I = {
   edit: svg('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path>'),
   calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="m9 15 2 2 4-4"></path>'),
   target: svg('<circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle>'),
-  globe: svg('<circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17"></path><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"></path>'),
   bell: svg('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path>'),
+  headphones: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16" y="14" width="4.5" height="6.5" rx="1.6"></rect>'),
+  pause: svg('<path d="M8.5 5v14M15.5 5v14"></path>'),
+  camera: svg('<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9.5A1.5 1.5 0 0 1 4.5 8z"></path><circle cx="12" cy="13.3" r="3.4"></circle>'),
+  note: svg('<path d="M5.5 3.5h9l4 4v13h-13z"></path><path d="M14.5 3.5v4h4"></path><path d="M8.5 12h7M8.5 15.5h5"></path>'),
+  list: svg('<path d="M9 6.5h11M9 12h11M9 17.5h11"></path><path d="m3.6 6.5 1.2 1.2L7 5.4M3.6 12l1.2 1.2L7 10.9"></path><circle cx="5" cy="17.5" r="1"></circle>'),
+  refresh: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"></path><path d="M19.5 4.5v4h-4"></path>'),
+  share: svg('<circle cx="17.5" cy="5.5" r="2.5"></circle><circle cx="6.5" cy="12" r="2.5"></circle><circle cx="17.5" cy="18.5" r="2.5"></circle><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"></path>'),
+  trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.3M16 5.5h3.5a3 3 0 0 1-3.6 4.3"></path><path d="M12 13v4M8.5 20.5h7l-.6-3.5H9.1z"></path>'),
+  pin: svg('<path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0 1 13 0c0 5.6-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle>'),
 };
 
 function demoTag(text) {
@@ -79,7 +87,7 @@ function heroDevice(c) {
     nodes: [
       { label: h.map.lessons[0], state: 'done', score: 85 },
       { label: h.map.lessons[1], state: 'current' },
-      { label: h.map.lessons[2], state: 'locked' },
+      { label: h.map.lessons[2], state: 'open' },
     ],
   });
   const steps = h.session.steps
@@ -218,10 +226,11 @@ function mapExplorer(c) {
           const nodes = [...ch.lessons, ch.checkpoint].map((node) => {
             const label = node.checkpoint ? ui.checkpoint(ch.n) : node.label;
             let status;
-            if (node.checkpoint) status = node.state === 'done' ? ui.checkpointDone(node.score) : ui.checkpointLocked;
+            if (node.state === 'locked') status = ui.outlined;
+            else if (node.checkpoint) status = node.state === 'done' ? ui.checkpointDone(node.score) : ui.checkpointOpen;
             else if (node.state === 'done') status = ui.done(node.score);
             else if (node.state === 'current') status = `${ui.next} · ${ui.continueLesson}`;
-            else status = ui.locked;
+            else status = ui.open;
             const attrs = `data-map-lesson data-title="${esc(label)}" data-meta="${esc(`${ui.chapter(ch.n)} · ${ch.title}`)}" data-status="${esc(status)}" data-state="${node.state}" data-topic="${esc(ch.title)}" data-order="${esc(`${m.orderLabel} ${ch.n}`)}"`;
             return { ...node, label, attrs };
           });
@@ -298,7 +307,7 @@ function mapDemo(c) {
     nodes: [
       { label: h.mapItems[0], state: 'done', score: 90 },
       { label: h.mapItems[1], state: 'current' },
-      { label: h.mapItems[2], state: 'locked' },
+      { label: h.mapItems[2], state: 'open' },
     ],
   });
   return `<div class="step-demo sd-map" data-step-demo="map"><p class="session-caption">${esc(h.mapCaption)}</p>${card}</div>`;
@@ -407,6 +416,27 @@ function studioExam(f) {
 <p class="st-meta"><b data-exam-count>0</b>/10 ${esc(e.answered)}</p>
 <div class="st-row"><button type="button" class="btn btn-sm" data-exam-start>${I.play}${esc(e.start)}</button><button type="button" class="btn btn-sm btn-ghost" data-exam-submit hidden>${esc(e.submit)}</button></div>
 <div class="st-exam-result" data-exam-result hidden><p class="st-exam-title">${esc(e.result)}</p><ul class="st-bars">${bars}</ul><p class="st-meta">${esc(e.resultNote)}</p><button type="button" class="btn btn-sm btn-ghost" data-exam-restart>${esc(e.restart)}</button></div>
+<p class="st-paper">${I.camera}<span>${esc(e.paper)}</span></p>
+</div>`;
+}
+
+/**
+ * Chapter podcast (app/map/podcast/[chapterId].tsx): two voices, the transcript follows along, speed control.
+ * Without JavaScript the transcript is just there to read; mg.js plays it line by line.
+ */
+function studioPodcast(f) {
+  const p = f.podcast;
+  const lines = p.lines
+    .map((line) => `<li class="st-pod-line is-v${line.voice}"><b>${esc(p.voices[line.voice])}</b><span>${esc(line.text)}</span></li>`)
+    .join('');
+  const speeds = esc(JSON.stringify(p.speeds));
+  return `<div class="st-pod" data-podcast data-label-play="${esc(p.play)}" data-label-pause="${esc(p.pause)}" data-label-replay="${esc(p.replay)}" data-label-speed="${esc(p.speed)}" data-speeds="${speeds}">
+<div class="st-pod-head"><span class="st-pod-art" aria-hidden="true">${I.headphones}</span><div><p class="st-meta">${esc(p.topic)}</p><p class="st-exam-title">${esc(p.title)}</p><p class="st-meta">${esc(p.meta)}</p></div></div>
+<div class="st-pod-bar" aria-hidden="true"><span data-pod-fill></span></div>
+<div class="st-row"><button type="button" class="btn btn-sm" data-pod-play><span class="st-pod-icon is-play">${I.play}</span><span class="st-pod-icon is-pause">${I.pause}</span><span data-pod-label>${esc(p.play)}</span></button><button type="button" class="btn btn-sm btn-ghost" data-pod-speed aria-label="${esc(`${p.speed} ${p.speeds[0]}`)}">${esc(p.speeds[0])}</button></div>
+<p class="st-meta st-pod-transcript">${esc(p.transcript)}</p>
+<ol class="st-pod-lines" data-pod-lines>${lines}</ol>
+<p class="st-pod-note">${esc(p.note)}</p>
 </div>`;
 }
 
@@ -421,15 +451,22 @@ function studioTutor(f) {
 </div>`;
 }
 
-/** Studio tab id → key in FEATURE_ANCHORS. */
-const TAB_ANCHOR = { licoes: 'lessons', flashcards: 'flashcards', quiz: 'quiz', exame: 'exam', tutor: 'tutor' };
+/** Studio tab id → key in FEATURE_ANCHORS, icon and demo. */
+const MODES = {
+  licoes: { anchor: 'lessons', icon: I.lesson, body: studioLesson },
+  podcast: { anchor: 'podcast', icon: I.headphones, body: studioPodcast },
+  flashcards: { anchor: 'flashcards', icon: I.cards, body: studioCards },
+  quiz: { anchor: 'quiz', icon: I.quiz, body: studioQuiz },
+  exame: { anchor: 'exam', icon: I.exam, body: studioExam },
+  tutor: { anchor: 'tutor', icon: I.tutor, body: studioTutor },
+};
 
 function features(c, locale) {
   const f = c.features;
-  const anchorOf = (t) => FEATURE_ANCHORS[locale][TAB_ANCHOR[t.id]];
+  const anchorOf = (t) => FEATURE_ANCHORS[locale][MODES[t.id].anchor];
   const anchors = f.tabs.map((t) => `<span class="st-anchor" id="${anchorOf(t)}"></span>`).join('');
-  const icons = [I.lesson, I.cards, I.quiz, I.exam, I.tutor];
-  const bodies = [studioLesson(f), studioCards(f), studioQuiz(f), studioExam(f), studioTutor(f)];
+  const icons = f.tabs.map((t) => MODES[t.id].icon);
+  const bodies = f.tabs.map((t) => MODES[t.id].body(f));
   const tabs = f.tabs
     .map(
       (t, i) =>
@@ -459,28 +496,85 @@ ${kicker('04', f.kicker)}
 </section>`;
 }
 
-/* ---------- Also in the app: features without a demo ---------- */
+/* ---------- Agenda: the study calendar (a tab of the app) ---------- */
 
-function extras(c) {
-  const x = c.extras;
-  const cards = x.items
+/** Illustration of the Agenda's «Hoje» card (components/planner, locales/<pt-PT|en>/planner.json, home.*). */
+function agendaToday(c) {
+  const d = c.agenda.demo;
+  const rows = d.rows
+    .map((row) => {
+      const time = row.until ? `${row.time}–${row.until}` : row.time;
+      let side = '';
+      if (row.kind === 'done') side = `<span class="ag-state is-done">${I.check}${esc(d.done)}</span>`;
+      else if (row.kind === 'next' || row.kind === 'session') side = `<span class="ag-start${row.kind === 'next' ? ' is-next' : ''}">${I.play}${esc(d.start)}</span>`;
+      const mins = row.minutes ? `<span class="ag-mins">${esc(d.minutes(row.minutes))}</span>` : '';
+      const moved = row.moved ? `<span class="ag-moved">${I.refresh}${esc(d.moved)}</span>` : '';
+      return `<li class="ag-row is-${row.kind}"><span class="ag-time">${esc(time)}</span><span class="ag-what"><b>${esc(row.title)}</b>${mins || moved ? `<span class="ag-tags">${mins}${moved}</span>` : ''}</span>${side}</li>`;
+    })
+    .join('');
+  return `<figure class="ag-today mg-glass" data-spotlight data-reveal="scale" aria-label="${esc(d.label)}">
+<div class="ag-today-head"><div><p class="ag-today-title">${esc(d.title)}</p><p class="ag-today-sub">${esc(d.progress)} · ${esc(d.planned)}</p></div>${demoTag(c.demoTag)}</div>
+<p class="ag-notice">${I.refresh}<span>${esc(d.rescheduled)}</span></p>
+<ol class="ag-rows">${rows}</ol>
+<p class="ag-test">${I.calendar}<span>${esc(d.test)}</span></p>
+</figure>`;
+}
+
+function agenda(c) {
+  const a = c.agenda;
+  const points = a.points
+    .map((pt, i) => `<li data-reveal="rise" style="--d:${i * 70}ms"><span class="pg-icon">${I[pt.icon]}</span><div><h3>${esc(pt.h3)}</h3><p>${esc(pt.p)}</p></div></li>`)
+    .join('');
+  return `<section class="mg-section mg-agenda" id="${a.id}" aria-labelledby="${a.id}-h">
+<div class="wrap">
+<div class="mg-split-head">
+<div>
+${kicker('05', a.kicker)}
+<h2 id="${a.id}-h" class="mg-h2" data-reveal="wipe">${esc(a.h2)}</h2>
+</div>
+<p class="mg-lede" data-reveal="rise">${esc(a.lede)}</p>
+</div>
+<div class="ag-grid">
+${agendaToday(c)}
+<ul class="ag-points">${points}</ul>
+</div>
+</div>
+</section>`;
+}
+
+/* ---------- Also in the app, and at your faculty: cards without a demo ---------- */
+
+function cardList(items) {
+  return items
     .map(
       (item, i) =>
         `<li class="mx-card mg-glass" data-spotlight data-reveal="rise" style="--d:${i * 60}ms"><div class="pg-head"><span class="pg-icon">${I[item.icon]}</span><h3>${esc(item.h3)}</h3></div><p class="pg-note">${esc(item.p)}</p></li>`
     )
     .join('');
-  return `<section class="mg-section mg-extras-sec" id="${x.id}" aria-labelledby="${x.id}-h">
+}
+
+function cardSection(x, n, cls) {
+  return `<section class="mg-section ${cls}" id="${x.id}" aria-labelledby="${x.id}-h">
 <div class="wrap">
 <div class="mg-split-head">
 <div>
-${kicker('05', x.kicker)}
+${kicker(n, x.kicker)}
 <h2 id="${x.id}-h" class="mg-h2" data-reveal="wipe">${esc(x.h2)}</h2>
 </div>
 <p class="mg-lede" data-reveal="rise">${esc(x.lede)}</p>
 </div>
-<ul class="mg-extras">${cards}</ul>
+<ul class="mg-extras">${cardList(x.items)}</ul>
 </div>
 </section>`;
+}
+
+function extras(c) {
+  return cardSection(c.extras, '06', 'mg-extras-sec');
+}
+
+/** Faculty, course and cadeiras: shared materials, rankings and places near the faculty. */
+function faculty(c) {
+  return cardSection(c.faculty, '08', 'mg-extras-sec mg-faculty-sec');
 }
 
 /* ---------- Progress: Grind Score, streak, battles ---------- */
@@ -498,7 +592,7 @@ function progress(c) {
 <div class="wrap">
 <div class="mg-split-head">
 <div>
-${kicker('06', p.kicker)}
+${kicker('07', p.kicker)}
 <h2 id="${p.id}-h" class="mg-h2" data-reveal="wipe">${esc(p.h2)}</h2>
 </div>
 <p class="mg-lede" data-reveal="rise">${esc(p.lede)}</p>
@@ -542,7 +636,7 @@ function who(c, locale) {
   return `<section class="mg-section mg-who" id="${w.id}" aria-label="${esc(w.kicker)}">
 <div class="wrap mg-who-grid">
 <div class="mg-who-col" data-reveal="rise">
-${kicker('07', w.kicker)}
+${kicker('09', w.kicker)}
 <aside class="who"><div class="who-copy"><h3>${esc(w.h3)}</h3><p>${esc(w.p)}</p></div>${renderWhoLevels(locale)}</aside>
 </div>
 <div class="principle mg-principle mg-glass" data-spotlight data-reveal="scale">
@@ -644,8 +738,10 @@ ${problem(c)}
 ${mapExplorer(c)}
 ${how(c)}
 ${features(c, locale)}
+${agenda(c)}
 ${extras(c)}
 ${progress(c)}
+${faculty(c)}
 ${who(c, locale)}
 ${cta(c)}
 ${faq(c)}

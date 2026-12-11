@@ -255,6 +255,11 @@
     transition-delay: 0.2s;
   }
 
+  .js .reveal.is-in .who-level:nth-child(4),
+  .js [data-who-levels].is-in .who-level:nth-child(4) {
+    transition-delay: 0.3s;
+  }
+
   .js .reveal.is-in .who-level:hover,
   .js [data-who-levels].is-in .who-level:hover,
   .js .reveal.is-in .who-level:focus-visible,

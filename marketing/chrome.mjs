@@ -43,18 +43,22 @@ const FEATURE_LINKS = {
   pt: [
     ['map', 'Mapa da matéria'],
     ['lessons', 'Lições'],
+    ['podcast', 'Podcast'],
     ['flashcards', 'Flashcards'],
     ['quiz', 'Quizzes'],
     ['exam', 'Simulação de exame'],
     ['tutor', 'Tutor IA'],
+    ['agenda', 'Agenda'],
   ],
   en: [
     ['map', 'Subject Map'],
     ['lessons', 'Lessons'],
+    ['podcast', 'Podcast'],
     ['flashcards', 'Flashcards'],
     ['quiz', 'Quizzes'],
     ['exam', 'Mock exams'],
     ['tutor', 'AI Tutor'],
+    ['agenda', 'Agenda'],
   ],
 };
 
