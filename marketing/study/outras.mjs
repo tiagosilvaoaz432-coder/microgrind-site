@@ -34,8 +34,17 @@ export const economia = {
     'Esquecer que em concorrência perfeita P = RMg, mas em monopólio P > RMg.',
     'Somar bens intermédios no PIB (dupla contagem).',
   ],
-  practice: { slug: 'microeconomia-perguntas-de-exame', take: 5 },
-  practiceLinks: ['microeconomia-perguntas-de-exame', 'macroeconomia-perguntas-de-exame'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'microeconomia-perguntas-de-exame',
+    items: [
+      { q: 'Segundo a lei da procura, ceteris paribus, quando o preço de um bem aumenta:', right: 'A quantidade procurada diminui', wrong: ['A quantidade procurada aumenta', 'A curva da procura desloca-se para a direita', 'A oferta diminui'], why: 'Uma variação do preço do próprio bem é um movimento ao longo da curva da procura. Deslocações da curva resultam de outros fatores (rendimento, preços de outros bens, gostos).' },
+      { q: 'O preço de um bem sobe 10% e a quantidade procurada cai 20%. A procura é:', right: 'Elástica, com elasticidade-preço de valor absoluto 2', wrong: ['Inelástica, com elasticidade 0,5', 'Unitária', 'Perfeitamente inelástica'], why: 'ε = (−20%) / (10%) = −2. Como |ε| > 1, a procura é elástica: a quantidade reage mais do que proporcionalmente ao preço.' },
+      { q: 'Se a procura de um bem é inelástica, um aumento do preço faz a receita total:', right: 'Aumentar', wrong: ['Diminuir', 'Manter-se constante', 'Anular-se'], why: 'Com |ε| < 1, a quantidade cai proporcionalmente menos do que o preço sobe, por isso P × Q aumenta.' },
+      { q: 'Dois bens substitutos têm elasticidade-preço cruzada:', right: 'Positiva', wrong: ['Negativa', 'Nula', 'Sempre igual a 1'], why: 'Se o preço de um sobe, a procura do outro aumenta. Bens complementares têm elasticidade cruzada negativa.' },
+      { q: 'Um bem inferior tem elasticidade-rendimento:', right: 'Negativa', wrong: ['Positiva e menor do que 1', 'Positiva e maior do que 1', 'Sempre nula'], why: 'Quando o rendimento aumenta, a procura de um bem inferior diminui. Bens normais têm elasticidade-rendimento positiva (bens de luxo, maior do que 1).' },
+    ],
+  },
   related: ['contabilidade', 'estatistica'],
   faqs: [
     { q: 'Microeconomia ou Macroeconomia: qual é mais difícil?', a: 'Depende do aluno. A Micro tem mais matemática (otimização, derivadas); a Macro tem mais modelos e relações entre variáveis. Em ambas, os gráficos são essenciais.' },
@@ -78,8 +87,17 @@ export const contabilidade = {
     'Esquecer o IVA nas compras e vendas.',
     'Calcular depreciações sem descontar o valor residual.',
   ],
-  practice: { slug: 'contabilidade-financeira-exercicios', take: 5 },
-  practiceLinks: ['contabilidade-financeira-exercicios'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'contabilidade-financeira-exercicios',
+    items: [
+      { q: 'Qual é a equação fundamental da contabilidade?', right: 'Ativo = Passivo + Capital Próprio', wrong: ['Ativo + Passivo = Capital Próprio', 'Rendimentos = Gastos + Ativo', 'Capital Próprio = Ativo + Passivo'], why: 'Tudo o que a entidade controla (ativo) é financiado por terceiros (passivo) ou pelos sócios (capital próprio).' },
+      { q: 'Uma compra de mercadorias a crédito:', right: 'Aumenta os inventários (ativo) e aumenta a dívida a fornecedores (passivo)', wrong: ['Diminui o ativo e aumenta o passivo', 'Aumenta o ativo e o capital próprio', 'Não altera o balanço'], why: 'Débito em Compras/Mercadorias e crédito em Fornecedores. O balanço continua equilibrado: ativo e passivo sobem o mesmo valor.' },
+      { q: 'Um equipamento custa 10 000 €, tem vida útil de 5 anos e valor residual nulo. Qual é a depreciação anual pelo método linear?', right: '2 000 €', wrong: ['5 000 €', '1 000 €', '2 500 €'], why: 'Depreciação = (custo − valor residual) / vida útil = (10 000 − 0) / 5 = 2 000 € por ano.' },
+      { q: 'Segundo o regime do acréscimo (periodização económica):', right: 'Rendimentos e gastos reconhecem-se quando ocorrem, independentemente do recebimento ou pagamento', wrong: ['Só se reconhece um gasto quando é pago', 'Só se reconhece um rendimento quando é recebido', 'Rendimentos e gastos reconhecem-se no fim do ano seguinte'], why: 'É um dos pressupostos da estrutura conceptual do SNC. Por exemplo, a renda de dezembro paga em janeiro é gasto de dezembro.' },
+      { q: 'No código de contas do SNC, a classe 6 corresponde a:', right: 'Gastos', wrong: ['Rendimentos', 'Inventários', 'Capital, reservas e resultados transitados'], why: 'Classe 6 — Gastos; classe 7 — Rendimentos; classe 3 — Inventários e ativos biológicos; classe 5 — Capital, reservas e resultados transitados.' },
+    ],
+  },
   related: ['economia', 'estatistica'],
   faqs: [
     { q: 'Contabilidade é difícil?', a: 'É sobretudo prática. Quem faz lançamentos regularmente desde o início costuma achá-la lógica; quem só lê os apontamentos tem dificuldade no exame.' },
@@ -121,8 +139,17 @@ export const anatomia = {
     'Ignorar as relações entre estruturas, que são muito perguntadas nas orais e práticas.',
     'Estudar tudo na véspera: a Anatomia exige repetição ao longo de semanas.',
   ],
-  practice: { slug: 'flashcards-anatomia', take: 6 },
-  practiceLinks: ['flashcards-anatomia', 'flashcards-fisiologia'],
+  quiz: {
+    mode: 'flashcards',
+    items: [
+      { front: 'Qual é o osso mais longo do corpo humano?', back: 'O fémur, na coxa.' },
+      { front: 'Quantas vértebras cervicais tem a coluna vertebral?', back: 'Sete (C1 a C7). C1 é o atlas e C2 é o áxis.' },
+      { front: 'Quantos ossos tem, em regra, o esqueleto adulto?', back: 'Cerca de 206.' },
+      { front: 'Qual é o principal músculo da inspiração?', back: 'O diafragma. Ao contrair, desce e aumenta o volume da cavidade torácica.' },
+      { front: 'Que válvula separa a aurícula esquerda do ventrículo esquerdo?', back: 'A válvula mitral (bicúspide). À direita fica a válvula tricúspide.' },
+      { front: 'Que nervo inerva o diafragma?', back: 'O nervo frénico, com origem nas raízes C3 a C5.' },
+    ],
+  },
   related: ['bioquimica', 'biologia-geologia'],
   faqs: [
     { q: 'Qual é a melhor forma de memorizar Anatomia?', a: 'Combinar imagens (atlas, modelos) com flashcards de repetição espaçada, e explicar as estruturas em voz alta. Ler e sublinhar sozinho funciona mal nesta cadeira.' },
@@ -165,8 +192,17 @@ export const bioquimica = {
     'Trocar os efeitos dos inibidores competitivos e não competitivos no Km e na Vmax.',
     'Estudar cada via isolada e falhar as perguntas de integração do metabolismo.',
   ],
-  practice: { slug: 'flashcards-bioquimica', take: 6 },
-  practiceLinks: ['flashcards-bioquimica', 'flashcards-farmacologia'],
+  quiz: {
+    mode: 'flashcards',
+    items: [
+      { front: 'Como se chama a ligação entre dois aminoácidos numa proteína?', back: 'Ligação peptídica, entre o grupo carboxilo de um e o grupo amina do outro, com libertação de água.' },
+      { front: 'Qual é o produto final da glicólise e o saldo energético por glucose?', back: 'Duas moléculas de piruvato, com saldo líquido de 2 ATP e 2 NADH.' },
+      { front: 'Onde ocorre a glicólise?', back: 'No citosol.' },
+      { front: 'Onde ocorre o ciclo de Krebs nas células eucarióticas?', back: 'Na matriz mitocondrial.' },
+      { front: 'Como aceleram as enzimas uma reação?', back: 'Diminuem a energia de ativação, sem alterar o equilíbrio da reação.' },
+      { front: 'O que representa o Km na cinética de Michaelis-Menten?', back: 'A concentração de substrato para a qual a velocidade é metade da velocidade máxima (Vmax/2).' },
+    ],
+  },
   related: ['anatomia', 'biologia-geologia'],
   faqs: [
     { q: 'Tenho de decorar todas as reações do metabolismo?', a: 'Depende da cadeira, mas a prioridade é perceber a lógica de cada via, as enzimas reguladoras e o balanço energético. Os exames antigos mostram o nível de detalhe pedido.' },
@@ -209,8 +245,17 @@ export const bioGeo = {
     'Confundir variável independente com dependente nas perguntas sobre experiências.',
     'Deixar a Geologia para o fim: tem um peso grande no exame.',
   ],
-  practice: { slug: 'biologia-geologia-exame-nacional', take: 5 },
-  practiceLinks: ['biologia-geologia-exame-nacional'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'biologia-geologia-exame-nacional',
+    items: [
+      { q: 'A replicação do DNA é semiconservativa porque:', right: 'Cada nova molécula fica com uma cadeia original e uma cadeia recém-sintetizada', wrong: ['As duas cadeias originais mantêm-se juntas numa das moléculas', 'As cadeias novas são formadas apenas por nucleótidos de RNA', 'Só metade do DNA é replicado'], why: 'Foi demonstrado pela experiência de Meselson e Stahl. Cada cadeia serve de molde à síntese de uma cadeia complementar.' },
+      { q: 'No final da mitose e da citocinese, obtêm-se:', right: 'Duas células geneticamente idênticas à célula-mãe', wrong: ['Quatro células haploides geneticamente diferentes', 'Duas células haploides', 'Uma célula com o dobro dos cromossomas'], why: 'A mitose conserva o número de cromossomas e a informação genética. Quatro células haploides diferentes resultam da meiose.' },
+      { q: 'Em que fase da meiose ocorre o crossing-over?', right: 'Prófase I', wrong: ['Metáfase II', 'Anáfase I', 'Telófase II'], why: 'Na prófase I os cromossomas homólogos emparelham e trocam segmentos entre cromatídios não irmãos, o que aumenta a variabilidade genética.' },
+      { q: 'Onde ocorre a fase química (ciclo de Calvin) da fotossíntese?', right: 'No estroma do cloroplasto', wrong: ['Nos tilacoides', 'No citoplasma da célula', 'Na mitocôndria'], why: 'A fase fotoquímica ocorre nas membranas dos tilacoides e produz ATP e NADPH, que são usados no estroma para fixar CO₂.' },
+      { q: 'Qual destas rochas é magmática extrusiva (vulcânica)?', right: 'Basalto', wrong: ['Granito', 'Calcário', 'Mármore'], why: 'O basalto arrefece rapidamente à superfície e tem cristais pequenos. O granito é intrusivo (plutónico), o calcário é sedimentar e o mármore é metamórfico.' },
+    ],
+  },
   related: ['fisica-quimica', 'anatomia'],
   faqs: [
     { q: 'Que anos entram no exame de Biologia e Geologia?', a: 'O exame avalia as aprendizagens de 10.º e 11.º anos. Confirma a informação-prova do IAVE do ano em que fazes o exame.' },
@@ -261,7 +306,6 @@ export const portugues = {
       { q: 'Que heterónimo de Fernando Pessoa é considerado o "mestre", o poeta das sensações e da natureza?', right: 'Alberto Caeiro', wrong: ['Ricardo Reis', 'Álvaro de Campos', 'Bernardo Soares'], why: 'Alberto Caeiro é o mestre dos outros heterónimos. Bernardo Soares é um semi-heterónimo, autor do "Livro do Desassossego".' },
     ],
   },
-  practiceLinks: [],
   related: ['historia', 'matematica'],
   faqs: [
     { q: 'Como estudar as obras para o exame de Português?', a: 'Faz uma ficha por obra com contexto, temas, personagens e linguagem, e lê os excertos mais trabalhados nas aulas. Os exames pedem sobretudo interpretação de excertos.' },
@@ -313,7 +357,6 @@ export const historia = {
       { q: 'Em que ano Portugal aderiu à Comunidade Económica Europeia (CEE)?', right: '1986', wrong: ['1974', '1992', '1999'], why: 'A adesão, juntamente com a de Espanha, produziu efeitos a 1 de janeiro de 1986.' },
     ],
   },
-  practiceLinks: [],
   related: ['portugues', 'direito-constitucional'],
   faqs: [
     { q: 'Como decorar as datas de História?', a: 'Integra as datas numa cronologia com causas e consequências. Lembras-te muito melhor de uma data quando sabes o que aconteceu antes e depois.' },

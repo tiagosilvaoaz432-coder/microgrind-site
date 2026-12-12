@@ -2,7 +2,8 @@
  * Safe SEO copy (Bea, 5 Nov 2026, Tiago ~21:55 Europe/Lisbon), updated 21 Nov and 11 Dec 2026 to match the app.
  * Any course in higher education: CTeSP, licenciatura, mestrado, doutoramento (11 Dec 2026, Tiago). The app's
  * onboarding asks only about faculties, courses and cadeiras since 9 Dec 2026, so the site no longer says
- * «do ensino básico ao superior». The free practice pages and study guides for secondary school stay as they are.
+ * «do ensino básico ao superior». The study guides for secondary school stay as they are; the free practice pages
+ * (/praticar/, /en/practice/) were removed on 12 Dec 2026 and redirect to the guides.
  * Map lessons open in any order (MicroGrind PR #322). The Agenda replaced the test plan for new students.
  * Sessions: the student picks how many items to study (5, 10, 20 or a custom number), as in the app's
  * session setup. There is no minute picker, so the copy never says "you choose 5–25 minutes".
@@ -526,7 +527,6 @@ export const HOME = {
       { href: '/sobre/', label: 'Sobre' },
       { href: '/planos/', label: 'Planos e preços' },
       { href: '/instalar/', label: 'Instalar a app' },
-      { href: '/praticar/', label: 'Praticar grátis' },
       { href: '/estudar/', label: 'Como estudar' },
       ...compareLinks.pt,
     ],
@@ -540,7 +540,6 @@ export const HOME = {
       { href: '/en/about/', label: 'About' },
       { href: '/en/pricing/', label: 'Plans and pricing' },
       { href: '/en/install/', label: 'Install the app' },
-      { href: '/en/practice/', label: 'Free practice' },
       { href: '/en/study/', label: 'How to study' },
       ...compareLinks.en,
     ],

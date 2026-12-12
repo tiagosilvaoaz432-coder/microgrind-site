@@ -15,5 +15,5 @@ O mesmo se aplica a alterações no repositório `MicroGrind` (ver `appfiles/AGE
 
 ## Estrutura
 
-Ver `README.md`. As páginas gratuitas de prática estão em `marketing/practice/` (uma entrada por página em `marketing/practice/index.mjs`).
+Ver `README.md`. Os guias gratuitos «Como estudar X» estão em `marketing/study/` (uma entrada por guia em `marketing/study/index.mjs`). As páginas Praticar foram retiradas a 12/12/2026 e redirecionam para os guias.
 Copy proibida: lista `DEFERRED` em `marketing/seo-site.test.mjs`.

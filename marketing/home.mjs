@@ -1,7 +1,7 @@
 /**
- * Homepage renderer (PT-PT and EN).
- * Story: hero → the problem → the Subject Map → how it works → study modes → Agenda → also in the app → progress
- * → at your faculty → who it is for → call to action → FAQ.
+ * Homepage renderer (PT-PT and EN). Simplified on 12 Dec 2026 from 13 blocks to 7:
+ * hero → the Subject Map (with how it works in three lines) → study modes → Agenda → also in the app → progress
+ * → who it is for + call to action → FAQ.
  * Interactive demos are driven by /mg.js and work without it as static illustrations.
  */
 import { ogImageTags, ogImageUrl } from './og.mjs';
@@ -12,8 +12,6 @@ import { HOME, ORIGIN, WEB_APP } from './content.mjs';
 import { HOME_COPY } from './home-copy.mjs';
 import { chapterCard, progressRing, subjectProgress } from './learning-path.mjs';
 import { jsonLd } from './render.mjs';
-import { renderWhoLevels } from './who.mjs';
-import { renderPracticePromo } from './practice-promo.mjs';
 
 function svg(inner, cls = '') {
   const c = cls ? ` class="${cls}"` : '';
@@ -21,12 +19,8 @@ function svg(inner, cls = '') {
 }
 
 const I = {
-  upload: svg('<path d="M12 15V4"></path><path d="m7.5 8.5 4.5-4.5 4.5 4.5"></path><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"></path>'),
   map: svg('<circle cx="12" cy="5.5" r="2.2"></circle><circle cx="5.5" cy="18" r="2.2"></circle><circle cx="18.5" cy="18" r="2.2"></circle><path d="M11 7.5 6.6 16"></path><path d="m13 7.5 4.4 8.5"></path><path d="M7.7 18h8.6"></path>'),
-  clock: svg('<circle cx="12" cy="13" r="7.5"></circle><path d="M12 9.5V13l2.4 1.6"></path><path d="M10 2.8h4"></path>'),
   file: svg('<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"></path><path d="M14 3v4h4"></path><path d="M9 12.5h6M9 16h4"></path>'),
-  book: svg('<path d="M4.5 5.5A2 2 0 0 1 6.5 3.5h12v15h-12a2 2 0 0 0-2 2z"></path><path d="M4.5 20.5v-15"></path><path d="M8.5 8h6"></path>'),
-  slides: svg('<rect x="3.5" y="4.5" width="17" height="11.5" rx="1.6"></rect><path d="M12 16v3.5M8.5 19.5h7"></path><path d="m10.3 8 3.7 2.2-3.7 2.2z"></path>'),
   lesson: svg('<path d="M4 6.5 12 3l8 3.5-8 3.5z"></path><path d="M7 8.3v4.4c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8V8.3"></path><path d="M20 6.5v5"></path>'),
   cards: svg('<rect x="6.5" y="3.5" width="13" height="16" rx="2"></rect><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"></path>'),
   quiz: svg('<circle cx="12" cy="12" r="8.5"></circle><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.5"></path><path d="M12 17h.01"></path>'),
@@ -34,23 +28,18 @@ const I = {
   tutor: svg('<path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l.9-4.7A7.5 7.5 0 1 1 20 12.5z"></path><path d="M9 11h.01M12 11h.01M15 11h.01"></path>'),
   flame: svg('<path d="M12 21c3.6 0 6-2.4 6-5.6 0-3.8-3.2-5.4-3.8-9.4-2.4 1.4-3.6 3.6-3.4 6-1.2-.6-2-1.8-2.2-3.2C6.9 10.4 6 12.6 6 15.4 6 18.6 8.4 21 12 21z"></path>'),
   bolt: svg('<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"></path>'),
-  swords: svg('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"></path><path d="m5 14 4 4"></path><path d="m7 17-3 3"></path><path d="m3 19 2 2"></path>'),
   arrow: svg('<path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path>'),
   down: svg('<path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path>'),
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"></path>'),
   play: svg('<path d="M7 4.5v15l12-7.5z"></path>'),
   spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"></path>'),
   mail: svg('<rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path>'),
-  layers: svg('<path d="m12 3 9 4.5-9 4.5-9-4.5z"></path><path d="m3 12 9 4.5 9-4.5"></path><path d="m3 16.5 9 4.5 9-4.5"></path>'),
   edit: svg('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path>'),
   calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="m9 15 2 2 4-4"></path>'),
-  target: svg('<circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle>'),
-  bell: svg('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path>'),
   headphones: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16" y="14" width="4.5" height="6.5" rx="1.6"></rect>'),
   pause: svg('<path d="M8.5 5v14M15.5 5v14"></path>'),
   camera: svg('<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9.5A1.5 1.5 0 0 1 4.5 8z"></path><circle cx="12" cy="13.3" r="3.4"></circle>'),
   note: svg('<path d="M5.5 3.5h9l4 4v13h-13z"></path><path d="M14.5 3.5v4h4"></path><path d="M8.5 12h7M8.5 15.5h5"></path>'),
-  list: svg('<path d="M9 6.5h11M9 12h11M9 17.5h11"></path><path d="m3.6 6.5 1.2 1.2L7 5.4M3.6 12l1.2 1.2L7 10.9"></path><circle cx="5" cy="17.5" r="1"></circle>'),
   refresh: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"></path><path d="M19.5 4.5v4h-4"></path>'),
   share: svg('<circle cx="17.5" cy="5.5" r="2.5"></circle><circle cx="6.5" cy="12" r="2.5"></circle><circle cx="17.5" cy="18.5" r="2.5"></circle><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"></path>'),
   trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 5.5H4.5a3 3 0 0 0 3.6 4.3M16 5.5h3.5a3 3 0 0 1-3.6 4.3"></path><path d="M12 13v4M8.5 20.5h7l-.6-3.5H9.1z"></path>'),
@@ -61,8 +50,8 @@ function demoTag(text) {
   return `<span class="mg-demo-tag"><span class="mg-dot" aria-hidden="true"></span>${esc(text)}</span>`;
 }
 
-function kicker(n, text) {
-  return `<p class="mg-kicker"><span class="mg-kicker-n" aria-hidden="true">${n}</span>${esc(text)}</p>`;
+function kicker(text) {
+  return `<p class="mg-kicker">${esc(text)}</p>`;
 }
 
 /* ---------- Hero ---------- */
@@ -151,63 +140,16 @@ function hero(c) {
 </section>`;
 }
 
-function marquee(c) {
-  const m = c.marquee;
-  const row = (items) => {
-    const one = items.map((item) => `<span>${esc(item)}</span><i aria-hidden="true">✦</i>`).join('');
-    return `<div class="mg-marquee-track">${one}${one}</div>`;
-  };
-  return `<section class="mg-marquee" data-marquee>
-<p class="visually-hidden">${esc(m.label)}</p>
-<div class="mg-marquee-row" aria-hidden="true">${row(m.items)}</div>
-<div class="mg-marquee-row is-reverse" aria-hidden="true">${row(m.materials)}</div>
-</section>`;
-}
+/* ---------- Subject Map explorer, with how it works in three lines ---------- */
 
-/* ---------- Problem: chaos → order, driven by scroll ---------- */
-
-const SCATTER = [
-  [6, 14, -14], [62, 6, 9], [30, 40, -6], [72, 48, 16], [12, 66, 11], [48, 70, -12],
-  [74, 20, -8], [24, 10, 18], [68, 76, 7], [40, 18, -18], [4, 40, 6], [56, 42, 13],
-];
-
-function problem(c) {
-  const p = c.problem;
-  const pieces = p.pieces
-    .map((label, i) => {
-      const [x0, y0, r0] = SCATTER[i];
-      const col = i % 4;
-      const row = Math.floor(i / 4);
-      const x1 = 3 + col * 24.5;
-      const y1 = 30 + row * 21;
-      return `<span class="mg-piece" style="--x0:${x0};--y0:${y0};--r0:${r0};--x1:${x1};--y1:${y1};--k:${i}"><span class="mg-piece-lines" aria-hidden="true"></span>${esc(label)}</span>`;
-    })
+/** «Como funciona»: the three steps, text only (the hero device already shows them animated). */
+function howLine(c) {
+  const h = c.how;
+  const steps = h.steps
+    .map((st, i) => `<li data-reveal="rise" style="--d:${i * 80}ms"><span class="mg-howline-n" aria-hidden="true">${i + 1}</span><div><h3>${esc(st.h3)}</h3><p>${esc(st.p)}</p></div></li>`)
     .join('');
-  const heads = p.ordered.map((t, i) => `<span class="mg-col-head" style="--x1:${3 + i * 24.5};--k:${i}">${esc(t)}</span>`).join('');
-  return `<section class="mg-problem" id="${p.id}" data-scene aria-labelledby="${p.id}-h">
-<div class="mg-scene-sticky">
-<div class="wrap mg-problem-grid">
-<div class="mg-problem-copy">
-${kicker('01', p.kicker)}
-<h2 id="${p.id}-h" class="mg-h2" data-reveal="wipe">${esc(p.h2)}</h2>
-<div class="mg-ba">
-<p class="mg-ba-before"><b>${esc(p.before)}</b>${esc(p.beforeText)}</p>
-<p class="mg-ba-after"><b>${esc(p.after)}</b>${esc(p.afterText)}</p>
-</div>
-<p class="mg-scroll-hint" aria-hidden="true">${I.down}${esc(p.hint)}</p>
-</div>
-<div class="mg-problem-stage" aria-hidden="true">
-<div class="mg-stage-grid"></div>
-<span class="mg-stage-root">MicroGrind</span>
-${heads}${pieces}
-<span class="mg-stage-meter"><span></span></span>
-</div>
-</div>
-</div>
-</section>`;
+  return `<ol class="mg-howline" id="${h.id}" aria-label="${esc(h.kicker)}">${steps}</ol>`;
 }
-
-/* ---------- Subject Map explorer ---------- */
 
 function mapExplorer(c) {
   const m = c.map;
@@ -231,7 +173,7 @@ function mapExplorer(c) {
             else if (node.state === 'done') status = ui.done(node.score);
             else if (node.state === 'current') status = `${ui.next} · ${ui.continueLesson}`;
             else status = ui.open;
-            const attrs = `data-map-lesson data-title="${esc(label)}" data-meta="${esc(`${ui.chapter(ch.n)} · ${ch.title}`)}" data-status="${esc(status)}" data-state="${node.state}" data-topic="${esc(ch.title)}" data-order="${esc(`${m.orderLabel} ${ch.n}`)}"`;
+            const attrs = `data-map-lesson data-title="${esc(label)}" data-meta="${esc(`${ui.chapter(ch.n)} · ${ch.title}`)}" data-status="${esc(status)}" data-state="${node.state}" data-order="${esc(`${m.orderLabel} ${ch.n}`)}"`;
             return { ...node, label, attrs };
           });
           return chapterCard({ n: ch.n, title: ch.title, state: ch.state, done: ch.done, total: ch.total, ui, nodes, interactive: true });
@@ -252,7 +194,6 @@ ${cards}
 <p class="mx-detail-title" data-detail-title>${esc(cur.label)}</p>
 <p class="mx-detail-status is-current" data-detail-status>${esc(`${ui.next} · ${ui.continueLesson}`)}</p>
 <p class="mx-detail-order" data-detail-order>${esc(`${m.orderLabel} ${cur.chapter.n}`)}</p>
-<button type="button" class="btn btn-sm mx-study" data-study-topic="${esc(cur.chapter.title)}">${esc(m.cta)}${I.arrow}</button>
 </div>
 </div>`;
     })
@@ -261,7 +202,7 @@ ${cards}
 <div class="wrap">
 <div class="mg-split-head">
 <div>
-${kicker('02', m.kicker)}
+${kicker(m.kicker)}
 <h2 id="${m.id}-h" class="mg-h2" data-reveal="wipe">${esc(m.h2)}</h2>
 </div>
 <div class="mg-map-copy" data-reveal="rise">
@@ -269,6 +210,7 @@ ${kicker('02', m.kicker)}
 <p class="mg-order-note">${I.check}<span>${esc(m.order)}</span></p>
 </div>
 </div>
+${howLine(c)}
 <div class="mg-mapx mg-glass" data-mapx data-reveal="scale">
 <div class="mg-mapx-bar">
 <div class="mg-chip-tabs" role="tablist" aria-label="${esc(m.tabsLabel)}">${tabs}</div>
@@ -278,95 +220,6 @@ ${panels}
 <p class="mx-hint">${esc(m.hint)}</p>
 </div>
 <p class="does-emph mg-quote" data-reveal="wipe">${esc(m.emph)}</p>
-</div>
-</section>`;
-}
-
-/* ---------- How it works ---------- */
-
-function uploadDemo(h) {
-  const icons = [I.file, I.book, I.slides];
-  const rows = h.uploadItems
-    .map((label, i) => `<li data-beat style="--k:${i}"><span class="sd-icon" aria-hidden="true">${icons[i]}</span><span>${esc(label)}</span><span class="sd-tick" aria-hidden="true">${I.check}</span></li>`)
-    .join('');
-  return `<div class="step-demo sd-upload" data-step-demo="upload"><p class="session-caption">${esc(h.uploadCaption)}</p><div class="sd-drop"><span class="sd-drop-icon" aria-hidden="true">${I.upload}</span><span class="sd-drop-text">${esc(h.uploadDrop)}</span></div><ol class="sd-files">${rows}</ol><div class="sd-bar" aria-hidden="true"><span data-demo-fill></span></div></div>`;
-}
-
-function mapDemo(c) {
-  const h = c.how;
-  const ui = c.map.path;
-  const card = chapterCard({
-    n: 1,
-    title: h.mapRoot,
-    state: 'active',
-    done: 1,
-    total: 3,
-    ui,
-    size: 'sm',
-    beats: true,
-    nodes: [
-      { label: h.mapItems[0], state: 'done', score: 90 },
-      { label: h.mapItems[1], state: 'current' },
-      { label: h.mapItems[2], state: 'open' },
-    ],
-  });
-  return `<div class="step-demo sd-map" data-step-demo="map"><p class="session-caption">${esc(h.mapCaption)}</p>${card}</div>`;
-}
-
-/** Item presets of the app's session setup (components/session/SessionSetupScreen.tsx, ITEM_COUNT_PRESETS). */
-const SESSION_ITEMS = [5, 10, 20];
-const SESSION_DEFAULT = 10;
-
-function sessionDemo(c) {
-  const h = c.how;
-  const radios = SESSION_ITEMS.map(
-    (n) =>
-      `<button type="button" role="radio" data-items="${n}" data-name="${esc(h.presets[n])}" aria-checked="${n === SESSION_DEFAULT}" tabindex="${n === SESSION_DEFAULT ? 0 : -1}">${n}<span class="visually-hidden"> ${esc(h.items)}, ${esc(h.presets[n])}</span></button>`
-  ).join('');
-  const lists = SESSION_ITEMS.map((n) => {
-    const items = h.stepsByItems[n]
-      .map((step, i) => `<li><span class="session-index" aria-hidden="true">${i + 1}</span><span>${esc(step)}</span></li>`)
-      .join('');
-    const hidden = n === SESSION_DEFAULT ? '' : ' hidden';
-    return `<ol class="session-steps" data-steps="${n}"${hidden}>${items}</ol>`;
-  }).join('');
-  const total = h.stepsByItems[SESSION_DEFAULT].length;
-  return `<div class="session" data-session data-items="${SESSION_DEFAULT}" data-step-label="${esc(h.stepOf('{n}', '{t}'))}">
-<p class="session-caption">${esc(h.sessionCaption)}</p>
-<p class="session-ask" id="session-ask">${esc(h.sessionGroup)}</p>
-<div class="session-times" role="radiogroup" aria-labelledby="session-ask"><span class="session-times-pill" aria-hidden="true"></span>${radios}</div>
-<div class="session-board">
-<div class="session-clock" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"></circle><circle class="session-ring" cx="60" cy="60" r="52"></circle></svg><p><b data-session-num>${SESSION_DEFAULT}</b><small>${esc(h.items)}</small></p></div>
-<div class="session-main">
-<p class="session-topic">${esc(h.topicLabel)}: <b data-session-topic>${esc(h.defaultTopic)}</b> · <span data-session-name>${esc(h.presets[SESSION_DEFAULT])}</span></p>
-<p class="session-progress" data-session-progress aria-live="polite">${esc(h.stepOf(0, total))}</p>
-<div class="session-bar" aria-hidden="true"><span data-session-fill></span></div>
-${lists}
-</div>
-</div>
-<div class="session-foot"><button type="button" class="btn btn-sm" data-session-play data-label-play="${esc(h.play)}" data-label-replay="${esc(h.replay)}">${I.play}<span>${esc(h.play)}</span></button><p class="session-done" data-session-done hidden>${I.flame}<span>${esc(h.done)}</span></p></div>
-</div>`;
-}
-
-function how(c) {
-  const h = c.how;
-  const icons = [I.upload, I.map, I.clock];
-  const demos = [uploadDemo(h), mapDemo(c), sessionDemo(c)];
-  const rail = h.steps.map((s, i) => `<li data-rail="${i}"><span>0${i + 1}</span>${esc(s.h3)}</li>`).join('');
-  const steps = h.steps
-    .map(
-      (s, i) =>
-        `<article class="step mg-step mg-glass" data-step="${i}" data-reveal="rise"><div class="mg-step-head"><span class="icon">${icons[i]}</span><span class="step-no" aria-hidden="true">0${i + 1}</span></div><h3>${esc(s.h3)}</h3><p>${esc(s.p)}</p>${demos[i]}</article>`
-    )
-    .join('');
-  return `<section class="mg-section mg-how" id="${h.id}" aria-labelledby="${h.id}-h">
-<div class="wrap mg-how-grid">
-<div class="mg-how-side">
-${kicker('03', h.kicker)}
-<h2 id="${h.id}-h" class="mg-h2" data-reveal="wipe">${esc(h.h2)}</h2>
-<ol class="mg-rail" data-rail-list aria-hidden="true"><span class="mg-rail-fill"></span>${rail}</ol>
-</div>
-<div class="mg-steps" data-steps-list>${steps}</div>
 </div>
 </section>`;
 }
@@ -483,7 +336,7 @@ function features(c, locale) {
 <div class="mg-features-bg" aria-hidden="true"></div>
 <div class="wrap">
 <div class="mg-center-head">
-${kicker('04', f.kicker)}
+${kicker(f.kicker)}
 <h2 id="${f.id}-h" class="mg-h2" data-reveal="wipe">${esc(f.h2)}</h2>
 <p class="mg-lede" data-reveal="rise">${esc(f.lede)}</p>
 </div>
@@ -522,139 +375,81 @@ function agendaToday(c) {
 
 function agenda(c) {
   const a = c.agenda;
-  const points = a.points
-    .map((pt, i) => `<li data-reveal="rise" style="--d:${i * 70}ms"><span class="pg-icon">${I[pt.icon]}</span><div><h3>${esc(pt.h3)}</h3><p>${esc(pt.p)}</p></div></li>`)
-    .join('');
   return `<section class="mg-section mg-agenda" id="${a.id}" aria-labelledby="${a.id}-h">
-<div class="wrap">
-<div class="mg-split-head">
-<div>
-${kicker('05', a.kicker)}
+<div class="wrap ag-grid">
+<div class="ag-copy">
+${kicker(a.kicker)}
 <h2 id="${a.id}-h" class="mg-h2" data-reveal="wipe">${esc(a.h2)}</h2>
-</div>
 <p class="mg-lede" data-reveal="rise">${esc(a.lede)}</p>
 </div>
-<div class="ag-grid">
 ${agendaToday(c)}
-<ul class="ag-points">${points}</ul>
-</div>
 </div>
 </section>`;
 }
 
-/* ---------- Also in the app, and at your faculty: cards without a demo ---------- */
+/* ---------- Also in the app: six cards, one sentence each ---------- */
 
-function cardList(items) {
-  return items
+function extras(c) {
+  const x = c.extras;
+  const cards = x.items
     .map(
       (item, i) =>
         `<li class="mx-card mg-glass" data-spotlight data-reveal="rise" style="--d:${i * 60}ms"><div class="pg-head"><span class="pg-icon">${I[item.icon]}</span><h3>${esc(item.h3)}</h3></div><p class="pg-note">${esc(item.p)}</p></li>`
     )
     .join('');
-}
-
-function cardSection(x, n, cls) {
-  return `<section class="mg-section ${cls}" id="${x.id}" aria-labelledby="${x.id}-h">
+  return `<section class="mg-section mg-extras-sec" id="${x.id}" aria-labelledby="${x.id}-h">
 <div class="wrap">
-<div class="mg-split-head">
-<div>
-${kicker(n, x.kicker)}
-<h2 id="${x.id}-h" class="mg-h2" data-reveal="wipe">${esc(x.h2)}</h2>
-</div>
-<p class="mg-lede" data-reveal="rise">${esc(x.lede)}</p>
-</div>
-<ul class="mg-extras">${cardList(x.items)}</ul>
+${kicker(x.kicker)}
+<h2 id="${x.id}-h" class="mg-h2 mg-extras-h" data-reveal="wipe">${esc(x.h2)}</h2>
+<ul class="mg-extras">${cards}</ul>
 </div>
 </section>`;
 }
 
-function extras(c) {
-  return cardSection(c.extras, '06', 'mg-extras-sec');
-}
-
-/** Faculty, course and cadeiras: shared materials, rankings and places near the faculty. */
-function faculty(c) {
-  return cardSection(c.faculty, '08', 'mg-extras-sec mg-faculty-sec');
-}
-
-/* ---------- Progress: Grind Score, streak, battles ---------- */
+/* ---------- Progress: Grind Score and streak in one card (battles are one line in the lede) ---------- */
 
 function progress(c) {
   const p = c.progress;
-  const parts = p.score.breakdown
-    .map(([label, v], i) => `<li style="--v:${v};--k:${i}"><span class="pg-part-name">${esc(label)}</span><b>${v}</b><span class="pg-part-bar"><span></span></span></li>`)
-    .join('');
   const days = p.streak.days
     .map((d, i) => `<li class="${i < 6 ? 'is-lit' : 'is-today'}" style="--k:${i}"><span class="pg-flame" aria-hidden="true">${I.flame}</span><small>${esc(d)}</small></li>`)
     .join('');
-  const qdots = Array.from({ length: 5 }, () => '<i></i>').join('');
   return `<section class="mg-section mg-progress-sec" id="${p.id}" aria-labelledby="${p.id}-h">
 <div class="wrap">
 <div class="mg-split-head">
 <div>
-${kicker('07', p.kicker)}
+${kicker(p.kicker)}
 <h2 id="${p.id}-h" class="mg-h2" data-reveal="wipe">${esc(p.h2)}</h2>
 </div>
 <p class="mg-lede" data-reveal="rise">${esc(p.lede)}</p>
 </div>
-<div class="mg-bento">
-<article class="pg-card pg-score mg-glass" data-spotlight data-reveal="rise" data-score>
+<article class="pg-card pg-duo mg-glass" data-spotlight data-reveal="rise" aria-label="${esc(`${p.score.title} · ${p.streak.title}`)}">
+<div class="pg-duo-part" data-score>
 <div class="pg-head"><span class="pg-icon">${I.bolt}</span><h3>${esc(p.score.title)}</h3>${demoTag(c.demoData)}</div>
-<div class="pg-score-body">
 <div class="pg-gauge"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="pg-gauge-track" d="M20 110 A80 80 0 0 1 180 110"></path><path class="pg-gauge-fill" pathLength="100" d="M20 110 A80 80 0 0 1 180 110"></path></svg><p class="pg-gauge-num"><b><span data-count-to="72">72</span><i>${esc(p.score.max)}</i></b><span class="pg-tier">${esc(p.score.label)}</span><small>${esc(p.score.delta)}</small></p></div>
-<div class="pg-parts"><p class="pg-label">${esc(p.score.breakdownTitle)}</p><ul>${parts}</ul></div>
-</div>
 <p class="pg-note">${esc(p.score.note)}</p>
-</article>
-<article class="pg-card pg-streak mg-glass" data-spotlight data-reveal="rise" style="--d:120ms" data-streak data-done-label="${esc(p.streak.doneLabel)}">
+</div>
+<div class="pg-duo-part" data-streak>
 <div class="pg-head"><span class="pg-icon is-warm">${I.flame}</span><h3>${esc(p.streak.title)}</h3></div>
-<p class="pg-streak-num"><b data-streak-num>6</b><small>${esc(p.streak.unit)}</small></p>
+<p class="pg-streak-num"><b>6</b><small>${esc(p.streak.unit)}</small></p>
 <ol class="pg-days" aria-hidden="true">${days}</ol>
 <p class="pg-note">${esc(p.streak.note)}</p>
-<button type="button" class="btn btn-sm btn-warm" data-streak-do>${I.flame}<span>${esc(p.streak.action)}</span></button>
-</article>
-<article class="pg-card pg-battle mg-glass" data-spotlight data-reveal="rise" style="--d:200ms" data-battle data-win="${esc(p.battle.win)}" data-lose="${esc(p.battle.lose)}" data-tie="${esc(p.battle.tie)}" data-again="${esc(p.battle.again)}">
-<div class="pg-head"><span class="pg-icon">${I.swords}</span><h3>${esc(p.battle.title)}</h3><span class="pg-sub">${esc(p.battle.subject)}</span>${demoTag(c.demoData)}</div>
-<div class="pg-arena">
-<div class="pg-player is-you"><span class="pg-avatar" aria-hidden="true">${esc(p.battle.you.slice(0, 1))}</span><b>${esc(p.battle.you)}</b><span class="pg-score-num" data-battle-score="0">0</span><span class="pg-qdots" data-battle-dots="0">${qdots}</span></div>
-<div class="pg-vs" aria-hidden="true"><span>VS</span></div>
-<div class="pg-player is-rival"><span class="pg-avatar" aria-hidden="true">${esc(p.battle.rival.slice(0, 1))}</span><b>${esc(p.battle.rival)}</b><span class="pg-score-num" data-battle-score="1">0</span><span class="pg-qdots" data-battle-dots="1">${qdots}</span></div>
 </div>
-<div class="pg-tug" aria-hidden="true"><span data-battle-tug></span></div>
-<div class="pg-battle-foot"><p class="pg-note" data-battle-msg aria-live="polite">${esc(p.battle.note)}</p><button type="button" class="btn btn-sm" data-battle-start>${I.swords}<span>${esc(p.battle.start)}</span></button></div>
 </article>
-</div>
 </div>
 </section>`;
 }
 
-/* ---------- Who + principle ---------- */
-
-function who(c, locale) {
-  const w = c.who;
-  const sheets = w.sheets.map((s, i) => `<span class="mg-sheet-card" style="--k:${i}"><span class="mg-sheet-lines" aria-hidden="true"></span>${esc(s)}</span>`).join('');
-  return `<section class="mg-section mg-who" id="${w.id}" aria-label="${esc(w.kicker)}">
-<div class="wrap mg-who-grid">
-<div class="mg-who-col" data-reveal="rise">
-${kicker('09', w.kicker)}
-<aside class="who"><div class="who-copy"><h3>${esc(w.h3)}</h3><p>${esc(w.p)}</p></div>${renderWhoLevels(locale)}</aside>
-</div>
-<div class="principle mg-principle mg-glass" data-spotlight data-reveal="scale">
-<div class="mg-sheets" aria-hidden="true">${sheets}</div>
-<div><p class="kicker">${esc(w.principleKicker)}</p><h2 class="mg-h2">${esc(w.principleH2)}</h2><p>${esc(w.principleP)}</p></div>
-</div>
-</div>
-</section>`;
-}
+/* ---------- Who it is for + call to action ---------- */
 
 function cta(c) {
   const k = c.cta;
-  return `<section class="mg-cta" aria-labelledby="mg-cta-h">
+  return `<section class="mg-cta" id="${k.id}" aria-labelledby="mg-cta-h">
 <div class="mg-cta-bg" aria-hidden="true"><span class="mg-cta-ring"></span><span class="mg-cta-ring is-2"></span><span class="mg-cta-ring is-3"></span></div>
 <div class="wrap mg-cta-inner" data-reveal="scale">
 <p class="mg-kicker is-center">${esc(k.kicker)}</p>
 <h2 id="mg-cta-h" class="mg-cta-title">${esc(k.h2)}</h2>
-<p class="mg-lede">${esc(k.p)}</p>
+<p class="mg-lede">${esc(k.who)}</p>
+<p class="mg-lede mg-cta-note">${esc(k.p)}</p>
 <div class="hero-actions is-center"><a class="btn btn-lg btn-shine" href="${WEB_APP}" data-magnetic>${esc(k.primary)}${I.arrow}</a><button class="btn btn-lg btn-ghost js-install" type="button">${esc(k.install)}</button></div>
 </div>
 </section>`;
@@ -733,23 +528,17 @@ ${headAssets()}
 ${renderHeader({ locale, otherPath: c.otherPath, onHome: true })}
 <main id="conteudo" tabindex="-1">
 ${hero(c)}
-${marquee(c)}
-${problem(c)}
 ${mapExplorer(c)}
-${how(c)}
 ${features(c, locale)}
 ${agenda(c)}
 ${extras(c)}
 ${progress(c)}
-${faculty(c)}
-${who(c, locale)}
 ${cta(c)}
 ${faq(c)}
 </main>
 ${renderFooter({ locale, onHome: true })}
 ${installBar(c)}
 ${renderInstallDialog(locale)}
-${locale === 'pt' ? renderPracticePromo() : ''}
 ${renderCookieBanner(locale)}
 </body>
 </html>

@@ -63,7 +63,7 @@ test('_headers keeps the app out of search, noindexes pages.dev and caches versi
 
 test('every stylesheet, script and font URL carries the content hash of the published file', () => {
   const pages = htmlFiles();
-  assert.ok(pages.length >= 48, `${pages.length} pages`);
+  assert.ok(pages.length >= 36, `${pages.length} pages`);
   for (const rel of pages) {
     const html = read(rel);
     const refs = [...html.matchAll(/(?:href|src)="(\/(?:[\w-]+\.(?:css|js)|fonts\/[\w.-]+\.woff2))(?:\?v=([0-9a-f]+))?"/g)];
@@ -96,7 +96,7 @@ test('sitemap dates come from lastmod.json and match each page', () => {
   const manifest = readLastmod();
   const sitemap = read('sitemap.xml');
   const urls = [...sitemap.matchAll(/<loc>https:\/\/microgrind\.app([^<]*)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
-  assert.ok(urls.length >= 47);
+  assert.ok(urls.length >= 35);
   assert.deepEqual(urls.map(([, path]) => path).sort(), Object.keys(manifest).sort(), 'lastmod.json lists exactly the sitemap pages');
   for (const [, path, date] of urls) {
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
@@ -120,22 +120,16 @@ test('resolveLastmod keeps a date until the page content changes', () => {
   assert.deepEqual(Object.keys(next.manifest), ['/a/'], 'removed pages leave the manifest');
 });
 
-test('English practice and study pages are complete, paired with Portuguese and free of Portuguese UI text', async () => {
-  const { practicePagesEn, PRACTICE_HUB_EN } = await import('./practice-en/index.mjs');
+test('English study pages are complete, paired with Portuguese and free of Portuguese UI text', async () => {
   const { studyGuidesEn, STUDY_HUB_EN } = await import('./study-en/index.mjs');
-  const { practicePath, practicePair } = await import('./practice-page.mjs');
   const { studyPath, studyPair } = await import('./study-page.mjs');
   const sitemap = read('sitemap.xml');
   const deferred = ['exact passage', 'exact excerpt', 'checked against', 'validated', 'concept-by-concept', 'does not invent', 'invent things', 'outside info', 'general knowledge', 'health degree', 'medical school'];
   const portuguese = /Pergunta \d|Cartão \d|Ver resposta|Resposta certa|Perguntas frequentes|Recomeçar|Experimentar o MicroGrind|>Início<|cadeira|sebenta/;
-  const hubEn = read('en/practice/index.html');
   const studyHubEn = read('en/study/index.html');
-  assert.equal(practicePagesEn.length, 10);
   assert.equal(studyGuidesEn.length, 5);
   const entries = [
-    ...practicePagesEn.map((p) => [practicePath(p), practicePair(p), hubEn]),
     ...studyGuidesEn.map((g) => [studyPath(g), studyPair(g), studyHubEn]),
-    [PRACTICE_HUB_EN.path, { pt: '/praticar/', en: PRACTICE_HUB_EN.path }, null],
     [STUDY_HUB_EN.path, { pt: '/estudar/', en: STUDY_HUB_EN.path }, null],
   ];
   for (const [path, pair, hub] of entries) {
@@ -152,13 +146,14 @@ test('English practice and study pages are complete, paired with Portuguese and 
     const text = html.toLowerCase();
     for (const phrase of deferred) assert.equal(text.includes(phrase), false, `${path} contains deferred claim: ${phrase}`);
     assert.doesNotMatch(html.replace(/<link rel="alternate"[^>]*>/g, '').replace(/hreflang="pt-PT"[^>]*>[^<]*</g, ''), portuguese, `${path} has Portuguese interface text`);
-    if (hub) assert.match(html, /utm_source=practice/, `${path} sign-up link is tagged as English practice`);
+    if (hub) assert.match(html, /utm_source=practice/, `${path} sign-up link keeps its source tag`);
   }
-  const quiz = read(`${practicePath(practicePagesEn[0]).slice(1)}index.html`);
-  assert.match(quiz, /Question 1 of 10/);
+  // The mini-test of each guide (its questions moved in from the retired /en/practice/ pages).
+  const quiz = read('en/study/statistics/index.html');
+  assert.match(quiz, /Question 1 of 5/);
   assert.match(quiz, /<summary>Show answer<\/summary>/);
   assert.match(quiz, /"inLanguage":"en"/);
-  assert.ok(read('en/index.html').includes('href="/en/practice/"'), 'English homepage links the practice hub');
+  assert.doesNotMatch(read('en/index.html'), /href="\/en\/practice\//, 'the English homepage no longer links the retired practice hub');
   assert.ok(read('en/index.html').includes('href="/en/study/"'), 'English homepage links the study guides');
   const js = read('practice.js');
   assert.match(js, /scoreQuiz: function \(r, t\) \{ return 'You got '/, 'practice.js speaks English on English pages');

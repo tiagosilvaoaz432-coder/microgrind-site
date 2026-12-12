@@ -5,10 +5,11 @@ Fontes das páginas públicas de https://microgrind.app (PT-PT e inglês). Não 
 ## Estrutura
 
 - `marketing/` — gerador do site (Node.js, sem dependências): conteúdo, render, CSS/JS e o teste.
-  - `marketing/practice/` — conteúdo das páginas gratuitas **Praticar** (`/praticar/…`): mini-testes e flashcards por disciplina.
-  - `marketing/practice-en/` e `marketing/study-en/` — versões em inglês (`/en/practice/…`, `/en/study/…`) das páginas e guias que não são específicos de Portugal. Cada uma tem `ptSlug`, que a liga à página portuguesa (hreflang e botão de língua).
+  - `marketing/study/` — guias gratuitos **Como estudar X** (`/estudar/…`), cada um com o seu mini-teste (`quiz`: perguntas ou flashcards; `marketing/quiz.mjs` coloca a resposta certa).
+  - `marketing/study-en/` — versões em inglês (`/en/study/…`) dos guias que não são específicos de Portugal. Cada uma tem `ptSlug`, que a liga ao guia português (hreflang e botão de língua).
+  - As páginas **Praticar** (`/praticar/…`, `/en/practice/…`) foram retiradas a 12/12/2026: os mini-testes passaram para os guias e os endereços antigos redirecionam (301) para o guia da mesma disciplina ou para `/estudar/` (`RETIRED_PRACTICE` em `marketing/render.mjs`).
   - `deploy/site-root/og/` — imagem de partilha (og:image) de cada página, 1200×630. Depois de criar uma página ou mudar um título, corre `npm run og` (precisa do Playwright) e `npm run build`; o teste falha se a imagem estiver desatualizada.
-  - `marketing/practice-page.mjs`, `practice.js`, `practice.css` — render e interatividade dessas páginas.
+  - `marketing/practice-page.mjs`, `practice.js`, `practice.css` — cabeçalho, rodapé e mini-teste interativo dos guias.
 - `site-static/` — output gerado (HTML, CSS minificado, `sitemap.xml`, `robots.txt`, `_redirects`, `_headers`, `404.html`). Está no git; o teste falha se estiver desatualizado.
   - `marketing/assets.mjs` — cada CSS/JS/fonte é publicado com `?v=<hash do conteúdo>`; o `_headers` guarda-os em cache durante um ano. Não há versões para mudar à mão.
   - `marketing/lastmod.json` — data da última alteração do conteúdo (`<main>`) de cada página, usada no `sitemap.xml`. O `npm run build` atualiza-o sozinho; faz commit dele com o resto.
@@ -32,11 +33,11 @@ npm run build   # escreve site-static/ (não publica)
 npm test        # testes + verificação de que site-static/ está atualizado
 ```
 
-## Adicionar uma página Praticar
+## Adicionar um guia «Como estudar»
 
-1. Escreve a página num ficheiro de `marketing/practice/` (perguntas: `{ q, right, wrong: [3], why }`; flashcards: `{ front, back }`).
-2. Acrescenta-a a `PAGES` em `marketing/practice/index.mjs`.
-3. `npm run build && npm test` e faz commit de `site-static/`.
+1. Escreve o guia num ficheiro de `marketing/study/` (mini-teste em `quiz`: perguntas `{ q, right, wrong: [3], why }` ou, com `mode: 'flashcards'`, cartões `{ front, back }`).
+2. Acrescenta-o a `GUIDES` e a um grupo de `STUDY_GROUPS` em `marketing/study/index.mjs`.
+3. `npm run og` (imagem de partilha), `npm run build && npm test` e faz commit de `site-static/`.
 
 ## Contador de visitas e chave anon
 

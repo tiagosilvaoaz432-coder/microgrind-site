@@ -34,8 +34,17 @@ export const estatistica = {
     'Esquecer de dividir por √n na distribuição da média amostral.',
     'Interpretar o p-valor como a probabilidade de H₀ ser verdadeira.',
   ],
-  practice: { slug: 'distribuicao-normal-exercicios-resolvidos', take: 5 },
-  practiceLinks: ['distribuicao-normal-exercicios-resolvidos', 'testes-de-hipoteses-exercicios'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'distribuicao-normal-exercicios-resolvidos',
+    items: [
+      { q: 'X ~ N(100; 15²). Qual é P(X < 115)?', right: '0,8413', wrong: ['0,1587', '0,6826', '0,9772'], why: 'Padroniza: z = (115 − 100) / 15 = 1. Pela tabela, P(Z < 1) = Φ(1) = 0,8413.' },
+      { q: 'X ~ N(100; 15²). Qual é P(85 < X < 115)?', right: '0,6826', wrong: ['0,8413', '0,9544', '0,3413'], why: 'z₁ = (85 − 100) / 15 = −1 e z₂ = 1. P(−1 < Z < 1) = Φ(1) − Φ(−1) = 0,8413 − 0,1587 = 0,6826. É a regra dos 68%.' },
+      { q: 'As notas de um exame seguem N(12; 2²). Qual a probabilidade de um aluno ter mais de 16 valores?', right: '0,0228', wrong: ['0,9772', '0,0456', '0,1587'], why: 'z = (16 − 12) / 2 = 2. P(Z > 2) = 1 − Φ(2) = 1 − 0,9772 = 0,0228.' },
+      { q: 'Se Z ~ N(0; 1), quanto vale P(−1,96 < Z < 1,96)?', right: '0,95', wrong: ['0,975', '0,90', '0,99'], why: 'P(−1,96 < Z < 1,96) = Φ(1,96) − Φ(−1,96) = 0,975 − 0,025 = 0,95. É o valor usado nos intervalos de confiança a 95%.' },
+      { q: 'X ~ N(50; 10²). Qual é o percentil 95 de X?', right: '66,45', wrong: ['69,6', '60', '83,5'], why: 'O percentil 95 da normal padrão é z = 1,645. Logo x = μ + z·σ = 50 + 1,645 × 10 = 66,45.' },
+    ],
+  },
   related: ['matematica', 'calculo'],
   faqs: [
     { q: 'Como passar a Estatística?', a: 'Resolvendo muitos exercícios, com todos os passos, e treinando com exames antigos e o formulário oficial. A maioria das perguntas repete os mesmos tipos de problema.' },
@@ -88,7 +97,6 @@ export const matematica = {
       { q: 'Quanto vale log₂(8)?', right: '3', wrong: ['4', '2', '16'], why: 'log₂(8) é o expoente a que se eleva 2 para obter 8: 2³ = 8.' },
     ],
   },
-  practiceLinks: ['calculo-limites-e-derivadas'],
   related: ['calculo', 'fisica-quimica'],
   faqs: [
     { q: 'Quando devo começar a estudar para o exame de Matemática?', a: 'Idealmente com 6 a 8 semanas de antecedência, a rever um tema por semana. Nas últimas 2 semanas, foca-te em exames completos com tempo contado.' },
@@ -131,8 +139,17 @@ export const calculo = {
     'Esquecer a constante de primitivação ou trocar os limites de integração numa substituição.',
     'Concluir convergência de uma série só porque o termo geral tende para 0.',
   ],
-  practice: { slug: 'calculo-limites-e-derivadas', take: 5 },
-  practiceLinks: ['calculo-limites-e-derivadas'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'calculo-limites-e-derivadas',
+    items: [
+      { q: 'Calcula lim (x→2) de (x² − 4) / (x − 2).', right: '4', wrong: ['0', '2', 'Não existe'], why: 'Substituir dá 0/0. Fatoriza: (x² − 4) = (x − 2)(x + 2). Simplificando, fica lim (x→2) (x + 2) = 4.' },
+      { q: 'Quanto vale lim (x→0) de sen(x) / x?', right: '1', wrong: ['0', '+∞', 'Não existe'], why: 'É um limite notável. Pode justificar-se pelo teorema das funções enquadradas ou pela derivada de sen(x) em 0, que é cos(0) = 1.' },
+      { q: 'Calcula lim (x→+∞) de (3x² + 1) / (x² − 5).', right: '3', wrong: ['0', '+∞', '−1/5'], why: 'Divide numerador e denominador por x²: (3 + 1/x²) / (1 − 5/x²) → 3/1 = 3. Com graus iguais, o limite é o quociente dos coeficientes de maior grau.' },
+      { q: 'Qual é a derivada de f(x) = x³?', right: '3x²', wrong: ['x²', '3x³', 'x⁴/4'], why: 'Regra da potência: (xⁿ)′ = n·xⁿ⁻¹. Com n = 3, f′(x) = 3x². x⁴/4 é uma primitiva, não a derivada.' },
+      { q: 'Qual é a derivada de f(x) = e^(2x)?', right: '2e^(2x)', wrong: ['e^(2x)', '2x·e^(2x−1)', 'e^(2x)/2'], why: 'Regra da cadeia: (e^u)′ = u′·e^u. Com u = 2x, u′ = 2, logo f′(x) = 2e^(2x).' },
+    ],
+  },
   related: ['matematica', 'estatistica'],
   faqs: [
     { q: 'Como passar a Cálculo I?', a: 'Com exercícios todas as semanas, não só na época de exames. A matéria é cumulativa: se não dominas limites, as derivadas e os integrais ficam muito mais difíceis.' },
@@ -185,7 +202,6 @@ export const fisicaQuimica = {
       { q: 'Qual é a energia cinética de um corpo de 2 kg a 3 m/s?', right: '9 J', wrong: ['6 J', '18 J', '3 J'], why: 'Ec = ½·m·v² = ½ × 2 × 3² = 9 J.' },
     ],
   },
-  practiceLinks: [],
   related: ['matematica', 'biologia-geologia'],
   faqs: [
     { q: 'Que anos entram no exame de Física e Química A?', a: 'O exame nacional de Física e Química A avalia as aprendizagens de 10.º e 11.º anos. Confirma sempre a informação-prova do ano do teu exame.' },

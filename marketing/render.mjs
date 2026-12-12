@@ -7,7 +7,6 @@ import { DEFAULT_PERIOD, FEATURED_PLAN, PERIODS, PLAN_COPY, PLAN_FACTS, PLAN_ORD
 import { renderInstallGuide } from './install.mjs';
 import { pageMotionScript, renderWhoLevels } from './who.mjs';
 import { ogImageTags, ogImageUrl } from './og.mjs';
-import { practiceSitemapEntries } from './practice-page.mjs';
 import { studySitemapEntries } from './study-page.mjs';
 
 export function escapeHtml(value) {
@@ -469,7 +468,6 @@ export function renderSitemap(lastmodFor) {
     <xhtml:link rel="alternate" hreflang="x-default" href="${absolute(url.pt)}" />
   </url>`
     )
-    .concat(practiceSitemapEntries(lastmodFor))
     .concat(studySitemapEntries(lastmodFor))
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -497,10 +495,63 @@ export const VS_REDIRECT_RULES = RETIRED_VS_SLUGS.flatMap((slug) => [
   [`/en/${slug}`, comparePair.en, 301],
 ]);
 
+/**
+ * The free practice pages (/praticar/, /en/practice/), removed on 12 Dec 2026. Each one goes to the «Como estudar»
+ * guide of its subject (its mini-test now lives in that guide), or to the guides hub when there is no guide.
+ */
+export const RETIRED_PRACTICE = {
+  pt: {
+    hub: ['/praticar/', '/estudar/'],
+    pages: {
+      'direito-penal-teoria-do-crime': '/estudar/direito-penal/',
+      'direito-constitucional-direitos-fundamentais': '/estudar/direito-constitucional/',
+      'direito-civil-teoria-geral': '/estudar/direito-civil/',
+      'distribuicao-normal-exercicios-resolvidos': '/estudar/estatistica/',
+      'testes-de-hipoteses-exercicios': '/estudar/estatistica/',
+      'calculo-limites-e-derivadas': '/estudar/calculo/',
+      'microeconomia-perguntas-de-exame': '/estudar/economia/',
+      'macroeconomia-perguntas-de-exame': '/estudar/economia/',
+      'contabilidade-financeira-exercicios': '/estudar/contabilidade/',
+      'flashcards-anatomia': '/estudar/anatomia/',
+      'flashcards-fisiologia': '/estudar/anatomia/',
+      'flashcards-bioquimica': '/estudar/bioquimica/',
+      'flashcards-farmacologia': '/estudar/bioquimica/',
+      'psicologia-do-desenvolvimento-perguntas': '/estudar/',
+      'biologia-geologia-exame-nacional': '/estudar/biologia-geologia/',
+    },
+  },
+  en: {
+    hub: ['/en/practice/', '/en/study/'],
+    pages: {
+      'normal-distribution-practice-problems': '/en/study/statistics/',
+      'hypothesis-testing-practice-problems': '/en/study/statistics/',
+      'limits-and-derivatives-practice-problems': '/en/study/calculus/',
+      'microeconomics-exam-questions': '/en/study/economics/',
+      'macroeconomics-exam-questions': '/en/study/economics/',
+      'anatomy-flashcards': '/en/study/anatomy/',
+      'physiology-flashcards': '/en/study/anatomy/',
+      'biochemistry-flashcards': '/en/study/biochemistry/',
+      'pharmacology-flashcards': '/en/study/biochemistry/',
+      'developmental-psychology-exam-questions': '/en/study/',
+    },
+  },
+};
+
+/** Each retired page with and without the final slash, then anything else under the hub (index.html, old links). */
+export const PRACTICE_REDIRECT_RULES = Object.values(RETIRED_PRACTICE).flatMap(({ hub: [hubPath, hubTarget], pages }) => [
+  ...Object.entries(pages).flatMap(([slug, target]) => [
+    [`${hubPath}${slug}/`, target, 301],
+    [`${hubPath}${slug}`, target, 301],
+  ]),
+  [hubPath, hubTarget, 301],
+  [hubPath.replace(/\/$/, ''), hubTarget, 301],
+  [`${hubPath}*`, hubTarget, 301],
+]);
+
 export function renderRedirects() {
   return `# Retired pages. Prepend these rules to the site _redirects.
 # Do not replace the /app rules with this file alone.
-${[...NICHE_REDIRECT_RULES, ...VS_REDIRECT_RULES].map(([source, destination, code]) => `${source} ${destination} ${code}`).join('\n')}
+${[...NICHE_REDIRECT_RULES, ...VS_REDIRECT_RULES, ...PRACTICE_REDIRECT_RULES].map(([source, destination, code]) => `${source} ${destination} ${code}`).join('\n')}
 `;
 }
 

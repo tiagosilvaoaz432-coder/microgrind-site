@@ -8,7 +8,7 @@ import { GA4_MEASUREMENT_ID_PRODUCTION, ga4MeasurementId } from '../lib/ga4.mjs'
 import { DEFINITION, HOME, MIND_MAP_FAQ, PAIRS, pages } from './content.mjs';
 import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './compare.mjs';
 import { buildSeoSite } from './build-seo-site.mjs';
-import { NICHE_REDIRECT_RULES, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
+import { NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
 import { collidingAppFiles } from '../scripts/check-site-static.mjs';
 import { EXAM_SIMULATIONS, PERIOD_MONTHS, PLAN_CREDITS, PODCAST_MINUTES, PRICES_2026, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 import { FEATURE_ANCHORS } from './anchors.mjs';
@@ -31,8 +31,6 @@ import {
 } from './plans.mjs';
 import { REGISTER_URL } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
-import { practicePath } from './practice-page.mjs';
-import { PRACTICE_HUB, practicePages } from './practice/index.mjs';
 import { studyPath } from './study-page.mjs';
 import { STUDY_HUB, studyGuides } from './study/index.mjs';
 import { ASSET_VERSION, COOKIES } from './chrome.mjs';
@@ -277,7 +275,6 @@ try {
   assert.doesNotMatch(homePt, /estudantes de Direito/);
   assert.match(homePt, /mapa da matéria/);
   assert.doesNotMatch(homePt, /5 a 25 minutos|entre 5 e 25|escolhes a duração/);
-  assert.match(homePt, /Feito a partir do teu material/);
   assert.match(homePt, /já trabalhaste/);
   assert.match(homePt, /Que ficheiros posso carregar\?/);
   assert.match(homePt, new RegExp(HOME.pt.description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -288,7 +285,6 @@ try {
   assert.doesNotMatch(homeEn, /5–25 minute|between 5 and 25|choose its duration/);
   assert.doesNotMatch(homeEn, /law students/);
   assert.match(homeEn, /The map is the means/);
-  assert.match(homeEn, /Built from your own material/);
   assert.match(homeEn, /What can I upload\?/);
   assert.match(homeEn, new RegExp(HOME.en.description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   // Higher education, like the app's onboarding (faculty, course, cadeiras; no ensino básico or secundário since 9 Dec 2026).
@@ -299,25 +295,17 @@ try {
   assert.match(homePt, /para veres como os temas se ligam/);
   assert.match(homePt, /Ao iniciares uma sessão, escolhes quantos itens queres estudar: 5, 10, 20 ou os que quiseres/);
   assert.match(homePt, /estrutura da disciplina, tópico a tópico/);
-  assert.match(homePt, /na tua disciplina/);
   assert.match(homePt, /muitas disciplinas/);
-  assert.match(homePt, /data-step-demo="upload"/);
-  assert.match(homePt, /data-step-demo="map"/);
-  assert.match(homePt, /Exemplo de material/);
-  assert.match(homePt, /Exemplo de mapa/);
-  assert.match(homePt, /Energia/);
   for (const html of [homePt, homeEn]) {
     assert.match(html, /<link rel="stylesheet" href="\/mg\.css\?v=[^"]+">/);
     assert.match(html, /<script src="\/mg\.js\?v=[^"]+" defer><\/script>/);
     assert.doesNotMatch(html, /\/_astro\//, 'homepage must not depend on the old Astro build');
   }
-  assert.match(homePt, /Exemplo de sessão/);
   assert.doesNotMatch(homePt, /na universidade/);
   assert.doesNotMatch(homePt, /apontamentos da cadeira/);
   assert.doesNotMatch(homePt, /estrutura da cadeira/);
   assert.doesNotMatch(homePt, /Escolhes 5, 10, 15 ou 25 minutos/);
   assert.doesNotMatch(homePt, /A partir dele escolhes/);
-  assert.match(homeEn, /Who it is for/);
   assert.match(homeEn, /For students in higher education, from short-cycle courses to doctorates, whatever you study\./);
   assert.match(homeEn, /For any course in higher education, from bachelor’s to doctorate\./);
   assert.doesNotMatch(homeEn, /primary school|primary, secondary/);
@@ -325,70 +313,51 @@ try {
   assert.match(homeEn, /See your Subject Map/);
   assert.match(homeEn, /Study in short sessions/);
   assert.match(homeEn, /When you start a session, you choose how many items to study: 5, 10, 20 or your own number/);
-  assert.match(homeEn, /for your subject/);
   assert.match(homeEn, /several subjects to study/);
-  assert.match(homeEn, /data-step-demo="map"/);
-  assert.match(homeEn, /Example of a map/);
-  assert.match(homeEn, />Energy</);
-  assert.match(homeEn, /Example of a session/);
   assert.doesNotMatch(homeEn, /For university students/);
   assert.doesNotMatch(homeEn, /any degree/i);
   assert.doesNotMatch(homeEn, /You choose 5, 10, 15 or 25 minutes/);
 
-  function stepDemo(html, kind) {
-    const start = html.indexOf(`data-step-demo="${kind}"`);
-    assert.ok(start > 0, kind);
-    return html.slice(start, html.indexOf('</article>', start));
-  }
-  for (const html of [homePt, homeEn]) {
-    const upload = stepDemo(html, 'upload');
-    const map = stepDemo(html, 'map');
-    assert.doesNotMatch(upload, /data-items|session-times|session-clock/);
-    assert.doesNotMatch(map, /data-items|session-times|session-clock/);
-    assert.match(html, /role="radiogroup"/);
-    assert.match(html, /data-session/);
-    // Same presets as the app's session setup: 5, 10 and 20 items, no minute picker.
-    assert.deepEqual([...html.matchAll(/role="radio" data-items="(\d+)"/g)].map((m) => m[1]), ['5', '10', '20']);
-    assert.doesNotMatch(html, /data-min=/);
+  // Simplified homepage (12 Dec 2026): «Como funciona» is three lines in the map section, with no demo of its own.
+  for (const [html, howId] of [[homePt, 'como-funciona'], [homeEn, 'how-it-works']]) {
+    const steps = html.match(new RegExp(`<ol class="mg-howline" id="${howId}"[\\s\\S]*?</ol>`));
+    assert.ok(steps, `${howId} steps`);
+    assert.equal((steps[0].match(/<h3>/g) ?? []).length, 3, `${howId} has three steps`);
+    assert.ok(homeSection(html, html === homePt ? 'mapa' : 'subject-map').includes(steps[0]), 'the steps sit in the map section');
+    assert.doesNotMatch(html, /data-step-demo|data-session|role="radiogroup"|data-scene|data-marquee|class="mg-principle|class="who"|data-battle/, 'removed demos stay out');
     assert.match(html, /data-dv-clock data-total="10">0\/10</);
     // Formats the app accepts: no PowerPoint, so slides are named as PDF.
     assert.doesNotMatch(html, /<li[^>]*>Slides<\/li>/);
-    // The sections with what the app does beyond the demos: «Também na app» (6 cards) and the faculty (3 cards).
+    // «Também na app»: one grid of six cards, one sentence each (the faculty cards included).
     assert.match(html, /class="mg-extras"/);
-    assert.equal((html.match(/class="mx-card /g) ?? []).length, 9);
-    const extrasId = html === homePt ? 'mais-funcionalidades' : 'more-features';
-    const facultyId = html === homePt ? 'faculdade' : 'your-faculty';
-    assert.equal((homeSection(html, extrasId).match(/class="mx-card /g) ?? []).length, 6, extrasId);
-    assert.equal((homeSection(html, facultyId).match(/class="mx-card /g) ?? []).length, 3, facultyId);
+    assert.equal((html.match(/class="mx-card /g) ?? []).length, 6);
+    const extras = homeSection(html, html === homePt ? 'mais-funcionalidades' : 'more-features');
+    assert.equal((extras.match(/class="mx-card /g) ?? []).length, 6);
+    for (const p of extras.match(/<p class="pg-note">[^<]*<\/p>/g)) assert.equal((p.match(/\. |\.<\/p>/g) ?? []).length, 1, `one sentence: ${p}`);
   }
   assert.match(homePt, /Slides em PDF/);
   assert.match(homeEn, /Slides as PDF/);
-  for (const phrase of ['Ajustar mapa', 'Corrigir em papel', 'Notas', 'Pontos fracos', 'Lembretes de estudo', 'Capítulos quando quiseres']) {
-    assert.ok(homeSection(homePt, 'mais-funcionalidades').includes(`<h3>${phrase}</h3>`), `home shows ${phrase}`);
-  }
-  for (const phrase of ['Adjust map', 'Mark my paper', 'Notes', 'Weak points', 'Study reminders', 'Chapters when you want them']) {
-    assert.ok(homeSection(homeEn, 'more-features').includes(`<h3>${phrase}</h3>`), `English home shows ${phrase}`);
+  for (const [html, id, h3s] of [
+    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', 'Rankings do curso e da faculdade', 'Locais perto da faculdade', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
+    [homeEn, 'more-features', ['Your faculty’s materials', 'Course and faculty rankings', 'Places near your faculty', 'Mark my paper', 'Notes', 'Adjust map']],
+  ]) {
+    assert.deepEqual([...homeSection(html, id).matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), h3s.map(escapeHtml), `${id} cards`);
   }
   // The Agenda replaced the test plan for new students, and the study language was only chosen there.
   assert.doesNotMatch(homePt, /Plano de teste|plano de teste|Idioma de estudo/);
   assert.doesNotMatch(homeEn, /Test plan|test plan|Study language/);
-  for (const [html, h3s] of [
-    [homePt, ['Materiais da tua faculdade', 'Rankings do curso e da faculdade', 'Locais perto da faculdade']],
-    [homeEn, ['Your faculty’s materials', 'Course and faculty rankings', 'Places near your faculty']],
-  ]) {
-    const faculty = homeSection(html, html === homePt ? 'faculdade' : 'your-faculty');
-    for (const h3 of h3s) assert.ok(faculty.includes(`<h3>${escapeHtml(h3)}</h3>`), h3);
-  }
-
-  // Sections in story order, numbered 01 to 09: the Agenda after the study modes, the faculty after progress.
+  // Seven blocks in story order, without section numbers: the map (with how it works), the study modes, the Agenda,
+  // also in the app, progress, who it is for with the call to action, then the FAQ.
   for (const [html, ids] of [
-    [homePt, ['problema', 'mapa', 'como-funciona', 'funcionalidades', 'agenda', 'mais-funcionalidades', 'progresso', 'faculdade', 'para-quem']],
-    [homeEn, ['problem', 'subject-map', 'how-it-works', 'features', 'agenda', 'more-features', 'progress', 'your-faculty', 'who-it-is-for']],
+    [homePt, ['mapa', 'como-funciona', 'funcionalidades', 'agenda', 'mais-funcionalidades', 'progresso', 'para-quem', 'faq']],
+    [homeEn, ['subject-map', 'how-it-works', 'features', 'agenda', 'more-features', 'progress', 'who-it-is-for', 'faq']],
   ]) {
-    assert.deepEqual([...html.matchAll(/<span class="mg-kicker-n" aria-hidden="true">(\d+)<\/span>/g)].map((m) => m[1]), ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+    assert.doesNotMatch(html, /mg-kicker-n/, 'no section numbers');
     const order = ids.map((id) => html.indexOf(`id="${id}"`));
-    assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in story order');
-    assert.ok(order.every((at) => at > 0), 'every section is on the page');
+    assert.ok(order.every((at) => at > 0), 'every block is on the page');
+    assert.deepEqual([...order].sort((a, b) => a - b), order, 'blocks in story order');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.equal((main.match(/<section class="mg-(hero|section|cta)\b/g) ?? []).length, 8, 'hero, six blocks and the call to action');
   }
 
   // Subject Map: since MicroGrind PR #322 every ready lesson and checkpoint opens in any order. The next one is only
@@ -411,7 +380,6 @@ try {
       if (chapter.startsWith(' is-outlined')) assert.doesNotMatch(chapter, /class="lp-node is-(open|current|done)/);
       else assert.doesNotMatch(chapter, /class="lp-node is-locked/);
     }
-    assert.doesNotMatch(homeSection(html, html === homePt ? 'como-funciona' : 'how-it-works'), /lp-node is-locked/);
     assert.doesNotMatch(html.slice(html.indexOf('data-hero-device'), html.indexOf('</section>', html.indexOf('data-hero-device'))), /lp-node is-locked/);
   }
 
@@ -435,31 +403,30 @@ try {
   assert.match(homeEn, /Your material becomes lessons, podcasts, flashcards, quizzes and mock exams\./);
 
   // Agenda: the study calendar, a tab of the app since 9 Dec 2026.
-  for (const [html, h2, points, today] of [
+  for (const [html, h2, today] of [
     [
       homePt,
-      'O estudo encaixa no teu horário. E reorganiza-se quando falhas.',
-      ['Do print ao calendário', 'As matérias de cada teste', 'Falhaste uma sessão?', 'Planear é grátis'],
+      'O estudo encaixa no teu horário.',
       ['Hoje', '1 de 3 sessões feitas · 50 min planeados', 'Reorganizámos 1 sessão perdida.', 'Começar', 'Reorganizada'],
     ],
     [
       homeEn,
-      'Study that fits your timetable. And re-plans when you miss a session.',
-      ['From screenshot to calendar', 'The topics on each test', 'Missed a session?', 'Planning is free'],
+      'Study that fits your timetable.',
       ['Today', '1 of 3 sessions done · 50 min planned', 'We rescheduled 1 missed session.', 'Start', 'Rescheduled'],
     ],
   ]) {
     const agenda = homeSection(html, 'agenda');
     assert.ok(agenda.includes(`>${escapeHtml(h2)}</h2>`), h2);
-    assert.deepEqual([...agenda.matchAll(/<div><h3>([^<]+)<\/h3>/g)].map((m) => m[1]), points.map(escapeHtml));
+    assert.doesNotMatch(agenda, /ag-points/, 'the Agenda is one sentence and the example');
+    assert.equal((agenda.match(/<p class="mg-lede"/g) ?? []).length, 1);
     for (const text of today) assert.ok(agenda.includes(escapeHtml(text)), text);
     assert.match(agenda, /<figure class="ag-today mg-glass"[^>]*aria-label="[^"]+"/);
     assert.ok(agenda.includes(html === homePt ? 'Demo ilustrativa' : 'Illustrative demo'), 'the Agenda example is labelled as a demo');
     assert.doesNotMatch(agenda, /<button/, 'the Agenda example has no buttons that do nothing');
     assert.equal((agenda.match(/class="ag-row /g) ?? []).length, 5);
   }
-  assert.match(homePt, /Planear é grátis[\s\S]*?não gasta créditos de IA/);
-  assert.match(homeEn, /Planning is free[\s\S]*?uses no AI credits/);
+  assert.match(homePt, /a Agenda encaixa sessões curtas no teu tempo livre e reorganiza-as quando falhas uma\./);
+  assert.match(homeEn, /the Agenda fits short sessions into your free time and re-plans them when you miss one\./);
 
   // FAQ: the student-association code a new account is asked for, and the Agenda instead of the test plan.
   for (const [html, faq] of [[homePt, AE_FAQ.pt], [homeEn, AE_FAQ.en]]) {
@@ -467,7 +434,7 @@ try {
     const ae = items.find((item) => item.name === faq.q);
     assert.ok(ae, 'AE question in the FAQ');
     assert.equal(ae.acceptedAnswer.text, faq.a);
-    assert.equal(items.length, 7, 'home FAQ items');
+    assert.equal(items.length, 5, 'home FAQ items');
     assert.ok(html.includes(`<summary>${escapeHtml(faq.q)}</summary>`), 'AE question on the page');
   }
   assert.match(AE_FAQ.pt.a, /mês grátis/);
@@ -487,7 +454,7 @@ try {
   assert.ok(read('en/subject-map/index.html').includes(`short (about ${PODCAST_MINUTES.short} minutes) or full (about ${PODCAST_MINUTES.long})`));
   // Names as the app shows them in Portuguese.
   assert.match(homePt, />Sequência</);
-  assert.match(homePt, />Batalhas</);
+  assert.match(homePt, /Nas batalhas, desafias amigos/);
   assert.match(homePt, />Focado</);
   assert.doesNotMatch(homePt, /Battles|[a-z ]battle[ !.]|>Streak<|Locked In|Mini-lição/);
   // Price: Free to start, paid from Plus on yearly billing.
@@ -698,20 +665,18 @@ try {
   assert.match(css, /\.adv-yes \.adv-glyph\{color:#042f2e;background:#5eead4\}/);
   assert.match(css, /\.adv-no \.adv-glyph\{color:#4c0519;background:#fecdd3\}/);
   const motion = readFileSync(join(here, 'motion.css'), 'utf8');
-  assert.match(motion, /\.step-demo/);
   assert.match(motion, /prefers-reduced-motion/);
-  assert.doesNotMatch(motion, /session-times|data-min/);
+  assert.doesNotMatch(motion, /session-times|data-min|\.step-demo|\.mini-map/);
   assert.match(motion, /\.who-level/);
   assert.match(motion, /#f3d25a/);
   assert.match(motion, /translateY\(8px\)/);
   assert.match(motion, /translateY\(-2px\)/);
-  assert.match(motion, /background:\s*transparent/);
   const runtime = read('mg.js');
   assert.match(runtime, /prefers-reduced-motion: reduce/);
   assert.match(runtime, /\[data-podcast\]/, 'the podcast demo is wired');
   assert.match(runtime, /if \(reduced\(\)\) \{ finish\(\); return; \}/, 'demos settle with reduced motion');
   assert.match(runtime, /onMotionChange\(armReveals\)/, 'reveals must settle when reduced motion turns on');
-  assert.match(runtime, /if \(reduced\(\)\) \{ show\(beats\.length\); return; \}/, 'step demos must settle with reduced motion');
+  assert.doesNotMatch(runtime, /data-step-demo|data-session|data-scene|data-marquee|data-battle|data-practice-promo/, 'no code for the removed demos');
   const designCss = readFileSync(join(here, 'mg.css'), 'utf8');
   assert.match(designCss, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(designCss, /\[hidden\] \{ display: none !important; \}/);
@@ -719,19 +684,16 @@ try {
     assert.ok(existsSync(join(out, 'fonts', font)), font);
   }
 
-  function whoAside(html) {
-    const start = html.indexOf('<aside class="who">');
-    const end = html.indexOf('</aside>', start);
-    assert.ok(start > 0 && end > start, 'who aside');
+  // The study-level panel lives on /sobre/ and /en/about/ (the homepage says who it is for next to the final button).
+  function whoLevels(html) {
+    const start = html.indexOf('<div class="who-areas" data-who-levels>');
+    const end = html.indexOf('</div>', start);
+    assert.ok(start > 0 && end > start, 'who levels panel');
     return html.slice(start, end);
   }
-  const whoPt = whoAside(homePt);
-  const whoEn = whoAside(homeEn);
-  assert.match(whoPt, /<h3>Para quem<\/h3>/);
-  assert.match(
-    whoPt,
-    /Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso\. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides\./
-  );
+  const whoPt = whoLevels(sobre);
+  const whoEn = whoLevels(about);
+  assert.match(sobre, /Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso\. O mapa da matéria parte dos teus apontamentos, do manual, da sebenta ou dos slides\./);
   // The four cycles of the app's onboarding (studies.cycles), in its order.
   assert.deepEqual([...whoPt.matchAll(/<span class="who-level-label">([^<]+)<\/span>/g)].map((m) => m[1]), ['CTeSP', 'Licenciatura', 'Mestrado', 'Doutoramento']);
   assert.doesNotMatch(whoPt, /Ensino básico|Secundário/);
@@ -744,11 +706,7 @@ try {
   assert.match(whoPt, /Economia/);
   assert.match(whoPt, /Psicologia/);
   assert.doesNotMatch(whoPt, /<a\b|who-examples|Exemplos|>Direito<|>Gestão<|>Engenharia</);
-  assert.match(whoEn, /<h3>Who it is for<\/h3>/);
-  assert.match(
-    whoEn,
-    /For students in higher education, from short-cycle courses to doctorates, whatever you study\. Your Subject Map is built from your own notes, textbook or slides\./
-  );
+  assert.match(about, /For students in higher education, from short-cycle courses to doctorates, whatever you study\. Your Subject Map is built from your own notes, textbook or slides\./);
   assert.deepEqual([...whoEn.matchAll(/<span class="who-level-label">([^<]+)<\/span>/g)].map((m) => m[1]), ['Short-cycle (CTeSP)', 'Bachelor’s', 'Master’s', 'Doctorate']);
   assert.doesNotMatch(whoEn, />Primary<|>Secondary</);
   assert.match(whoEn, /Any course or subject — from your own material\./);
@@ -758,14 +716,14 @@ try {
   assert.match(whoEn, /Psychology/);
   assert.match(whoEn, /aria-live="polite"/);
   assert.doesNotMatch(whoEn, /<a\b|who-examples|Examples|>Law<|>Management<|>Engineering</);
-  assert.match(homePt, /data-who-rotator/);
+  assert.doesNotMatch(homePt, /data-who-rotator/, 'the homepage has no study-level panel');
 
   // Redesigned homepage: story sections, interactive demos, honest labelling.
   for (const [html, tag, sample] of [
     [homePt, 'Demo ilustrativa', 'Demo · dados fictícios'],
     [homeEn, 'Illustrative demo', 'Demo · sample data'],
   ]) {
-    for (const hook of ['data-hero-device', 'data-scene', 'data-mapx', 'data-studio', 'data-score', 'data-streak', 'data-battle', 'data-tutor', 'data-exam', 'data-cards', 'data-quiz', 'data-podcast']) {
+    for (const hook of ['data-hero-device', 'data-mapx', 'data-studio', 'data-score', 'data-streak', 'data-tutor', 'data-exam', 'data-cards', 'data-quiz', 'data-podcast']) {
       assert.match(html, new RegExp(hook), hook);
     }
     assert.ok(html.includes(tag), tag);
@@ -781,7 +739,7 @@ try {
   assert.match(homeEn, /AI Tutor/);
   assert.match(homePt, /Os tópicos seguem a ordem dos teus resumos\./);
   assert.match(homeEn, /Topics follow the order of your own summaries\./);
-  assert.match(runtime, /, 4500\)/);
+  assert.match(sobre, /, 4500\)/, 'the study-level words rotate on /sobre/');
   assert.match(sobre, /data-who-levels/);
   assert.match(sobre, />Doutoramento</);
   assert.match(sobre, /Qualquer curso ou disciplina — do teu material\./);
@@ -896,7 +854,7 @@ try {
     }
   })(out);
   const builtPages = builtFiles.filter((rel) => rel.endsWith('.html'));
-  assert.ok(builtPages.length >= 40, `found ${builtPages.length} pages`);
+  assert.ok(builtPages.length >= 36, `found ${builtPages.length} pages`);
   for (const rel of builtPages) {
     const html = read(rel);
     assert.equal(html.split(attrTag).length - 1, 1, `${rel} loads mg-attr.js once`);
@@ -1199,73 +1157,39 @@ try {
     }
   }
 
-  // Free practice pages (/praticar/): indexable, complete without JS, one CTA to sign-up.
-  assert.ok(practicePages.length >= 10, 'at least ten practice pages');
-  const practiceTitles = new Set();
-  const practiceDescriptions = new Set();
-  const practiceSitemap = read('sitemap.xml');
-  const hub = read('praticar/index.html');
-  assert.ok(practiceSitemap.includes('<loc>https://microgrind.app/praticar/</loc>'), 'hub in sitemap');
-  assert.match(read('index.html'), /href="\/praticar\/"/, 'homepage footer links the practice hub');
-  assert.equal((hub.match(/<h1[\s>]/g) ?? []).length, 1, 'hub has one h1');
-  assert.ok(jsonLd(hub)['@graph'].some((node) => node['@type'] === 'ItemList'), 'hub ItemList');
-  for (const page of practicePages) {
-    const path = practicePath(page);
-    assert.ok(path.startsWith('/praticar/'), path);
-    assert.doesNotMatch(path, /^\/(direito|en\/law)\b/, `${path} must not reuse a retired URL`);
-    assert.ok(hub.includes(`href="${path}"`), `hub links ${path}`);
-    assert.ok(practiceSitemap.includes(`<loc>https://microgrind.app${path}</loc>`), `${path} in sitemap`);
-    const rel = `${path.slice(1)}index.html`;
-    const html = read(rel);
-    const title = html.match(/<title>(.*?)<\/title>/)[1];
-    const description = html.match(/<meta name="description" content="(.*?)"/)[1];
-    assert.ok(title.length <= 85, `${rel} title is ${title.length} chars`);
-    assert.ok(description.length <= 160, `${rel} description is ${description.length} chars`);
-    assert.ok(!practiceTitles.has(title), `${rel} title is unique`);
-    assert.ok(!practiceDescriptions.has(description), `${rel} description is unique`);
-    practiceTitles.add(title);
-    practiceDescriptions.add(description);
-    assert.match(html, /<html lang="pt-PT">/);
-    assert.ok(html.includes(`<link rel="canonical" href="https://microgrind.app${path}">`), `${rel} canonical`);
-    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${rel} one h1`);
-    assert.equal((html.match(/googletagmanager\.com\/gtag\/js/g) ?? []).length, 1, `${rel} gtag once`);
-    assert.doesNotMatch(html, /<script[^>]+googletagmanager/, `${rel} no Google script before consent`);
-    assert.match(html, /data-cookie-choice="granted"/, `${rel} cookie banner`);
-    assert.match(html, /src="\/practice\.js\?v=/, `${rel} loads practice.js`);
-    const graph = jsonLd(html)['@graph'];
-    const resource = graph.find((node) => [node['@type']].flat().includes('LearningResource'));
-    assert.ok(resource && resource.isAccessibleForFree === true && resource.inLanguage === 'pt-PT', `${rel} LearningResource`);
-    const crumbs = graph.find((node) => node['@type'] === 'BreadcrumbList');
-    assert.equal(crumbs.itemListElement.length, 3, `${rel} breadcrumbs`);
-    assert.equal(crumbs.itemListElement[1].item, `https://microgrind.app${PRACTICE_HUB.path}`);
-    assert.ok(graph.some((node) => node['@type'] === 'FAQPage'), `${rel} FAQPage`);
-    const total = page.items.length;
-    assert.ok(total >= 10, `${rel} has ${total} items`);
-    assert.equal((html.match(/data-item /g) ?? []).length, total, `${rel} renders every item`);
-    assert.equal((html.match(/<details class="pq-answer/g) ?? []).length, total, `${rel} every answer is in the HTML`);
-    if (page.mode === 'quiz') {
-      assert.equal((html.match(/data-correct/g) ?? []).length, total, `${rel} one right option per question`);
-      for (const item of page.items) {
-        assert.equal(item.options.length, 4, `${rel}: ${item.q}`);
-        assert.equal(new Set(item.options).size, 4, `${rel}: options are distinct in ${item.q}`);
-        assert.ok(item.why.length > 20, `${rel}: explanation for ${item.q}`);
-      }
-      const slots = new Set(page.items.map((item) => item.answer));
-      assert.ok(slots.size >= 3, `${rel} spreads the right answer over A–D`);
-      assert.equal(resource.hasPart.length, total, `${rel} Quiz questions in JSON-LD`);
-    }
-    assert.ok(html.includes(`href="${escapeHtml(`${REGISTER_URL}?utm_source=praticar&utm_medium=seo&utm_campaign=${page.slug}`).replaceAll('&quot;', '"')}"`), `${rel} CTA to sign-up with UTM`);
-    assert.match(html, /Cria perguntas a partir dos teus próprios apontamentos com o MicroGrind/);
-    const haystack = html.toLowerCase();
-    for (const phrase of DEFERRED) assert.equal(haystack.includes(phrase), false, `${rel} contains deferred claim: ${phrase}`);
-    for (const slug of page.related) assert.ok(html.includes(`href="/praticar/${slug}/"`), `${rel} links related ${slug}`);
+  // The free practice pages (/praticar/, /en/practice/) were removed on 12 Dec 2026: none is built, listed or linked,
+  // and every old URL redirects (301) to the «Como estudar» guide of its subject, or to the guides hub.
+  for (const dir of [out, siteStatic]) {
+    assert.equal(existsSync(join(dir, 'praticar')), false, `${dir} has no /praticar/`);
+    assert.equal(existsSync(join(dir, 'en', 'practice')), false, `${dir} has no /en/practice/`);
   }
-  for (const rel of ['practice.css', 'practice.js', 'praticar/index.html', ...practicePages.map((p) => `${practicePath(p).slice(1)}index.html`)]) {
+  assert.doesNotMatch(read('sitemap.xml'), /\/praticar\/|\/en\/practice\//, 'the sitemap lists no practice page');
+  for (const rel of walk(out).filter((r) => r.endsWith('.html'))) {
+    assert.doesNotMatch(read(rel), /href="(https:\/\/microgrind\.app)?\/(praticar|en\/practice)\b/, `${rel} links a retired practice page`);
+    assert.doesNotMatch(read(rel), /data-practice-promo|class="pp-dialog"/, `${rel} still has the practice pop-up`);
+  }
+  assert.equal(Object.keys(RETIRED_PRACTICE.pt.pages).length, 15, 'every Portuguese practice page redirects');
+  assert.equal(Object.keys(RETIRED_PRACTICE.en.pages).length, 10, 'every English practice page redirects');
+  for (const { hub: [hubPath, hubTarget], pages: retired } of Object.values(RETIRED_PRACTICE)) {
+    assert.deepEqual(redirectTo(hubPath), { destination: hubTarget, code: '301' }, hubPath);
+    assert.deepEqual(redirectTo(hubPath.slice(0, -1)), { destination: hubTarget, code: '301' }, hubPath);
+    assert.deepEqual(redirectTo(`${hubPath}*`), { destination: hubTarget, code: '301' }, `${hubPath}*`);
+    assert.ok(existsSync(join(out, `${hubTarget.slice(1)}index.html`)), `${hubTarget} exists`);
+    for (const [slug, target] of Object.entries(retired)) {
+      assert.deepEqual(redirectTo(`${hubPath}${slug}/`), { destination: target, code: '301' }, `${hubPath}${slug}/`);
+      assert.deepEqual(redirectTo(`${hubPath}${slug}`), { destination: target, code: '301' }, `${hubPath}${slug}`);
+      assert.ok(existsSync(join(out, `${target.slice(1)}index.html`)), `${hubPath}${slug}/ redirects to ${target}, which exists`);
+    }
+  }
+  // The specific rules come before the catch-all of each hub, so each page goes to its own guide.
+  assert.ok(redirects.indexOf('/praticar/flashcards-anatomia/ ') < redirects.indexOf('/praticar/* '), 'specific rules first');
+  assert.ok(redirects.indexOf('/en/practice/anatomy-flashcards/ ') < redirects.indexOf('/en/practice/* '), 'specific rules first');
+  for (const rel of ['practice.css', 'practice.js']) {
     assert.equal(readFileSync(join(siteStatic, rel), 'utf8'), read(rel), `${rel} is stale; run npm run build`);
   }
 
-  // Header: Praticar link, Funcionalidades/Features dropdown with every study mode; PT home pop-up.
-  for (const [rel, locale] of [['index.html', 'pt'], ['sobre/index.html', 'pt'], ['praticar/index.html', 'pt'], ['en/index.html', 'en']]) {
+  // Header: Funcionalidades/Features dropdown with every study mode, and no practice link any more.
+  for (const [rel, locale] of [['index.html', 'pt'], ['sobre/index.html', 'pt'], ['estudar/index.html', 'pt'], ['en/index.html', 'en']]) {
     const html = read(rel);
     const header = html.slice(html.indexOf('<header class="site-header'), html.indexOf('</header>'));
     const drop = header.match(/<div class="mg-drop" data-drop>([\s\S]*?)<\/div><\/div>/);
@@ -1275,15 +1199,8 @@ try {
     const modes = Object.values(FEATURE_ANCHORS[locale]);
     for (const id of modes) assert.ok(drop[0].includes(`#${id}"`), `${rel} dropdown links #${id}`);
     for (const id of modes) assert.ok(header.includes(`class="mg-sheet-sub"`) && header.includes(`#${id}" class="mg-sheet-sub"`), `${rel} mobile menu links #${id}`);
-    if (locale === 'pt') assert.match(header, /<a href="\/praticar\/" class="mg-nav-hl[^"]*"[^>]*>Praticar<\/a>/, `${rel} header links /praticar/`);
-    else assert.doesNotMatch(header, /\/praticar\//, `${rel} EN header has no PT-only practice link`);
+    assert.doesNotMatch(header, />Praticar<|>Practice<|\/praticar\/|\/en\/practice\//, `${rel} header has no practice link`);
   }
-  const promoHome = read('index.html');
-  assert.match(promoHome, /<dialog class="pp-dialog" id="practice-promo"/, 'PT home has the practice pop-up');
-  assert.match(promoHome, /data-practice-promo[\s\S]*href="\/praticar\/" data-promo-link autofocus/, 'pop-up links the hub');
-  assert.equal((promoHome.match(/class="pp-chip" href="\/praticar\/[a-z0-9-]+\/"/g) ?? []).length, 6, 'pop-up shows six subjects');
-  assert.doesNotMatch(read('en/index.html'), /data-practice-promo/, 'EN home has no PT pop-up');
-  assert.doesNotMatch(read('sobre/index.html'), /data-practice-promo/, 'only the homepage opens the pop-up');
   for (const rel of ['mg.css', 'mg.js']) assert.equal(readFileSync(join(siteStatic, rel), 'utf8'), read(rel), `${rel} is stale; run npm run build`);
 
   // "Como estudar X" guides (/estudar/): one page per subject, indexable, with a working mini-test.
@@ -1292,9 +1209,8 @@ try {
   const studySitemap = read('sitemap.xml');
   assert.ok(studySitemap.includes(`<loc>https://microgrind.app${STUDY_HUB.path}</loc>`), 'study hub in sitemap');
   assert.match(read('index.html'), /href="\/estudar\/"/, 'footer links the study hub');
-  assert.match(read('praticar/index.html'), /href="\/estudar\/"/, 'practice hub links the study hub');
   assert.equal((studyHub.match(/<h1[\s>]/g) ?? []).length, 1);
-  const seenTitles = new Set(practicePages.map((p) => p.title));
+  const seenTitles = new Set();
   for (const guide of studyGuides) {
     const path = studyPath(guide);
     const rel = `${path.slice(1)}index.html`;
@@ -1323,7 +1239,9 @@ try {
     assert.match(html, /src="\/practice\.js\?v=/, `${rel} loads practice.js`);
     assert.ok(html.includes(`utm_campaign=${guide.slug}`), `${rel} CTA with campaign`);
     for (const slug of guide.related) assert.ok(html.includes(`href="/estudar/${slug}/"`), `${rel} links /estudar/${slug}/`);
-    for (const slug of guide.practiceLinks) assert.ok(html.includes(`href="/praticar/${slug}/"`), `${rel} links /praticar/${slug}/`);
+    // The mini-test lives in the guide (its questions moved in from the retired practice page, options in the same order).
+    assert.ok(guide.test.items.length >= 5, `${rel} mini-test has ${guide.test.items.length} items`);
+    assert.doesNotMatch(html, /Fazer o teste completo|Praticar grátis|sg-practice-h/, `${rel} still points at the practice pages`);
     const haystack = html.toLowerCase();
     for (const phrase of DEFERRED) assert.equal(haystack.includes(phrase), false, `${rel} contains deferred claim: ${phrase}`);
     assert.doesNotMatch(stripSeoNegation(body(html)), /mapa mental|mind map/i, `${rel} mind-map phrase`);

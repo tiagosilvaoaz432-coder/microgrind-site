@@ -24,7 +24,6 @@ export const NAV = {
     { id: 'progresso', label: 'Progresso' },
     { href: '/planos/', label: 'Planos' },
     { href: '/comparar/', label: 'Comparar' },
-    { href: '/praticar/', label: 'Praticar', highlight: true },
     { id: 'faq', label: 'Perguntas' },
   ],
   en: [
@@ -33,7 +32,6 @@ export const NAV = {
     { id: 'progress', label: 'Progress' },
     { href: '/en/pricing/', label: 'Pricing' },
     { href: '/en/compare/', label: 'Compare' },
-    { href: '/en/practice/', label: 'Practice', highlight: true },
     { id: 'faq', label: 'FAQ' },
   ],
 };

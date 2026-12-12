@@ -15,7 +15,6 @@ import { WEB_APP } from './content.mjs';
 const LINKS = [
   { href: '/', label: 'Página inicial' },
   { href: '/planos/', label: 'Planos e preços' },
-  { href: '/praticar/', label: 'Praticar grátis' },
   { href: '/estudar/', label: 'Como estudar' },
   { href: '/en/', label: 'English', lang: 'en' },
 ];
