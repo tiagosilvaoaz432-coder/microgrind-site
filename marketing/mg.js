@@ -350,31 +350,6 @@
     onMotionChange(function () { showStage(stage); });
   }
 
-  /* ---------- Marquee ---------- */
-
-  $$('[data-marquee]').forEach(function (m) {
-    watch(m, function (v) { m.classList.toggle('is-paused', !v); });
-  });
-
-  /* ---------- Problem: scroll-linked chaos → order ---------- */
-
-  $$('[data-scene]').forEach(function (scene) {
-    var near = false;
-    function update() {
-      if (reduced()) { scene.style.setProperty('--p', 1); return; }
-      var r = scene.getBoundingClientRect();
-      var span = r.height - window.innerHeight;
-      var raw = span > 0 ? clamp(-r.top / span, 0, 1) : 1;
-      var k = clamp((raw - 0.08) / 0.72, 0, 1);
-      var eased = k * k * (3 - 2 * k);
-      scene.style.setProperty('--p', eased.toFixed(4));
-    }
-    watch(scene, function (v) { near = v; if (v) update(); });
-    scrollHandlers.push(function () { if (near) update(); });
-    onMotionChange(update);
-    update();
-  });
-
   /* ---------- Tabs helper (roving tabindex + arrows) ---------- */
 
   function tablist(list, onSelect) {
@@ -407,107 +382,6 @@
     return select;
   }
 
-  /* ---------- Session demo ---------- */
-
-  var session = $('[data-session]');
-  var sessionApi = null;
-  if (session) {
-    var radios = $$('[role="radio"]', session);
-    var pill = $('.session-times-pill', session);
-    var num = $('[data-session-num]', session);
-    var fill = $('[data-session-fill]', session);
-    var prog = $('[data-session-progress]', session);
-    var topicEl = $('[data-session-topic]', session);
-    var playBtn = $('[data-session-play]', session);
-    var playLabel = playBtn ? $('span', playBtn) : null;
-    var doneMsg = $('[data-session-done]', session);
-    var nameEl = $('[data-session-name]', session);
-    var label = session.getAttribute('data-step-label') || '{n}/{t}';
-    var runTimer = 0;
-    var current = Number(session.getAttribute('data-items')) || 10;
-    var maxItems = radios.reduce(function (m, r) { return Math.max(m, Number(r.getAttribute('data-items'))); }, 1);
-
-    function list() { return $('[data-steps="' + current + '"]', session); }
-    function stepText(n, t) { return label.replace('{n}', n).replace('{t}', t); }
-    function paint(done) {
-      var items = $$('li', list());
-      var complete = session.classList.contains('is-complete');
-      items.forEach(function (li, i) {
-        li.classList.toggle('is-done', complete ? i < done : i < done - 1);
-        li.classList.toggle('is-now', !complete && i === done - 1);
-      });
-      fill.style.width = (items.length ? (done / items.length) * 100 : 0) + '%';
-      prog.textContent = stepText(done, items.length);
-    }
-    function movePill() {
-      var on = radios.find(function (r) { return r.getAttribute('aria-checked') === 'true'; });
-      if (!on || !pill) return;
-      pill.style.setProperty('--tx', on.offsetLeft + 'px');
-      pill.style.setProperty('--tw', on.offsetWidth + 'px');
-    }
-    function reset() {
-      window.clearInterval(runTimer);
-      session.classList.remove('is-complete');
-      if (doneMsg) doneMsg.hidden = true;
-      if (playLabel) playLabel.textContent = playBtn.getAttribute('data-label-play');
-      paint(0);
-    }
-    function choose(n, focus) {
-      current = n;
-      session.setAttribute('data-items', String(n));
-      radios.forEach(function (r) {
-        var on = Number(r.getAttribute('data-items')) === n;
-        if (on && nameEl) nameEl.textContent = r.getAttribute('data-name') || '';
-        r.setAttribute('aria-checked', String(on));
-        r.tabIndex = on ? 0 : -1;
-        if (on && focus) r.focus();
-      });
-      $$('[data-steps]', session).forEach(function (ol) { ol.hidden = Number(ol.getAttribute('data-steps')) !== n; });
-      num.textContent = String(n);
-      session.style.setProperty('--ring', (n / maxItems).toFixed(3));
-      movePill();
-      reset();
-    }
-    radios.forEach(function (r, i) {
-      r.addEventListener('click', function () { choose(Number(r.getAttribute('data-items')), false); });
-      r.addEventListener('keydown', function (e) {
-        var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        var n = (i + d + radios.length) % radios.length;
-        choose(Number(radios[n].getAttribute('data-items')), true);
-      });
-    });
-    function play() {
-      reset();
-      var items = $$('li', list());
-      var done = 0;
-      function finish() {
-        window.clearInterval(runTimer);
-        session.classList.add('is-complete');
-        paint(items.length);
-        if (doneMsg) doneMsg.hidden = false;
-        if (playLabel) playLabel.textContent = playBtn.getAttribute('data-label-replay');
-        if (!reduced()) restartAnim(session, 'is-flash');
-      }
-      if (reduced()) { finish(); return; }
-      runTimer = window.setInterval(function () {
-        done += 1;
-        if (done > items.length) { finish(); return; }
-        paint(done);
-      }, 700);
-      paint(++done);
-    }
-    if (playBtn) playBtn.addEventListener('click', play);
-    window.addEventListener('resize', movePill);
-    choose(current, false);
-    sessionApi = {
-      setTopic: function (name) { if (topicEl) topicEl.textContent = name; reset(); },
-      el: session,
-      focus: function () { if (playBtn) playBtn.focus({ preventScroll: true }); },
-    };
-  }
-
   /* ---------- Subject Map explorer ---------- */
 
   $$('[data-mapx]').forEach(function (mx) {
@@ -520,7 +394,6 @@
       var title = $('[data-detail-title]', panel);
       var status = $('[data-detail-status]', panel);
       var order = $('[data-detail-order]', panel);
-      var study = $('[data-study-topic]', panel);
       function pick(node) {
         lessons.forEach(function (n) { n.setAttribute('aria-pressed', String(n === node)); });
         meta.textContent = node.getAttribute('data-meta');
@@ -528,71 +401,13 @@
         status.textContent = node.getAttribute('data-status');
         status.className = 'mx-detail-status is-' + node.getAttribute('data-state');
         order.textContent = node.getAttribute('data-order');
-        study.setAttribute('data-study-topic', node.getAttribute('data-topic'));
       }
       lessons.forEach(function (n) { n.addEventListener('click', function () { pick(n); }); });
-      study.addEventListener('click', function () {
-        if (!sessionApi) return;
-        sessionApi.setTopic(study.getAttribute('data-study-topic'));
-        sessionApi.el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
-        if (!reduced()) restartAnim(sessionApi.el, 'is-flash');
-        sessionApi.focus();
-      });
     }
     tablist(list, function (i) {
       var panel = $$('[role="tabpanel"]', mx)[i];
       if (panel) bindPanel(panel);
     });
-  });
-
-  /* ---------- How it works: rail + step demos ---------- */
-
-  var railList = $('[data-rail-list]');
-  var stepEls = $$('[data-step]');
-  if (railList && stepEls.length && hasIO) {
-    var railItems = $$('[data-rail]', railList);
-    var railIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var i = Number(e.target.getAttribute('data-step'));
-        railItems.forEach(function (li, n) { li.classList.toggle('is-on', n <= i); });
-        stepEls.forEach(function (s, n) { s.classList.toggle('is-active', n === i); });
-        railList.style.setProperty('--rail', ((i + 1) / stepEls.length).toFixed(3));
-      });
-    }, { rootMargin: '-40% 0px -45% 0px' });
-    stepEls.forEach(function (s) { railIO.observe(s); });
-  }
-
-  $$('[data-step-demo]').forEach(function (demo) {
-    var beats = $$('[data-beat]', demo);
-    var fill = $('[data-demo-fill]', demo);
-    var timer = 0;
-    var hold = 0;
-    function show(count) {
-      beats.forEach(function (b, i) { b.classList.toggle('is-on', i < count); });
-      if (fill) fill.style.width = (beats.length ? (count / beats.length) * 100 : 0) + '%';
-    }
-    function stop() { window.clearInterval(timer); window.clearTimeout(hold); }
-    function play() {
-      stop();
-      if (reduced()) { show(beats.length); return; }
-      var n = 0;
-      show(0);
-      timer = window.setInterval(function () {
-        n += 1;
-        show(n);
-        if (n >= beats.length) {
-          window.clearInterval(timer);
-          hold = window.setTimeout(function () { if (demo.classList.contains('is-in')) play(); }, 2200);
-        }
-      }, 560);
-    }
-    watch(demo, function (v) {
-      demo.classList.toggle('is-in', v);
-      if (v) play(); else stop();
-    }, 0.4);
-    onMotionChange(function () { if (reduced()) { stop(); show(beats.length); } });
-    if (!hasIO) show(beats.length);
   });
 
   /* ---------- Study modes studio ---------- */
@@ -940,89 +755,6 @@
     });
   });
 
-  /* ---------- Progress: streak + battle ---------- */
-
-  $$('[data-streak]').forEach(function (el) {
-    var btn = $('[data-streak-do]', el);
-    var numEl = $('[data-streak-num]', el);
-    var today = $('.pg-days li.is-today', el);
-    btn.addEventListener('click', function () {
-      today.classList.add('is-lit');
-      numEl.textContent = String(Number(numEl.textContent) + 1);
-      if (!reduced()) restartAnim(numEl, 'is-bump');
-      btn.disabled = true;
-      $('span', btn).textContent = el.getAttribute('data-done-label');
-    });
-  });
-
-  $$('[data-battle]').forEach(function (el) {
-    var btn = $('[data-battle-start]', el);
-    var btnLabel = $('span', btn);
-    var msg = $('[data-battle-msg]', el);
-    var tug = $('.pg-tug', el);
-    var players = $$('.pg-player', el);
-    var scores = [$('[data-battle-score="0"]', el), $('[data-battle-score="1"]', el)];
-    var dots = [$$('[data-battle-dots="0"] i', el), $$('[data-battle-dots="1"] i', el)];
-    var note = msg.textContent;
-    var timer = 0;
-    btn.addEventListener('click', function () {
-      window.clearInterval(timer);
-      var pts = [0, 0];
-      var round = 0;
-      players.forEach(function (p) { p.classList.remove('is-winner'); });
-      dots.forEach(function (row) { row.forEach(function (d) { d.className = ''; }); });
-      scores.forEach(function (s) { s.textContent = '0'; });
-      tug.style.setProperty('--tug', 0);
-      msg.textContent = note;
-      el.classList.add('is-running');
-      btn.disabled = true;
-      function play() {
-        [0.72, 0.62].forEach(function (chance, who) {
-          var ok = Math.random() < chance;
-          if (ok) pts[who] += 1;
-          dots[who][round].className = ok ? 'is-right' : 'is-wrong';
-          scores[who].textContent = String(pts[who] * 100);
-        });
-        tug.style.setProperty('--tug', ((pts[1] - pts[0]) / 5).toFixed(2));
-        round += 1;
-        if (round >= 5) {
-          window.clearInterval(timer);
-          el.classList.remove('is-running');
-          btn.disabled = false;
-          btnLabel.textContent = el.getAttribute('data-again');
-          if (pts[0] > pts[1]) { players[0].classList.add('is-winner'); msg.textContent = el.getAttribute('data-win'); }
-          else if (pts[1] > pts[0]) { players[1].classList.add('is-winner'); msg.textContent = el.getAttribute('data-lose'); }
-          else msg.textContent = el.getAttribute('data-tie');
-        }
-      }
-      if (reduced()) { while (round < 5) play(); return; }
-      timer = window.setInterval(play, 800);
-    });
-  });
-
-  /* ---------- Who rotator (homepage; content pages run their own inline copy) ---------- */
-
-  if (isHome) {
-    $$('[data-who-rotator]').forEach(function (rot) {
-      var words = $$('[data-who-word]', rot);
-      var live = rot.parentElement ? $('[data-who-live]', rot.parentElement) : null;
-      var index = 0;
-      var timer = 0;
-      var inView = false;
-      function show(i) {
-        words.forEach(function (w, n) { w.classList.toggle('is-on', n === i); });
-        if (live && words[i]) live.textContent = words[i].textContent;
-      }
-      function arm() {
-        window.clearInterval(timer);
-        if (reduced() || words.length < 2 || !inView) { if (reduced()) show(0); return; }
-        timer = window.setInterval(function () { index = (index + 1) % words.length; show(index); }, 4500);
-      }
-      watch(rot, function (v) { inView = v; arm(); });
-      onMotionChange(arm);
-    });
-  }
-
   /* ---------- Cookie consent (analytics only after "Accept") ---------- */
 
   var cookieBox = $('[data-cookies]');
@@ -1239,48 +971,6 @@
         try { window.sessionStorage.setItem('mg-install-dismiss', '1'); } catch (err) { /* private mode */ }
         bar.remove();
       });
-    }
-  }
-
-  /* ---------- Homepage pop-up: free practice pages (/praticar/) ----------
-   * Opens a few seconds after load, at most once every 7 days, never over another dialog
-   * and never when the visitor arrived on a #anchor. */
-  var promo = $('[data-practice-promo]');
-  if (promo) {
-    var PROMO_KEY = 'mg-practice-promo';
-    var PROMO_DAYS = 7;
-    var lastSeen = 0;
-    try { lastSeen = Number(window.localStorage.getItem(PROMO_KEY)) || 0; } catch (err) { /* private mode */ }
-    var promoFocus = null;
-    var promoTrack = function (name) {
-      try { if (typeof window.gtag === 'function' && window.mgAnalyticsLoaded) window.gtag('event', name, { promo: 'praticar' }); } catch (err) { /* never break */ }
-    };
-    var closePromo = function () {
-      if (typeof promo.close === 'function') promo.close();
-      else { promo.open = false; root.classList.remove('ig-lock'); }
-    };
-    promo.addEventListener('close', function () {
-      root.classList.remove('ig-lock');
-      if (promoFocus && promoFocus.focus) promoFocus.focus();
-    });
-    promo.addEventListener('click', function (e) { if (e.target === promo) closePromo(); });
-    $$('[data-promo-close]', promo).forEach(function (b) {
-      b.addEventListener('click', function () { promoTrack('practice_promo_dismiss'); closePromo(); });
-    });
-    $$('[data-promo-link]', promo).forEach(function (a) {
-      a.addEventListener('click', function () { promoTrack('practice_promo_click'); });
-    });
-    var due = Date.now() - lastSeen > PROMO_DAYS * 864e5;
-    if (due && !window.location.hash) {
-      window.setTimeout(function () {
-        if (doc.querySelector('dialog[open]')) return;
-        try { window.localStorage.setItem(PROMO_KEY, String(Date.now())); } catch (err) { /* private mode */ }
-        promoFocus = doc.activeElement;
-        if (typeof promo.showModal === 'function') promo.showModal();
-        else promo.open = true;
-        root.classList.add('ig-lock');
-        promoTrack('practice_promo_view');
-      }, 2500);
     }
   }
 

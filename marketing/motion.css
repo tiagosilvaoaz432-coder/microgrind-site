@@ -1,16 +1,5 @@
 /* Home and shared marketing motion. Loaded after the page stylesheet. */
 
-.who {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  margin-top: 40px;
-  padding: 28px 0 8px;
-}
-
 .who-areas {
   display: flex;
   flex-direction: column;
@@ -126,87 +115,6 @@
   line-height: 1.25;
 }
 
-.tree-example {
-  margin: 6px 0 0;
-}
-
-.section.how .step {
-  display: flex;
-  flex-direction: column;
-}
-
-.step-demo {
-  margin-top: 18px;
-  max-width: 280px;
-}
-
-.js .step-demo .session-steps {
-  margin-top: 0;
-  animation: none;
-}
-
-.step-demo .session-bar {
-  margin-top: 12px;
-}
-
-.js .step-demo [data-beat] {
-  opacity: 0.38;
-  transform: translateY(8px);
-  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.js .step-demo [data-beat].is-on {
-  opacity: 1;
-  transform: none;
-}
-
-.js .step-demo [data-beat].is-now .session-index {
-  box-shadow: 0 0 0 4px #3b82f633;
-}
-
-.mini-map {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr);
-  column-gap: 8px;
-  align-items: stretch;
-}
-
-.mini-map-root {
-  grid-column: 1 / -1;
-  margin: 2px 0 10px;
-  color: var(--ink);
-  letter-spacing: -0.03em;
-  font-size: 1.35rem;
-  font-weight: 720;
-  line-height: 1.05;
-}
-
-.mini-map-rail {
-  grid-column: 1;
-  grid-row: 2;
-  width: 2px;
-  margin-left: 6px;
-  border-radius: 999px;
-  background: var(--line-strong);
-  position: relative;
-}
-
-.mini-map-rail span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 0;
-  border-radius: inherit;
-  background: var(--blue);
-  transition: height 0.45s ease;
-}
-
-.mini-map .session-steps {
-  grid-column: 2;
-  grid-row: 2;
-}
-
 .faq-list summary::after {
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
@@ -214,11 +122,6 @@
 @media (hover: hover) {
   .who-level:hover,
   .who-level:focus-visible {
-    border-color: #f3d25a;
-  }
-
-  .step:hover .icon,
-  .step:focus-within .icon {
     border-color: #f3d25a;
   }
 
@@ -273,75 +176,18 @@
     transition: opacity 0.7s ease;
   }
 
-  .js .section.how .step {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  .js .section.how.is-in .step {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-      border-color 0.2s ease,
-      background 0.2s ease,
-      color 0.2s ease;
-  }
-
-  .js .section.how.is-in .step:nth-child(2) {
-    transition-delay: 0.09s;
-  }
-
-  .js .section.how.is-in .step:nth-child(3) {
-    transition-delay: 0.18s;
-  }
-
-  .step .icon {
-    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .step:hover .icon {
-    transform: translateY(-1px);
-  }
-}
-
-@media (max-width: 980px) {
-  .who {
-    align-items: start;
-  }
-}
-
-@media (max-width: 640px) {
-  .who {
-    margin-top: 32px;
-    padding: 22px 0 4px;
-    background: transparent;
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .step-demo [data-beat] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 
-  .mini-map-rail span,
-  .step-demo .session-bar span,
   .who-level,
-  .who-subject-words [data-who-word],
-  .step .icon,
-  .js .section.how .step {
+  .who-subject-words [data-who-word] {
     transition: none;
     animation: none;
     transform: none;
   }
 
-  .js .who-level,
-  .js .section.how .step {
+  .js .who-level {
     opacity: 1;
   }
 }

@@ -1,16 +1,15 @@
 /**
  * "How to study X" guides, in Portuguese (/estudar/ hub and /estudar/<slug>/) and English
  * (/en/study/ hub and /en/study/<slug>/).
- * Reuses the practice-page chrome, the interactive mini-test (practice.js) and its styles.
+ * Uses the page chrome and the interactive mini-test (practice.js, practice.css) of practice-page.mjs.
  * Content lives in study/*.mjs (PT) and study-en/*.mjs (EN). English guides carry `ptSlug`.
+ * The free practice pages (/praticar/, /en/practice/) were removed on 12 Dec 2026: their URLs redirect here.
  */
 import { esc } from './chrome.mjs';
 import { closingBand } from './page-layout.mjs';
 import { absolute, jsonLd } from './render.mjs';
 import { LASTMOD_TOKEN } from './lastmod.mjs';
-import { ctaBlock, hero, localeOf, PRACTICE_TEXT, practiceHub, practicePath, practiceSection, shell, sitemapEntry } from './practice-page.mjs';
-import { practicePages } from './practice/index.mjs';
-import { practicePagesEn } from './practice-en/index.mjs';
+import { ctaBlock, hero, localeOf, PRACTICE_TEXT, practiceSection, shell, sitemapEntry } from './practice-page.mjs';
 import { STUDY_GROUPS, STUDY_HUB, studyGuides } from './study/index.mjs';
 import { STUDY_GROUPS_EN, STUDY_HUB_EN, studyGuidesEn } from './study-en/index.mjs';
 import { ORIGIN } from './content.mjs';
@@ -20,29 +19,21 @@ const TEXT = {
     resourceType: 'Guia de estudo',
     topics: (s) => `O que estudar em ${s}, por esta ordem`,
     plan: 'Plano de estudo de 4 semanas',
-    fullTest: (s) => `Fazer o teste completo de ${s} →`,
     method: (s) => `Como estudar ${s} com método`,
     mistakes: 'Erros comuns no exame',
-    practise: (s) => `Praticar ${s}`,
     otherGuides: 'Como estudar outras disciplinas',
     allGuides: 'Ver todos os guias',
-    practiseFree: 'Praticar grátis',
     disclaimer: 'Guia geral de estudo. Confirma sempre o programa, a bibliografia e as regras de avaliação da tua cadeira ou do teu exame.',
-    hubToPractice: 'Preferes começar por testar-te? Vê os mini-testes e flashcards grátis →',
   },
   en: {
     resourceType: 'Study guide',
     topics: (s) => `What to study in ${s}, in this order`,
     plan: 'A 4-week study plan',
-    fullTest: (s) => `Take the full ${s} test →`,
     method: (s) => `How to study ${s} with a method`,
     mistakes: 'Common exam mistakes',
-    practise: (s) => `Practise ${s}`,
     otherGuides: 'How to study other subjects',
     allGuides: 'See all guides',
-    practiseFree: 'Practise for free',
     disclaimer: 'A general study guide. Always check your course syllabus, reading list and assessment rules.',
-    hubToPractice: 'Rather test yourself first? See the free practice tests and flashcards →',
   },
 };
 
@@ -107,22 +98,15 @@ export function renderStudyPage(guide, { analytics = true } = {}) {
   const t = TEXT[locale];
   const pt = PRACTICE_TEXT[locale];
   const path = studyPath(guide);
-  const practiceList = locale === 'en' ? practicePagesEn : practicePages;
   const topics = guide.topics.map(([name, text]) => `<li><b>${esc(name)}.</b> ${esc(text)}</li>`).join('');
   const plan = guide.plan.map(([week, text]) => `<li><span class="sg-week">${esc(week)}</span><span>${esc(text)}</span></li>`).join('');
   const method = guide.method.map((p) => `<p>${esc(p)}</p>`).join('\n');
   const mistakes = guide.mistakes.map((m) => `<li>${esc(m)}</li>`).join('');
   const faqs = guide.faqs.map((f) => `<details class="pq-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const practiceLinks = guide.practiceLinks
-    .map((slug) => practiceList.find((p) => p.slug === slug))
-    .map((p) => `<li><a href="${practicePath(p)}">${esc(p.h1)}</a> <span class="sg-muted">(${p.mode === 'flashcards' ? pt.countCards(p.items.length) : pt.countQuestions(p.items.length)})</span></li>`)
-    .join('');
   const related = guide.related
     .map((slug) => guidesFor(locale).find((g) => g.slug === slug))
     .map((g) => `<li><a href="${studyPath(g)}">${esc(g.h1)}</a></li>`)
     .join('');
-  const source = guide.test.source ? practiceList.find((p) => p.slug === guide.test.source) : null;
-  const full = source ? `<p class="sg-full"><a href="${practicePath(source)}">${esc(t.fullTest(guide.subject))}</a></p>` : '';
   const hub = studyHub(locale);
   const body = `${hero({ crumbs: crumbs(guide, locale), kicker: hub.kicker, h1: guide.h1, lede: guide.lede })}
 <div class="wrap pq-body sg-body">
@@ -135,7 +119,6 @@ export function renderStudyPage(guide, { analytics = true } = {}) {
 <ol class="sg-plan">${plan}</ol>
 </section>
 ${practiceSection(guide.test)}
-${full}
 <section class="pq-guide" aria-labelledby="sg-method-h">
 <h2 id="sg-method-h" class="pq-h2">${esc(t.method(guide.subject))}</h2>
 ${method}
@@ -145,12 +128,11 @@ ${method}
 <ul class="sg-mistakes">${mistakes}</ul>
 </section>
 ${ctaBlock(guide.test, { id: 'pq-cta' })}
-${practiceLinks ? `<nav class="pq-related" aria-labelledby="sg-practice-h"><h2 id="sg-practice-h" class="pq-h2">${esc(t.practise(guide.subject))}</h2><ul>${practiceLinks}</ul></nav>` : ''}
 <section class="pq-faqs" aria-labelledby="pq-faq-h">
 <h2 id="pq-faq-h" class="pq-h2">${pt.faqTitle}</h2>
 ${faqs}
 </section>
-<nav class="pq-related" aria-labelledby="sg-related-h"><h2 id="sg-related-h" class="pq-h2">${t.otherGuides}</h2><ul>${related}</ul><p><a href="${hub.path}">${t.allGuides}</a> · <a href="${practiceHub(locale).path}">${t.practiseFree}</a></p></nav>
+<nav class="pq-related" aria-labelledby="sg-related-h"><h2 id="sg-related-h" class="pq-h2">${t.otherGuides}</h2><ul>${related}</ul><p><a href="${hub.path}">${t.allGuides}</a></p></nav>
 <p class="pq-disclaimer">${t.disclaimer}</p>
 </div>
 ${closingBand(locale)}`;
@@ -180,7 +162,6 @@ export function renderStudyHub({ analytics = true, locale = 'pt' } = {}) {
   const body = `${hero({ crumbs: crumbs(null, locale), kicker: hub.kicker, h1: hub.h1, lede: hub.lede })}
 <div class="wrap pq-body pq-hub">
 ${groups}
-<p><a href="${practiceHub(locale).path}">${t.hubToPractice}</a></p>
 <section class="pq-faqs" aria-labelledby="pq-faq-h"><h2 id="pq-faq-h" class="pq-h2">${pt.faqTitle}</h2>
 ${faqs}
 </section>

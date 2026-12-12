@@ -1,6 +1,6 @@
 /**
  * "Como estudar X" guides — Direito.
- * Schema in study/index.mjs. `practice` embeds the first `take` items of a /praticar/ page.
+ * Schema in study/index.mjs.
  */
 
 export const penal = {
@@ -37,8 +37,17 @@ export const penal = {
     'Citar artigos sem aplicar os requisitos aos factos concretos da hipótese.',
     'Esquecer a desistência na tentativa ou a posição de garante nos crimes por omissão.',
   ],
-  practice: { slug: 'direito-penal-teoria-do-crime', take: 5 },
-  practiceLinks: ['direito-penal-teoria-do-crime'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'direito-penal-teoria-do-crime',
+    items: [
+      { q: 'Qual é a finalidade do princípio da legalidade criminal?', right: 'Garantir que só é punido o facto descrito e declarado passível de pena por lei anterior à sua prática', wrong: ['Permitir ao juiz punir, por analogia, condutas graves que a lei não prevê', 'Assegurar que se aplica sempre a pena máxima prevista para o crime', 'Dispensar a prova da culpa quando o facto é ilícito'], why: 'Art. 1.º do Código Penal e art. 29.º da Constituição: nullum crimen, nulla poena sine lege. A lei tem de ser prévia, escrita e certa, e é proibida a analogia para qualificar um facto como crime (art. 1.º, n.º 3).' },
+      { q: 'Na construção dogmática dominante, o crime é um facto:', right: 'Típico, ilícito, culposo e punível', wrong: ['Imoral e praticado com intenção', 'Que causa um dano a outra pessoa, seja qual for a lei', 'Previsto em regulamento administrativo e punido com coima'], why: 'A análise faz-se por degraus: primeiro a tipicidade (o facto corresponde a um tipo legal), depois a ilicitude (não há causa de justificação), a culpa (o agente é censurável) e, por fim, a punibilidade.' },
+      { q: 'Há dolo eventual quando o agente:', right: 'Representa a realização do facto como consequência possível da sua conduta e atua conformando-se com ela', wrong: ['Atua com a intenção direta de realizar o facto', 'Representa a realização do facto como consequência necessária da conduta', 'Nem sequer chega a representar a possibilidade de realizar o facto'], why: 'Art. 14.º, n.º 3, do CP. A intenção direta é dolo direto (n.º 1) e a consequência necessária é dolo necessário (n.º 2). Não representar a possibilidade é negligência inconsciente.' },
+      { q: 'O que distingue a negligência consciente do dolo eventual?', right: 'Na negligência consciente o agente representa o facto como possível, mas atua sem se conformar com essa realização', wrong: ['Na negligência consciente o agente não representa o facto como possível', 'A negligência consciente exige intenção de causar o resultado', 'A lei não distingue as duas figuras'], why: 'Art. 15.º, alínea a), do CP. Em ambas há representação da possibilidade; a diferença está na conformação: quem se conforma age com dolo eventual, quem confia que o facto não se realiza age com negligência consciente.' },
+      { q: 'A legítima defesa pressupõe uma agressão:', right: 'Atual e ilícita de interesses juridicamente protegidos do agente ou de terceiro', wrong: ['Futura, mas provável', 'Já consumada e terminada', 'Lícita, mas sentida como injusta'], why: 'Art. 32.º do CP: o facto praticado como meio necessário para repelir a agressão atual e ilícita é justificado. Uma agressão já terminada ou apenas futura não abre a legítima defesa.' },
+    ],
+  },
   related: ['direito-constitucional', 'direito-civil'],
   faqs: [
     { q: 'Quanto tempo preciso para estudar Direito Penal?', a: 'Para a parte geral, conta com cerca de 4 semanas de estudo regular, com hipóteses práticas desde o início. Se a cadeira incluir a parte especial (crimes em espécie), acrescenta 1 a 2 semanas.' },
@@ -80,8 +89,17 @@ export const constitucional = {
     'Esquecer que a reserva relativa da Assembleia admite autorização legislativa ao Governo e a absoluta não.',
     'Responder com doutrina geral sem citar o artigo da CRP aplicável.',
   ],
-  practice: { slug: 'direito-constitucional-direitos-fundamentais', take: 5 },
-  practiceLinks: ['direito-constitucional-direitos-fundamentais'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'direito-constitucional-direitos-fundamentais',
+    items: [
+      { q: 'Segundo o art. 18.º, n.º 1, da CRP, os preceitos sobre direitos, liberdades e garantias:', right: 'São diretamente aplicáveis e vinculam as entidades públicas e privadas', wrong: ['Só se aplicam depois de regulamentados por lei', 'Vinculam apenas o Estado', 'São normas programáticas sem eficácia imediata'], why: 'A aplicabilidade direta e a vinculação de entidades públicas e privadas são as duas marcas do regime específico dos DLG.' },
+      { q: 'Que princípio exige que a restrição de um direito fundamental seja adequada, necessária e proporcional em sentido estrito?', right: 'Princípio da proporcionalidade (proibição do excesso)', wrong: ['Princípio da universalidade', 'Princípio da separação de poderes', 'Princípio da tipicidade'], why: 'Decorre do art. 18.º, n.º 2, da CRP: as restrições limitam-se ao necessário para salvaguardar outros direitos ou interesses constitucionalmente protegidos.' },
+      { q: 'As leis restritivas de direitos, liberdades e garantias não podem:', right: 'Ter efeito retroativo', wrong: ['Ter carácter geral', 'Ser aprovadas pela Assembleia da República', 'Ter carácter abstrato'], why: 'Art. 18.º, n.º 3, da CRP: as leis restritivas têm de revestir carácter geral e abstrato, não podem ter efeito retroativo nem diminuir o conteúdo essencial dos preceitos constitucionais.' },
+      { q: 'O exercício dos direitos, liberdades e garantias só pode ser suspenso:', right: 'Em estado de sítio ou de estado de emergência, declarados nos termos da Constituição', wrong: ['Por decisão do Governo em caso de crise económica', 'Por lei ordinária aprovada por maioria simples', 'Por decisão de qualquer tribunal'], why: 'Art. 19.º, n.º 1, da CRP. A declaração cabe ao Presidente da República, ouvido o Governo e com autorização da Assembleia da República (art. 138.º).' },
+      { q: 'Qual destes direitos não pode, em caso algum, ser afetado pela declaração do estado de sítio?', right: 'O direito à vida', wrong: ['A liberdade de deslocação', 'O direito de reunião', 'A inviolabilidade do domicílio'], why: 'Art. 19.º, n.º 6, da CRP: a declaração nunca pode afetar, entre outros, os direitos à vida, à integridade pessoal, à identidade pessoal, a não retroatividade da lei criminal, o direito de defesa dos arguidos e a liberdade de consciência e de religião.' },
+    ],
+  },
   related: ['direito-penal', 'direito-civil'],
   faqs: [
     { q: 'Por onde começo a estudar Direito Constitucional?', a: 'Pelos princípios fundamentais e pelos direitos fundamentais (arts. 1.º a 23.º da CRP). Dão o vocabulário e a lógica que depois usas na organização do poder político e na fiscalização.' },
@@ -124,8 +142,17 @@ export const civil = {
     'Esquecer prazos e legitimidade quando se fala de anulabilidade.',
     'Confundir capacidade de gozo com capacidade de exercício.',
   ],
-  practice: { slug: 'direito-civil-teoria-geral', take: 5 },
-  practiceLinks: ['direito-civil-teoria-geral'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'direito-civil-teoria-geral',
+    items: [
+      { q: 'Em que momento se adquire a personalidade jurídica?', right: 'No momento do nascimento completo e com vida', wrong: ['No momento da conceção', 'Com o registo do nascimento', 'Aos 18 anos'], why: 'Art. 66.º, n.º 1, do Código Civil. Os direitos que a lei reconhece aos nascituros dependem do seu nascimento (n.º 2).' },
+      { q: 'Em que idade se atinge a maioridade?', right: '18 anos', wrong: ['16 anos', '21 anos', '14 anos'], why: 'Art. 130.º do CC: aos 18 anos a pessoa fica habilitada a reger a sua pessoa e a dispor dos seus bens.' },
+      { q: 'Em regra, os negócios jurídicos celebrados por menores são:', right: 'Anuláveis', wrong: ['Nulos', 'Inexistentes', 'Plenamente válidos'], why: 'Art. 125.º do CC. A anulabilidade pode ser arguida, por exemplo, pelo progenitor ou pelo próprio menor dentro dos prazos legais. Há exceções no art. 127.º (atos da vida corrente, por exemplo).' },
+      { q: 'A nulidade:', right: 'É invocável a todo o tempo por qualquer interessado e pode ser declarada oficiosamente pelo tribunal', wrong: ['Só pode ser invocada pela pessoa protegida, no prazo de um ano', 'Sana-se automaticamente ao fim de cinco anos', 'Só pode ser declarada a pedido do Ministério Público'], why: 'Art. 286.º do CC. É o regime oposto ao da anulabilidade (art. 287.º).' },
+      { q: 'A anulabilidade, em regra, deve ser arguida:', right: 'Dentro do ano subsequente à cessação do vício que lhe serve de fundamento', wrong: ['A todo o tempo', 'No prazo de 20 anos', 'Nos 30 dias seguintes à celebração do negócio'], why: 'Art. 287.º, n.º 1, do CC. Só têm legitimidade as pessoas em cujo interesse a lei estabelece a anulabilidade.' },
+    ],
+  },
   related: ['direito-penal', 'direito-constitucional'],
   faqs: [
     { q: 'Teoria Geral do Direito Civil é difícil?', a: 'É uma cadeira extensa e muito conceptual, mas lógica. Com tabelas comparativas e treino de hipóteses desde cedo, torna-se muito mais previsível.' },

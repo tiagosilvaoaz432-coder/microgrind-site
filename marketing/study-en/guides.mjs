@@ -38,8 +38,17 @@ export const statistics = {
     'Forgetting to divide by √n in the distribution of the sample mean.',
     'Reading the p-value as the probability that H₀ is true.',
   ],
-  practice: { slug: 'normal-distribution-practice-problems', take: 5 },
-  practiceLinks: ['normal-distribution-practice-problems', 'hypothesis-testing-practice-problems'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'normal-distribution-practice-problems',
+    items: [
+      { q: 'X ~ N(100, 15²). What is P(X < 115)?', right: '0.8413', wrong: ['0.1587', '0.6826', '0.9772'], why: 'Standardise: z = (115 − 100) / 15 = 1. From the table, P(Z < 1) = Φ(1) = 0.8413.' },
+      { q: 'X ~ N(100, 15²). What is P(85 < X < 115)?', right: '0.6826', wrong: ['0.8413', '0.9544', '0.3413'], why: 'z₁ = (85 − 100) / 15 = −1 and z₂ = 1. P(−1 < Z < 1) = Φ(1) − Φ(−1) = 0.8413 − 0.1587 = 0.6826. This is the 68% rule.' },
+      { q: 'Scores on an exam marked out of 100 follow N(60, 10²). What is the probability that a student scores more than 80 marks?', right: '0.0228', wrong: ['0.9772', '0.0456', '0.1587'], why: 'z = (80 − 60) / 10 = 2. P(Z > 2) = 1 − Φ(2) = 1 − 0.9772 = 0.0228.' },
+      { q: 'If Z ~ N(0, 1), what is P(−1.96 < Z < 1.96)?', right: '0.95', wrong: ['0.975', '0.90', '0.99'], why: 'P(−1.96 < Z < 1.96) = Φ(1.96) − Φ(−1.96) = 0.975 − 0.025 = 0.95. This is the value used for 95% confidence intervals.' },
+      { q: 'X ~ N(50, 10²). What is the 95th percentile of X?', right: '66.45', wrong: ['69.6', '60', '83.5'], why: 'The 95th percentile of the standard normal is z = 1.645. So x = μ + z·σ = 50 + 1.645 × 10 = 66.45.' },
+    ],
+  },
   related: ['calculus', 'economics'],
   faqs: [
     { q: 'How do I pass Statistics?', a: 'By doing lots of problems with every step written out, and practising with past papers and the formula sheet you will get in the exam. Most questions repeat the same types of problem.' },
@@ -83,8 +92,17 @@ export const calculus = {
     'Forgetting the constant of integration, or getting the limits wrong when you substitute in a definite integral.',
     'Concluding that a series converges just because its general term tends to 0.',
   ],
-  practice: { slug: 'limits-and-derivatives-practice-problems', take: 5 },
-  practiceLinks: ['limits-and-derivatives-practice-problems'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'limits-and-derivatives-practice-problems',
+    items: [
+      { q: 'Find lim (x→2) of (x² − 4) / (x − 2).', right: '4', wrong: ['0', '2', 'Does not exist'], why: 'Substituting gives 0/0. Factorise: (x² − 4) = (x − 2)(x + 2). After cancelling, this becomes lim (x→2) (x + 2) = 4.' },
+      { q: 'What is lim (x→0) of sin(x) / x?', right: '1', wrong: ['0', '+∞', 'Does not exist'], why: 'This is a standard limit. It can be justified with the squeeze theorem or as the derivative of sin(x) at 0, which is cos(0) = 1.' },
+      { q: 'Find lim (x→+∞) of (3x² + 1) / (x² − 5).', right: '3', wrong: ['0', '+∞', '−1/5'], why: 'Divide the numerator and denominator by x²: (3 + 1/x²) / (1 − 5/x²) → 3/1 = 3. When the degrees are equal, the limit is the ratio of the leading coefficients.' },
+      { q: 'What is the derivative of f(x) = x³?', right: '3x²', wrong: ['x²', '3x³', 'x⁴/4'], why: 'Power rule: (xⁿ)′ = n·xⁿ⁻¹. With n = 3, f′(x) = 3x². x⁴/4 is an antiderivative, not the derivative.' },
+      { q: 'What is the derivative of f(x) = e^(2x)?', right: '2e^(2x)', wrong: ['e^(2x)', '2x·e^(2x−1)', 'e^(2x)/2'], why: 'Chain rule: (e^u)′ = u′·e^u. With u = 2x, u′ = 2, so f′(x) = 2e^(2x).' },
+    ],
+  },
   related: ['statistics', 'economics'],
   faqs: [
     { q: 'How do I pass Calculus I?', a: 'By doing problems every week, not just in the exam period. The subject is cumulative: if you have not mastered limits, derivatives and integrals become much harder.' },
@@ -128,8 +146,17 @@ export const economics = {
     'Forgetting that under perfect competition P = MR, but under monopoly P > MR.',
     'Counting intermediate goods in GDP (double counting).',
   ],
-  practice: { slug: 'microeconomics-exam-questions', take: 5 },
-  practiceLinks: ['microeconomics-exam-questions', 'macroeconomics-exam-questions'],
+  quiz: {
+    mode: 'quiz',
+    seed: 'microeconomics-exam-questions',
+    items: [
+      { q: 'According to the law of demand, ceteris paribus, when the price of a good rises:', right: 'The quantity demanded falls', wrong: ['The quantity demanded rises', 'The demand curve shifts to the right', 'Supply falls'], why: 'A change in the good’s own price is a movement along the demand curve. Shifts of the curve come from other factors (income, prices of other goods, tastes).' },
+      { q: 'The price of a good rises by 10% and the quantity demanded falls by 20%. Demand is:', right: 'Elastic, with a price elasticity of 2 in absolute value', wrong: ['Inelastic, with an elasticity of 0.5', 'Unit elastic', 'Perfectly inelastic'], why: 'ε = (−20%) / (10%) = −2. Since |ε| > 1, demand is elastic: quantity responds more than proportionally to price.' },
+      { q: 'If demand for a good is inelastic, a price rise makes total revenue:', right: 'Rise', wrong: ['Fall', 'Stay the same', 'Fall to zero'], why: 'With |ε| < 1, quantity falls proportionally less than price rises, so P × Q increases.' },
+      { q: 'Two substitute goods have a cross-price elasticity that is:', right: 'Positive', wrong: ['Negative', 'Zero', 'Always equal to 1'], why: 'If the price of one rises, demand for the other increases. Complementary goods have a negative cross-price elasticity.' },
+      { q: 'An inferior good has an income elasticity that is:', right: 'Negative', wrong: ['Positive and less than 1', 'Positive and greater than 1', 'Always zero'], why: 'When income rises, demand for an inferior good falls. Normal goods have a positive income elasticity (luxury goods, greater than 1).' },
+    ],
+  },
   related: ['statistics', 'calculus'],
   faqs: [
     { q: 'Microeconomics or macroeconomics: which is harder?', a: 'It depends on the student. Micro has more maths (optimisation, derivatives); macro has more models and relationships between variables. In both, graphs are essential.' },
@@ -172,8 +199,17 @@ export const anatomyGuide = {
     'Ignoring the relations between structures, which come up often in oral and practical exams.',
     'Cramming everything the night before: Anatomy needs repetition over several weeks.',
   ],
-  practice: { slug: 'anatomy-flashcards', take: 6 },
-  practiceLinks: ['anatomy-flashcards', 'physiology-flashcards'],
+  quiz: {
+    mode: 'flashcards',
+    items: [
+      { front: 'What is the longest bone in the human body?', back: 'The femur, in the thigh.' },
+      { front: 'How many cervical vertebrae does the spine have?', back: 'Seven (C1 to C7). C1 is the atlas and C2 is the axis.' },
+      { front: 'How many bones does the adult skeleton usually have?', back: 'About 206.' },
+      { front: 'What is the main muscle of inspiration?', back: 'The diaphragm. When it contracts, it moves down and increases the volume of the thoracic cavity.' },
+      { front: 'Which valve separates the left atrium from the left ventricle?', back: 'The mitral (bicuspid) valve. On the right side is the tricuspid valve.' },
+      { front: 'Which nerve supplies the diaphragm?', back: 'The phrenic nerve, from the C3 to C5 nerve roots.' },
+    ],
+  },
   related: ['biochemistry'],
   faqs: [
     { q: 'What is the best way to memorise Anatomy?', a: 'Combine images (an atlas, models) with spaced-repetition flashcards, and explain the structures out loud. Reading and highlighting on your own works poorly for this subject.' },
@@ -217,8 +253,17 @@ export const biochemistryGuide = {
     'Mixing up the effects of competitive and non-competitive inhibitors on Km and Vmax.',
     'Studying each pathway in isolation and then missing the questions on how metabolism is integrated.',
   ],
-  practice: { slug: 'biochemistry-flashcards', take: 6 },
-  practiceLinks: ['biochemistry-flashcards', 'pharmacology-flashcards'],
+  quiz: {
+    mode: 'flashcards',
+    items: [
+      { front: 'What is the bond between two amino acids in a protein called?', back: 'A peptide bond, formed between the carboxyl group of one and the amino group of the other, with the release of water.' },
+      { front: 'What is the end product of glycolysis, and what is the net energy yield per glucose?', back: 'Two molecules of pyruvate, with a net yield of 2 ATP and 2 NADH.' },
+      { front: 'Where does glycolysis take place?', back: 'In the cytosol.' },
+      { front: 'Where does the Krebs cycle take place in eukaryotic cells?', back: 'In the mitochondrial matrix.' },
+      { front: 'How do enzymes speed up a reaction?', back: 'They lower the activation energy, without changing the equilibrium of the reaction.' },
+      { front: 'What does Km represent in Michaelis–Menten kinetics?', back: 'The substrate concentration at which the reaction rate is half the maximum rate (Vmax/2).' },
+    ],
+  },
   related: ['anatomy'],
   faqs: [
     { q: 'Do I have to memorise every reaction in metabolism?', a: 'It depends on your course, but the priority is to understand the logic of each pathway, the regulatory enzymes and the energy balance. Past papers show the level of detail expected.' },

@@ -1,29 +1,25 @@
 /**
- * Free practice pages, in Portuguese (/praticar/ hub and /praticar/<slug>/) and English
- * (/en/practice/ hub and /en/practice/<slug>/): one quiz or flashcard deck each.
+ * Page chrome and the interactive mini-test of the «Como estudar» guides (study-page.mjs), in Portuguese and English.
+ * The free practice pages that first used them (/praticar/, /en/practice/) were removed on 12 Dec 2026; their URLs
+ * redirect to the guides (PRACTICE_REDIRECT_RULES in render.mjs).
  *
  * Every question, option, answer and explanation is in the HTML, so the page is indexable and
  * works without JavaScript. practice.js turns it into a one-at-a-time quiz / flashcard deck.
- * Content lives in practice/*.mjs (PT) and practice-en/*.mjs (EN); this file only renders it.
- * A page's language is `page.locale` ('en'), Portuguese otherwise. English pages carry `ptSlug`,
- * which pairs them with a Portuguese page for hreflang and the language switch.
+ * A page's language is `page.locale` ('en'), Portuguese otherwise.
  */
 import { assetUrl } from './assets.mjs';
 import { esc, headAssets, renderCookieBanner, renderFooter, renderHeader, renderInstallDialog } from './chrome.mjs';
-import { ORIGIN, REGISTER_URL } from './content.mjs';
-import { closingBand } from './page-layout.mjs';
-import { absolute, jsonLd } from './render.mjs';
+import { REGISTER_URL } from './content.mjs';
+import { absolute } from './render.mjs';
 import { ogImageTags, ogImageUrl } from './og.mjs';
 import { ga4HeadSnippet } from '../lib/ga4.mjs';
-import { PRACTICE_AREAS, PRACTICE_HUB, practicePages } from './practice/index.mjs';
-import { PRACTICE_AREAS_EN, PRACTICE_HUB_EN, practicePagesEn } from './practice-en/index.mjs';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 const ARROW =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>';
 
-/** Interface text of the practice and study pages. */
+/** Interface text of the study guides and their mini-test. */
 export const PRACTICE_TEXT = {
   pt: {
     lang: 'pt-PT',
@@ -47,13 +43,6 @@ export const PRACTICE_TEXT = {
     ctaButton: 'Experimentar o MicroGrind grátis',
     utmSource: 'praticar',
     faqTitle: 'Perguntas frequentes',
-    relatedTitle: 'Pratica outras disciplinas',
-    allPractice: 'Ver todas as páginas de prática',
-    disclaimer: 'Perguntas de exemplo, de nível introdutório, para treino. Confirma sempre com o programa e a bibliografia da tua cadeira.',
-    countCards: (n) => `${n} flashcards`,
-    countQuestions: (n) => `${n} perguntas`,
-    hubToStudy: 'Queres um plano de estudo? Vê os guias de como estudar cada disciplina →',
-    studyHubPath: '/estudar/',
   },
   en: {
     lang: 'en',
@@ -77,13 +66,6 @@ export const PRACTICE_TEXT = {
     ctaButton: 'Try MicroGrind for free',
     utmSource: 'practice',
     faqTitle: 'Common questions',
-    relatedTitle: 'Practise other subjects',
-    allPractice: 'See all practice pages',
-    disclaimer: 'Sample questions at an introductory level, for practice. Always check your course syllabus and reading list.',
-    countCards: (n) => `${n} flashcards`,
-    countQuestions: (n) => `${n} questions`,
-    hubToStudy: 'Want a study plan? See the guides on how to study each subject →',
-    studyHubPath: '/en/study/',
   },
 };
 
@@ -93,28 +75,6 @@ export function localeOf(page) {
 
 export function textFor(page) {
   return PRACTICE_TEXT[localeOf(page)];
-}
-
-export function practiceHub(locale) {
-  return locale === 'en' ? PRACTICE_HUB_EN : PRACTICE_HUB;
-}
-
-function pagesFor(locale) {
-  return locale === 'en' ? practicePagesEn : practicePages;
-}
-
-export function practicePath(page) {
-  return localeOf(page) === 'en' ? `/en/practice/${page.slug}/` : `/praticar/${page.slug}/`;
-}
-
-/** The page in the other language, if there is one: { pt, en } paths, or null. */
-export function practicePair(page) {
-  if (localeOf(page) === 'en') {
-    const pt = practicePages.find((p) => p.slug === page.ptSlug);
-    return pt ? { pt: practicePath(pt), en: practicePath(page) } : null;
-  }
-  const en = practicePagesEn.find((p) => p.ptSlug === page.slug);
-  return en ? { pt: practicePath(page), en: practicePath(en) } : null;
 }
 
 /** Sign-up link with the campaign that brought the student in. */
@@ -241,51 +201,6 @@ export function ctaBlock(page, { id, final = false }) {
 </aside>`;
 }
 
-export function practiceLd(page) {
-  const path = practicePath(page);
-  const locale = localeOf(page);
-  const t = PRACTICE_TEXT[locale];
-  const hub = practiceHub(locale);
-  const base = jsonLd({
-    locale,
-    path,
-    title: page.title,
-    description: page.description,
-    faqs: page.faqs,
-    breadcrumbs: [
-      { name: t.home, path: t.homePath },
-      { name: hub.kicker, path: hub.path },
-      { name: page.kicker, path },
-    ],
-  });
-  const resource = {
-    '@type': page.mode === 'flashcards' ? 'LearningResource' : ['LearningResource', 'Quiz'],
-    '@id': `${absolute(path)}#practice`,
-    name: page.h1,
-    description: page.description,
-    url: absolute(path),
-    inLanguage: t.lang,
-    isAccessibleForFree: true,
-    learningResourceType: page.mode === 'flashcards' ? 'Flashcards' : 'Quiz',
-    educationalLevel: page.level,
-    about: { '@type': 'Thing', name: page.subject },
-    keywords: page.keywords.join(', '),
-    publisher: { '@id': `${ORIGIN}/#org` },
-  };
-  if (page.mode === 'quiz') {
-    resource.hasPart = page.items.map((item, i) => ({
-      '@type': 'Question',
-      name: item.q,
-      position: i + 1,
-      eduQuestionType: 'Multiple choice',
-      acceptedAnswer: { '@type': 'Answer', text: item.options[item.answer] },
-      suggestedAnswer: item.options.filter((_, j) => j !== item.answer).map((text) => ({ '@type': 'Answer', text })),
-    }));
-  }
-  base['@graph'].push(resource);
-  return base;
-}
-
 /** The interactive quiz / flashcard block (practice.js). `page` needs slug, mode, items, practiceHeading and locale. */
 export function practiceSection(page) {
   const t = textFor(page);
@@ -309,100 +224,6 @@ ${ctaBlock(page, { id: 'pq-cta-final', final: true })}
 </section>`;
 }
 
-export function renderPracticePage(page, { analytics = true } = {}) {
-  const locale = localeOf(page);
-  const t = PRACTICE_TEXT[locale];
-  const hub = practiceHub(locale);
-  const path = practicePath(page);
-  const how = page.howTo.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n');
-  const faqs = page.faqs.map((f) => `<details class="pq-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const related = page.related
-    .map((slug) => pagesFor(locale).find((p) => p.slug === slug))
-    .filter(Boolean)
-    .map((p) => `<li><a href="${practicePath(p)}">${esc(p.h1)}</a></li>`)
-    .join('');
-  const body = `${hero({
-    crumbs: [
-      { name: t.home, path: t.homePath },
-      { name: hub.kicker, path: hub.path },
-      { name: page.kicker, path },
-    ],
-    kicker: page.kicker,
-    h1: page.h1,
-    lede: page.lede,
-  })}
-<div class="wrap pq-body">
-${practiceSection(page)}
-${ctaBlock(page, { id: 'pq-cta' })}
-<section class="pq-guide" aria-labelledby="pq-guide-h">
-<h2 id="pq-guide-h" class="pq-h2">${esc(page.howTo.h2)}</h2>
-${how}
-</section>
-<section class="pq-faqs" aria-labelledby="pq-faq-h">
-<h2 id="pq-faq-h" class="pq-h2">${t.faqTitle}</h2>
-${faqs}
-</section>
-${related ? `<nav class="pq-related" aria-labelledby="pq-related-h"><h2 id="pq-related-h" class="pq-h2">${t.relatedTitle}</h2><ul>${related}</ul><p><a href="${hub.path}">${t.allPractice}</a></p></nav>` : ''}
-<p class="pq-disclaimer">${t.disclaimer}</p>
-</div>
-${closingBand(locale)}`;
-  return shell({ path, title: page.title, description: page.description, ld: practiceLd(page), analytics, body, locale, pair: practicePair(page) });
-}
-
-export function renderPracticeHub({ analytics = true, locale = 'pt' } = {}) {
-  const t = PRACTICE_TEXT[locale];
-  const hub = practiceHub(locale);
-  const pages = pagesFor(locale);
-  const path = hub.path;
-  const areas = locale === 'en' ? PRACTICE_AREAS_EN : PRACTICE_AREAS;
-  const groups = areas.map((area) => {
-    const cards = pages
-      .filter((p) => p.area === area.id)
-      .map(
-        (p) =>
-          `<li><a class="pq-hub-card mg-glass" href="${practicePath(p)}"><span class="kicker">${p.mode === 'flashcards' ? t.countCards(p.items.length) : t.countQuestions(p.items.length)}</span><b>${esc(p.h1)}</b><span class="pq-hub-blurb">${esc(p.lede)}</span></a></li>`
-      )
-      .join('');
-    return `<section class="pq-hub-group" aria-labelledby="pq-area-${area.id}"><h2 class="pq-h2" id="pq-area-${area.id}">${esc(area.label)}</h2><ul class="pq-hub-grid">${cards}</ul></section>`;
-  }).join('\n');
-  const ld = jsonLd({
-    locale,
-    path,
-    title: hub.title,
-    description: hub.description,
-    faqs: hub.faqs,
-    breadcrumbs: [
-      { name: t.home, path: t.homePath },
-      { name: hub.kicker, path },
-    ],
-  });
-  ld['@graph'].push({
-    '@type': 'ItemList',
-    '@id': `${absolute(path)}#list`,
-    itemListElement: pages.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absolute(practicePath(p)), name: p.h1 })),
-  });
-  const faqs = hub.faqs.map((f) => `<details class="pq-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const body = `${hero({
-    crumbs: [
-      { name: t.home, path: t.homePath },
-      { name: hub.kicker, path },
-    ],
-    kicker: hub.kicker,
-    h1: hub.h1,
-    lede: hub.lede,
-  })}
-<div class="wrap pq-body pq-hub">
-${groups}
-<p><a href="${t.studyHubPath}">${t.hubToStudy}</a></p>
-<section class="pq-faqs" aria-labelledby="pq-faq-h"><h2 id="pq-faq-h" class="pq-h2">${t.faqTitle}</h2>
-${faqs}
-</section>
-</div>
-${closingBand(locale)}`;
-  const pair = { pt: PRACTICE_HUB.path, en: PRACTICE_HUB_EN.path };
-  return shell({ path, title: hub.title, description: hub.description, ld, analytics, body, locale, pair });
-}
-
 /** One sitemap <url>: a lone page lists itself; a paired page lists both languages. */
 export function sitemapEntry(path, lastmod, pair, locale) {
   const links = pair
@@ -416,15 +237,4 @@ export function sitemapEntry(path, lastmod, pair, locale) {
     <lastmod>${lastmod}</lastmod>
 ${links}
   </url>`;
-}
-
-/** Sitemap entries for the practice pages, both languages. */
-export function practiceSitemapEntries(lastmodFor) {
-  const hubPair = { pt: PRACTICE_HUB.path, en: PRACTICE_HUB_EN.path };
-  return [
-    sitemapEntry(PRACTICE_HUB.path, lastmodFor(PRACTICE_HUB.path), hubPair, 'pt'),
-    ...practicePages.map((p) => sitemapEntry(practicePath(p), lastmodFor(practicePath(p)), practicePair(p), 'pt')),
-    sitemapEntry(PRACTICE_HUB_EN.path, lastmodFor(PRACTICE_HUB_EN.path), hubPair, 'en'),
-    ...practicePagesEn.map((p) => sitemapEntry(practicePath(p), lastmodFor(practicePath(p)), practicePair(p), 'en')),
-  ];
 }

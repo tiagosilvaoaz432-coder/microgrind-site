@@ -1,258 +1,150 @@
 {
   "/": {
-    "hash": "41c53cc205d7d6e0",
-    "date": "2026-12-11"
+    "hash": "0377d68e80ec786a",
+    "date": "2026-12-12"
   },
   "/comparar/": {
-    "hash": "594875ebc4476124",
-    "date": "2026-12-05"
+    "hash": "dff554e3b560d815",
+    "date": "2026-12-12"
   },
   "/en/": {
-    "hash": "bbbab93245fdcd71",
-    "date": "2026-12-11"
+    "hash": "ca1b769d9c5788d6",
+    "date": "2026-12-12"
   },
   "/en/about/": {
-    "hash": "44b62add3aeacd3f",
-    "date": "2026-12-11"
+    "hash": "bfc9a1f358aa258b",
+    "date": "2026-12-12"
   },
   "/en/compare/": {
-    "hash": "5d2d0e2518b42c27",
-    "date": "2026-12-05"
+    "hash": "635a95d78cfd5502",
+    "date": "2026-12-12"
   },
   "/en/install/": {
-    "hash": "923ba97090f0b764",
-    "date": "2026-11-21"
-  },
-  "/en/practice/": {
-    "hash": "6e39e023c821c3ce",
-    "date": "2026-11-21"
-  },
-  "/en/practice/anatomy-flashcards/": {
-    "hash": "3a5d4ced804b23d7",
-    "date": "2026-11-21"
-  },
-  "/en/practice/biochemistry-flashcards/": {
-    "hash": "460f79167ee1f116",
-    "date": "2026-11-21"
-  },
-  "/en/practice/developmental-psychology-exam-questions/": {
-    "hash": "3647fb7536e1c9dc",
-    "date": "2026-11-21"
-  },
-  "/en/practice/hypothesis-testing-practice-problems/": {
-    "hash": "80e2a98f4f0ed0ed",
-    "date": "2026-11-21"
-  },
-  "/en/practice/limits-and-derivatives-practice-problems/": {
-    "hash": "8a9cfa6d01b95bda",
-    "date": "2026-11-21"
-  },
-  "/en/practice/macroeconomics-exam-questions/": {
-    "hash": "725bb3ceaa376980",
-    "date": "2026-11-21"
-  },
-  "/en/practice/microeconomics-exam-questions/": {
-    "hash": "9552fcc1d8624c4e",
-    "date": "2026-11-21"
-  },
-  "/en/practice/normal-distribution-practice-problems/": {
-    "hash": "99f7b5c2a8cf9b97",
-    "date": "2026-11-21"
-  },
-  "/en/practice/pharmacology-flashcards/": {
-    "hash": "fd56fad0e684b1aa",
-    "date": "2026-11-21"
-  },
-  "/en/practice/physiology-flashcards/": {
-    "hash": "3e8064f2dbf5328b",
-    "date": "2026-11-21"
+    "hash": "b85ccb1b64283f6c",
+    "date": "2026-12-12"
   },
   "/en/pricing/": {
-    "hash": "76797fbf027bab38",
-    "date": "2026-12-11"
+    "hash": "22b00fa64b9d296a",
+    "date": "2026-12-12"
   },
   "/en/privacy/": {
     "hash": "a943dcb4bfe2c64e",
     "date": "2026-11-21"
   },
   "/en/study-from-pdf/": {
-    "hash": "1230f566a6f76fd6",
-    "date": "2026-11-21"
+    "hash": "3871598ffef9e838",
+    "date": "2026-12-12"
   },
   "/en/study/": {
-    "hash": "1ced45239b7442d2",
-    "date": "2026-11-21"
+    "hash": "092e7b87523e4046",
+    "date": "2026-12-12"
   },
   "/en/study/anatomy/": {
-    "hash": "65ef153104950ac7",
-    "date": "2026-11-21"
+    "hash": "02460dbcf3f8ec8d",
+    "date": "2026-12-12"
   },
   "/en/study/biochemistry/": {
-    "hash": "80da9d935ada012b",
-    "date": "2026-11-21"
+    "hash": "c632ee0a278e9166",
+    "date": "2026-12-12"
   },
   "/en/study/calculus/": {
-    "hash": "9500cbd7e44bdf01",
-    "date": "2026-11-21"
+    "hash": "8da5bee2a451a953",
+    "date": "2026-12-12"
   },
   "/en/study/economics/": {
-    "hash": "cdac1428681c814c",
-    "date": "2026-11-21"
+    "hash": "479a5def8b2d2fa9",
+    "date": "2026-12-12"
   },
   "/en/study/statistics/": {
-    "hash": "e41de259ef70a5a4",
-    "date": "2026-11-21"
+    "hash": "b90871e15977fae7",
+    "date": "2026-12-12"
   },
   "/en/subject-map/": {
-    "hash": "8b28da29aae231d5",
-    "date": "2026-12-11"
+    "hash": "c532ce016ffd1584",
+    "date": "2026-12-12"
   },
   "/estudar-sebenta/": {
-    "hash": "4ae1826bd208addc",
-    "date": "2026-11-21"
+    "hash": "9bbeef9a801af7e9",
+    "date": "2026-12-12"
   },
   "/estudar/": {
-    "hash": "ea6b3ef5329fde54",
-    "date": "2026-11-21"
+    "hash": "f720c10b34be0565",
+    "date": "2026-12-12"
   },
   "/estudar/anatomia/": {
-    "hash": "6b8c163797cbb591",
-    "date": "2026-11-21"
+    "hash": "407ded145937e61f",
+    "date": "2026-12-12"
   },
   "/estudar/biologia-geologia/": {
-    "hash": "035cbf6e076735e7",
-    "date": "2026-11-21"
+    "hash": "327e8b02746e8403",
+    "date": "2026-12-12"
   },
   "/estudar/bioquimica/": {
-    "hash": "38e96e2a7a6c9686",
-    "date": "2026-11-21"
+    "hash": "f295fe6fba649cc2",
+    "date": "2026-12-12"
   },
   "/estudar/calculo/": {
-    "hash": "c4933c6cfab411f4",
-    "date": "2026-11-21"
+    "hash": "a7a551fdb3043be8",
+    "date": "2026-12-12"
   },
   "/estudar/contabilidade/": {
-    "hash": "3da1ef90fa61d97d",
-    "date": "2026-11-21"
+    "hash": "92b3de58ad5c4a2d",
+    "date": "2026-12-12"
   },
   "/estudar/direito-civil/": {
-    "hash": "f29c123532339d2e",
-    "date": "2026-11-21"
+    "hash": "3fa15014759c25f0",
+    "date": "2026-12-12"
   },
   "/estudar/direito-constitucional/": {
-    "hash": "1cbde1fa45df1922",
-    "date": "2026-11-21"
+    "hash": "38350eda8d3eb877",
+    "date": "2026-12-12"
   },
   "/estudar/direito-penal/": {
-    "hash": "0fdcbc84b11b33c9",
-    "date": "2026-11-21"
+    "hash": "731948912c8e5743",
+    "date": "2026-12-12"
   },
   "/estudar/economia/": {
-    "hash": "68fbb0cec95dcd24",
-    "date": "2026-11-21"
+    "hash": "4e63089af9bb2f38",
+    "date": "2026-12-12"
   },
   "/estudar/estatistica/": {
-    "hash": "dd01cc5d623ac5d3",
-    "date": "2026-11-21"
+    "hash": "a816fe536de565cb",
+    "date": "2026-12-12"
   },
   "/estudar/fisica-quimica/": {
-    "hash": "7cf80299fe4f0e3c",
-    "date": "2026-11-21"
+    "hash": "0e89001e215dabb8",
+    "date": "2026-12-12"
   },
   "/estudar/historia/": {
-    "hash": "3eb0b58855243a38",
-    "date": "2026-11-21"
+    "hash": "f70b92837af57c5d",
+    "date": "2026-12-12"
   },
   "/estudar/matematica/": {
-    "hash": "844bd00f7a4e5f89",
-    "date": "2026-11-21"
+    "hash": "7387e93019fbc4fd",
+    "date": "2026-12-12"
   },
   "/estudar/portugues/": {
-    "hash": "b90f855ba6bece4c",
-    "date": "2026-11-21"
+    "hash": "d9cbc6be9af5f930",
+    "date": "2026-12-12"
   },
   "/instalar/": {
-    "hash": "19552bf980280ea0",
-    "date": "2026-11-21"
+    "hash": "78120e4bdb3d1d69",
+    "date": "2026-12-12"
   },
   "/mapa-da-materia/": {
-    "hash": "946cf1418838f991",
-    "date": "2026-12-11"
+    "hash": "8c9497b762cbd11f",
+    "date": "2026-12-12"
   },
   "/planos/": {
-    "hash": "ccb7a7f3f58a9f62",
-    "date": "2026-12-11"
-  },
-  "/praticar/": {
-    "hash": "9702214f89b7188d",
-    "date": "2026-11-21"
-  },
-  "/praticar/biologia-geologia-exame-nacional/": {
-    "hash": "9b17d3a0965aea2c",
-    "date": "2026-11-21"
-  },
-  "/praticar/calculo-limites-e-derivadas/": {
-    "hash": "6b7763a25ae5ad7d",
-    "date": "2026-11-21"
-  },
-  "/praticar/contabilidade-financeira-exercicios/": {
-    "hash": "675bfe743d8d2b5d",
-    "date": "2026-11-21"
-  },
-  "/praticar/direito-civil-teoria-geral/": {
-    "hash": "0904e08e0a6da28e",
-    "date": "2026-11-21"
-  },
-  "/praticar/direito-constitucional-direitos-fundamentais/": {
-    "hash": "b71e50c4381b62b0",
-    "date": "2026-11-21"
-  },
-  "/praticar/direito-penal-teoria-do-crime/": {
-    "hash": "055807ca05b7034a",
-    "date": "2026-11-21"
-  },
-  "/praticar/distribuicao-normal-exercicios-resolvidos/": {
-    "hash": "9d031a48d8870f13",
-    "date": "2026-11-21"
-  },
-  "/praticar/flashcards-anatomia/": {
-    "hash": "9995cccf4fa16593",
-    "date": "2026-11-21"
-  },
-  "/praticar/flashcards-bioquimica/": {
-    "hash": "71896fea21ec4ed3",
-    "date": "2026-11-21"
-  },
-  "/praticar/flashcards-farmacologia/": {
-    "hash": "f804268f2c57f2c1",
-    "date": "2026-11-21"
-  },
-  "/praticar/flashcards-fisiologia/": {
-    "hash": "f649c6faefcf6471",
-    "date": "2026-11-21"
-  },
-  "/praticar/macroeconomia-perguntas-de-exame/": {
-    "hash": "5be8da7c808d7e26",
-    "date": "2026-11-21"
-  },
-  "/praticar/microeconomia-perguntas-de-exame/": {
-    "hash": "9ccb13c04bfc4103",
-    "date": "2026-11-21"
-  },
-  "/praticar/psicologia-do-desenvolvimento-perguntas/": {
-    "hash": "6f6c6a70dae524b6",
-    "date": "2026-11-21"
-  },
-  "/praticar/testes-de-hipoteses-exercicios/": {
-    "hash": "8a56308413448bad",
-    "date": "2026-11-21"
+    "hash": "012701cbd6d45da5",
+    "date": "2026-12-12"
   },
   "/privacidade/": {
     "hash": "49329b3cc35b1f91",
     "date": "2026-11-21"
   },
   "/sobre/": {
-    "hash": "6d6d18a26455015a",
-    "date": "2026-12-11"
+    "hash": "ae68ae819a1048ed",
+    "date": "2026-12-12"
   }
 }

@@ -4,11 +4,11 @@
  *
  * Guide schema: slug, subject, level, title, description, h1, lede,
  *   topics: [[name, text]], plan: [[week, text]] (4), method: [paragraph], mistakes: [text],
- *   practice: { slug, take } (embed the first `take` items of a /praticar/ page)
- *     or quiz: { mode: 'quiz', items: [{ q, right, wrong: [3], why }] },
- *   practiceLinks: [/praticar/ slugs], related: [/estudar/ slugs], faqs: [{ q, a }].
+ *   quiz: { mode: 'quiz', seed?, items: [{ q, right, wrong: [3], why }] }
+ *     or quiz: { mode: 'flashcards', items: [{ front, back }] } (the mini-test, see quiz.mjs),
+ *   related: [/estudar/ slugs], faqs: [{ q, a }].
  */
-import { normaliseQuiz, practicePages } from '../practice/index.mjs';
+import { miniTest } from '../quiz.mjs';
 import { civil, constitucional, penal } from './direito.mjs';
 import { calculo, estatistica, fisicaQuimica, matematica } from './exatas.mjs';
 import { anatomia, bioGeo, bioquimica, contabilidade, economia, historia, portugues } from './outras.mjs';
@@ -19,16 +19,6 @@ export const STUDY_GROUPS = [
 ];
 
 const GUIDES = [penal, constitucional, civil, estatistica, matematica, calculo, economia, contabilidade, anatomia, bioquimica, bioGeo, fisicaQuimica, portugues, historia];
-
-function miniTest(guide) {
-  if (guide.practice) {
-    const source = practicePages.find((p) => p.slug === guide.practice.slug);
-    if (!source) throw new Error(`${guide.slug}: practice page ${guide.practice.slug} does not exist`);
-    return { slug: guide.slug, mode: source.mode, items: source.items.slice(0, guide.practice.take), source: source.slug };
-  }
-  const quiz = normaliseQuiz({ slug: guide.slug, mode: 'quiz', items: guide.quiz.items });
-  return { slug: guide.slug, mode: 'quiz', items: quiz.items, source: null };
-}
 
 export const studyGuides = GUIDES.map((guide) => {
   const test = miniTest(guide);
@@ -54,6 +44,5 @@ export const STUDY_HUB = {
 
 for (const guide of studyGuides) {
   for (const slug of guide.related) if (!studyGuides.some((g) => g.slug === slug)) throw new Error(`${guide.slug}: related guide ${slug} does not exist`);
-  for (const slug of guide.practiceLinks) if (!practicePages.some((p) => p.slug === slug)) throw new Error(`${guide.slug}: practice link ${slug} does not exist`);
   if (!STUDY_GROUPS.some((g) => g.slugs.includes(guide.slug))) throw new Error(`${guide.slug}: not in a hub group`);
 }
