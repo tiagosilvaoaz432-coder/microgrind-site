@@ -28,9 +28,9 @@ const T = {
       '/planos/': 'Grátis, Plus, Pro e Ultra: preços e limites.',
     },
     visual: {
-      mapa: { title: 'Física', chapter: 'Energia', lessons: ['Formas', 'Transformações', 'Conservação'] },
-      sebenta: { title: 'Biologia', chapter: 'A célula', lessons: ['Membrana', 'Núcleo', 'Mitocôndria'] },
-      sobre: { title: 'História', chapter: 'Revolução Francesa', lessons: ['Causas', '1789', 'O Terror'] },
+      mapa: { title: 'Microeconomia', chapter: 'Procura e oferta', lessons: ['Elasticidade-preço', 'Excedente do consumidor', 'Equilíbrio de mercado'] },
+      sebenta: { title: 'Direito Penal', chapter: 'Tipicidade', lessons: ['Nexo de causalidade', 'Dolo eventual', 'Negligência consciente'] },
+      sobre: { title: 'Engenharia Aeroespacial', chapter: 'Mecânica orbital', lessons: ['Leis de Kepler', 'Velocidade orbital', 'Transferência de Hohmann'] },
     },
   },
   en: {
@@ -49,9 +49,9 @@ const T = {
       '/en/pricing/': 'Free, Plus, Pro and Ultra: prices and limits.',
     },
     visual: {
-      mapa: { title: 'Physics', chapter: 'Energy', lessons: ['Forms', 'Transformations', 'Conservation'] },
-      sebenta: { title: 'Biology', chapter: 'The cell', lessons: ['Membrane', 'Nucleus', 'Mitochondria'] },
-      sobre: { title: 'History', chapter: 'French Revolution', lessons: ['Causes', '1789', 'The Terror'] },
+      mapa: { title: 'Microeconomics', chapter: 'Supply and demand', lessons: ['Price elasticity', 'Consumer surplus', 'Market equilibrium'] },
+      sebenta: { title: 'Criminal Law', chapter: 'The offence', lessons: ['Causation', 'Dolus eventualis', 'Conscious negligence'] },
+      sobre: { title: 'Aerospace Engineering', chapter: 'Orbital mechanics', lessons: ['Kepler’s laws', 'Orbital velocity', 'Hohmann transfer'] },
     },
   },
 };
@@ -102,7 +102,7 @@ function visual(page) {
     nodes: [
       { label: v.lessons[0], state: 'done', score: 90 },
       { label: v.lessons[1], state: 'current' },
-      { label: v.lessons[2], state: 'locked' },
+      { label: v.lessons[2], state: 'open' },
     ],
   });
   return `<div class="ph-app" aria-hidden="true"><div class="ph-app-screen"><div class="dv-subject"><div><p class="dv-title">${esc(v.title)}</p><p class="dv-sub">${esc(ui.lessons(1, 3))}</p></div>${progressRing(33, 48)}</div>${card}</div><p class="ph-demo"><span class="mg-demo-tag"><span class="mg-dot"></span>${esc(t.demo)}</span></p></div>`;

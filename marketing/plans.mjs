@@ -14,8 +14,11 @@
  *   exercises, maps, AI exams, the Agenda's AI (assistant, reading a timetable, «Porque este plano?»), battles, hints,
  *   grading and podcasts. The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
  *   gets it once. Planning and re-planning the Agenda never use credits.
- * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
- *   the account starts on Free.
+ * - A partner student association's code gives a new account a free month with AE_TRIAL_CREDITS AI credits (2 500,
+ *   PARTNER_TRIAL_CREDITS in the app) instead of Free's 1 000 (AE_FAQ in partners.mjs); without a code, the account
+ *   starts on Free. The Free card and the table say both (Tiago, 12 Dec 2026).
+ * - «Melhor preço · o mais barato por mês» shows on the Pro card only, on the best-value period (Tiago, 12 Dec 2026).
+ *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
  * - "Enough for": ≈ credits tutor messages (1 credit per normal-mode message) or ≈ credits ÷ mapCredits(3000)
  *   map pages (6 credits per 1 000 characters, 3 000 characters a page), like creditFacts().
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
@@ -25,7 +28,7 @@
  */
 import { featureHref } from './anchors.mjs';
 import { AE_FAQ } from './partners.mjs';
-import { MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PRICES_2026 } from '../lib/app-limits.mjs';
+import { AE_TRIAL_CREDITS, MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PRICES_2026 } from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
   free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0, advanced: false },
@@ -37,6 +40,8 @@ export const PLAN_FACTS = {
 export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra'];
 export const PAID_PLANS = PLAN_ORDER.filter((code) => PLAN_FACTS[code].prices);
 export const FEATURED_PLAN = 'pro';
+/** The only card that says «Melhor preço · o mais barato por mês», on the best-value period. */
+export const BEST_VALUE_PLAN = 'pro';
 export const CHARACTERS_PER_PAGE = 3000;
 
 /** Billing periods, in the order of the app's period picker (PERIOD_ORDER in lib/plan-catalog.logic.ts). */
@@ -160,6 +165,8 @@ const PT = {
     w === 'once'
       ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
+  aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA`,
+  tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   advanced: 'Modo avançado do tutor',
@@ -216,6 +223,8 @@ const EN = {
     w === 'once'
       ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
+  aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits`,
+  tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   advanced: 'Advanced tutor mode',
@@ -246,6 +255,8 @@ export function planCard(code, locale) {
   const facts = [
     t.base,
     t.credits(count(p.credits, locale), p.creditWindow),
+    // Free: or 2 500 credits in the free month a student association's code gives.
+    ...(p.prices ? [] : [t.aeTrial(count(AE_TRIAL_CREDITS, locale))]),
     t.equivalent(count(tutorMessages(p.credits), locale), count(mapPages(p.credits), locale)),
     t.exams(p.exams),
   ];
@@ -263,7 +274,7 @@ function periodOffer(code, period, locale, sharedFacts) {
   const renews = t.renews[period](charged);
   return {
     period,
-    best: period === bestValuePeriod(),
+    best: code === BEST_VALUE_PLAN && period === bestValuePeriod(),
     equivalent: euros(monthlyEquivalentCents(prices[period], period), locale),
     charged,
     billed: t.billed[period](charged),
@@ -299,8 +310,8 @@ function creditsRow(locale) {
   return PLAN_ORDER.map((code) => {
     const p = PLAN_FACTS[code];
     const c = count(p.credits, locale);
-    if (locale === 'en') return p.creditWindow === 'once' ? `${c} (once)` : `${c} a month`;
-    return p.creditWindow === 'once' ? `${c} (uma vez)` : `${c} por mês`;
+    if (p.creditWindow === 'once') return PLAN_COPY[locale].tableFreeCredits(c, count(AE_TRIAL_CREDITS, locale));
+    return locale === 'en' ? `${c} a month` : `${c} por mês`;
   });
 }
 
@@ -413,7 +424,7 @@ export const pricingPages = [
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez. Os do mês grátis com o código da tua associação de estudantes expiram no fim desse mês.',
           },
           {
             q: 'Posso cancelar?',
@@ -484,7 +495,7 @@ export const pricingPages = [
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use. Those from the free month with your student association’s code expire when that month ends.',
           },
           {
             q: 'Can I cancel?',

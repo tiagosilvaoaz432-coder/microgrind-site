@@ -10,10 +10,12 @@ import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './
 import { buildSeoSite } from './build-seo-site.mjs';
 import { NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
 import { collidingAppFiles } from '../scripts/check-site-static.mjs';
-import { EXAM_SIMULATIONS, PERIOD_MONTHS, PLAN_CREDITS, PODCAST_MINUTES, PRICES_2026, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
+import { AE_TRIAL_CREDITS, EXAM_SIMULATIONS, PERIOD_MONTHS, PLAN_CREDITS, PODCAST_MINUTES, PRICES_2026, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 import { FEATURE_ANCHORS } from './anchors.mjs';
 import {
+  BEST_VALUE_PLAN,
   DEFAULT_PERIOD,
+  PAID_PLANS,
   PERIODS,
   PLAN_COPY,
   PLAN_FACTS,
@@ -437,9 +439,10 @@ try {
     assert.equal(items.length, 5, 'home FAQ items');
     assert.ok(html.includes(`<summary>${escapeHtml(faq.q)}</summary>`), 'AE question on the page');
   }
-  assert.match(AE_FAQ.pt.a, /mês grátis/);
-  assert.match(AE_FAQ.pt.a, /«Avançar sem código»/);
-  assert.match(AE_FAQ.en.a, /free month/);
+  assert.match(AE_FAQ.pt.a, /mês grátis com 2\u202f500 créditos de IA/);
+  assert.match(AE_FAQ.pt.a, /«Avançar sem código» e ficas com o plano Grátis, com 1\u202f000 créditos de IA \(uma vez\)/);
+  assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
+  assert.match(AE_FAQ.en.a, /the Free plan, with 1,000 AI credits \(once\)/);
   assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
   assert.match(homeEn, /With the Agenda, sessions fit around your timetable and spread the material over the days left before each test\./);
 
@@ -477,7 +480,7 @@ try {
   assert.match(mapa, /Serve para qualquer curso/);
   assert.match(mapa, /Mapa da matéria — estrutura da disciplina \| MicroGrind/);
   assert.match(mapa, /Quando inicias uma sessão de estudo, escolhes quantos itens queres estudar/);
-  assert.match(mapa, /conservação da energia/);
+  assert.match(mapa, /numa cadeira de Microeconomia, a matéria pode organizar-se em procura e oferta, teoria do consumidor e estruturas de mercado\. A estrutura parte do material que carregas, seja qual for o curso ou a cadeira\./);
   assert.match(mapa, /Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo/);
   assert.match(mapa, /<h2[^>]*>Um podcast para cada capítulo<\/h2>/);
   assert.match(mapa, /duas vozes explicam a matéria em conversa/);
@@ -539,7 +542,7 @@ try {
 
   const subjectPage = read('en/subject-map/index.html');
   assert.match(subjectPage, /For any course/);
-  assert.match(subjectPage, /conservation of energy/);
+  assert.match(subjectPage, /a microeconomics course might be organised into supply and demand, consumer theory and market structures\. The structure comes from the material you upload, whatever your course or subject\./);
   assert.match(subjectPage, /When you start a study session, you choose how many items to study/);
   assert.match(subjectPage, /Adjust map/);
   assert.match(subjectPage, /lesson by lesson, in any order, with a checkpoint for each chapter/);
@@ -701,19 +704,16 @@ try {
   assert.match(whoPt, /Qualquer curso ou disciplina — do teu material\./);
   assert.match(whoPt, /data-who-rotator/);
   assert.match(whoPt, /aria-live="polite"/);
-  assert.match(whoPt, /class="is-on">Biologia</);
-  assert.match(whoPt, /História/);
-  assert.match(whoPt, /Economia/);
-  assert.match(whoPt, /Psicologia/);
+  // Hard university subjects, so the level is clear at a glance (Tiago, 12 Dec 2026).
+  assert.deepEqual([...whoPt.matchAll(/<span data-who-word(?: class="is-on")?>([^<]+)<\/span>/g)].map((m) => m[1]), ['Microeconomia', 'Direito Penal', 'Engenharia Aeroespacial', 'Mecânica Quântica']);
+  assert.match(whoPt, /class="is-on">Microeconomia</);
   assert.doesNotMatch(whoPt, /<a\b|who-examples|Exemplos|>Direito<|>Gestão<|>Engenharia</);
   assert.match(about, /For students in higher education, from short-cycle courses to doctorates, whatever you study\. Your Subject Map is built from your own notes, textbook or slides\./);
   assert.deepEqual([...whoEn.matchAll(/<span class="who-level-label">([^<]+)<\/span>/g)].map((m) => m[1]), ['Short-cycle (CTeSP)', 'Bachelor’s', 'Master’s', 'Doctorate']);
   assert.doesNotMatch(whoEn, />Primary<|>Secondary</);
   assert.match(whoEn, /Any course or subject — from your own material\./);
-  assert.match(whoEn, /class="is-on">Biology</);
-  assert.match(whoEn, /History/);
-  assert.match(whoEn, /Economics/);
-  assert.match(whoEn, /Psychology/);
+  assert.deepEqual([...whoEn.matchAll(/<span data-who-word(?: class="is-on")?>([^<]+)<\/span>/g)].map((m) => m[1]), ['Microeconomics', 'Criminal Law', 'Aerospace Engineering', 'Quantum Mechanics']);
+  assert.match(whoEn, /class="is-on">Microeconomics</);
   assert.match(whoEn, /aria-live="polite"/);
   assert.doesNotMatch(whoEn, /<a\b|who-examples|Examples|>Law<|>Management<|>Engineering</);
   assert.doesNotMatch(homePt, /data-who-rotator/, 'the homepage has no study-level panel');
@@ -737,6 +737,45 @@ try {
   }
   assert.match(homePt, /Tutor IA/);
   assert.match(homeEn, /AI Tutor/);
+  // Demo subjects are hard university cadeiras, not school subjects (Tiago, 12 Dec 2026).
+  for (const [html, tabs, demos, school] of [
+    [
+      homePt,
+      ['Microeconomia', 'Direito Penal', 'Engenharia Aeroespacial'],
+      ['Micro_cap4.pdf', 'Engenharia Aeroespacial · Aerodinâmica', 'Microeconomia · Elasticidade', 'O que é o dolo eventual?', 'Em que ponto um monopolista maximiza o lucro?', 'Simulação · Direito Penal', 'Explica a transferência de Hohmann'],
+      /Biologia|Física|História|osmose|célula|Revolução Francesa/,
+    ],
+    [
+      homeEn,
+      ['Microeconomics', 'Criminal Law', 'Aerospace Engineering'],
+      ['Micro_ch4.pdf', 'Aerospace Engineering · Aerodynamics', 'Microeconomics · Elasticity', 'What is dolus eventualis?', 'Where does a monopolist maximise profit?', 'Mock exam · Criminal Law', 'Explain a Hohmann transfer'],
+      /Biology|Physics|osmosis|\bcells?\b|French Revolution/,
+    ],
+  ]) {
+    assert.deepEqual([...html.matchAll(/id="mx-tab-[a-z]+"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), tabs);
+    for (const demo of demos) assert.ok(html.includes(escapeHtml(demo)), demo);
+    assert.doesNotMatch(html, school);
+  }
+  // The quiz's right answer is the MR = MC option.
+  for (const html of [homePt, homeEn]) {
+    const quiz = html.match(/<div class="st-quiz" data-quiz data-correct="(\d)"[\s\S]*?<\/ol>/);
+    const options = [...quiz[0].matchAll(/<\/span>([^<]+)<\/button>/g)].map((m) => m[1]);
+    assert.match(options[Number(quiz[1])], /receita marginal iguala o custo marginal|marginal revenue equals marginal cost/);
+  }
+  // Page visuals: university subjects, and every lesson of an open chapter is available (no padlock), like the app.
+  for (const [rel, title] of [
+    ['mapa-da-materia/index.html', 'Microeconomia'],
+    ['estudar-sebenta/index.html', 'Direito Penal'],
+    ['sobre/index.html', 'Engenharia Aeroespacial'],
+    ['en/subject-map/index.html', 'Microeconomics'],
+    ['en/study-from-pdf/index.html', 'Criminal Law'],
+    ['en/about/index.html', 'Aerospace Engineering'],
+  ]) {
+    const html = read(rel);
+    const visual = html.slice(html.indexOf('<div class="ph-app"'), html.indexOf('<p class="ph-demo">'));
+    assert.match(visual, new RegExp(`<p class="dv-title">${title}</p>`), rel);
+    assert.doesNotMatch(visual, /is-locked/, rel);
+  }
   assert.match(homePt, /Os tópicos seguem a ordem dos teus resumos\./);
   assert.match(homeEn, /Topics follow the order of your own summaries\./);
   assert.match(sobre, /, 4500\)/, 'the study-level words rotate on /sobre/');
@@ -978,9 +1017,20 @@ try {
       ['9,99\u00a0€', 'Cobrado 9,99\u00a0€ todos os meses', null, false],
       ['7,99\u00a0€', 'Cobrado 23,97\u00a0€ a cada 3 meses', 'Poupas 20% face ao mensal (29,97\u00a0€ → 23,97\u00a0€)', false],
       ['5,99\u00a0€', 'Cobrado 35,94\u00a0€ a cada 6 meses', 'Poupas 40% face ao mensal (59,94\u00a0€ → 35,94\u00a0€)', false],
-      ['3,99\u00a0€', 'Cobrado 47,88\u00a0€ uma vez por ano', 'Poupas 60% face ao mensal (119,88\u00a0€ → 47,88\u00a0€)', true],
+      ['3,99\u00a0€', 'Cobrado 47,88\u00a0€ uma vez por ano', 'Poupas 60% face ao mensal (119,88\u00a0€ → 47,88\u00a0€)', false],
     ]
   );
+  // «Melhor preço · o mais barato por mês» only on Pro, on Anual (Tiago, 12 Dec 2026).
+  assert.equal(BEST_VALUE_PLAN, 'pro');
+  for (const locale of ['pt', 'en']) {
+    for (const code of PAID_PLANS) {
+      assert.deepEqual(
+        PERIODS.map((period) => planCard(code, locale).periods[period].best),
+        PERIODS.map((period) => code === 'pro' && period === 'year'),
+        `${locale} ${code}: best value only on Pro, yearly`
+      );
+    }
+  }
   const ultraEn = planCard('ultra', 'en');
   assert.deepEqual(
     PERIODS.map((period) => {
@@ -999,12 +1049,20 @@ try {
     'AI credits renew every month, not only at the end of the period',
   ]);
   assert.ok(planCard('pro', 'en').facts.includes('Advanced tutor mode'));
+  // Free: 1 000 credits once, or 2 500 in the free month a student association's code gives (Tiago, 12 Dec 2026).
+  assert.equal(AE_TRIAL_CREDITS, 2500);
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
+    'With your student association’s code: a free month with 2,500 AI credits',
     'Enough for ≈ 1,000 tutor messages or ≈ 55 map pages',
     'No AI exam simulations',
   ]);
+  assert.deepEqual(planCard('free', 'pt').facts.slice(1, 3), [
+    '1\u202f000 créditos de IA (uma vez), para o tutor, exercícios, mapas e exames',
+    'Com o código da tua associação de estudantes: um mês grátis com 2\u202f500 créditos de IA',
+  ]);
+  for (const code of PAID_PLANS) assert.equal(planCard(code, 'pt').facts.some((fact) => /associação de estudantes/.test(fact)), false, code);
   assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
   assert.ok(PAIRS.some((pair) => pair.pt === pricingPair.pt && pair.en === pricingPair.en));
 
@@ -1058,7 +1116,7 @@ try {
         const perMonth = money(PER_MONTH_2026[code][period]);
         const expectedText = [`${perMonth} ${t.perMonth}`, t.billed[period](amount)];
         if (period !== 'month') expectedText.push(t.save(SAVING_2026[period], money(CATALOG_2026[code].month * PERIOD_MONTHS[period]), amount));
-        if (period === 'year') expectedText.push(t.bestValueLong);
+        if (period === 'year' && code === 'pro') expectedText.push(t.bestValueLong);
         assert.equal(textOf(offer[1].replace(/<span class="visually-hidden">[\s\S]*?<\/span>/, '')), textOf(expectedText.join(' ')), `${rel} ${code} ${period}`);
         assert.ok(offer[1].includes(`<span class="visually-hidden">${escapeHtml(t.equivalentA11y(perMonth))}</span>`), `${rel} ${code} ${period} spoken price`);
         assert.match(
@@ -1075,6 +1133,9 @@ try {
       assert.ok(card.includes(`href="https://microgrind.app/app/plans">${escapeHtml(t.cta.paid(t.names[code]))}</a>`), `${rel} ${code} CTA`);
     }
     assert.match(cards.free, /<div class="pl-offer"><p class="pl-price"><span class="pl-amount"><b>(0\u00a0€|€0)<\/b><\/span><\/p>/, `${rel} Free costs nothing`);
+    assert.equal((plans.match(/class="pl-best"/g) ?? []).length, 1, `${rel}: one «Melhor preço» line`);
+    assert.ok(cards.pro.includes('<p class="pl-best">'), `${rel}: the «Melhor preço» line is on Pro`);
+    assert.ok(cards.free.includes(escapeHtml(t.aeTrial(locale === 'pt' ? '2\u202f500' : '2,500'))), `${rel}: Free shows the AE code's 2 500 credits`);
     assert.equal(cards.free.includes('data-period'), false, `${rel} Free has no billing period`);
     assert.ok(cards.free.includes(`href="https://microgrind.app/app/">${escapeHtml(t.cta.free)}</a>`), `${rel} Free CTA`);
     // Plan table: one row per period with the amount charged and the price per month of each plan.
@@ -1105,6 +1166,13 @@ try {
           ]
       ).map((row) => row.map(textOf)),
       `${rel} period price rows`
+    );
+    assert.deepEqual(
+      rows.find((row) => row[0] === (locale === 'pt' ? 'Créditos de IA' : 'AI credits')),
+      locale === 'pt'
+        ? ['Créditos de IA', '1 000 (uma vez), ou 2 500 no mês grátis com o código da tua AE', '2 000 por mês', '4 000 por mês', '10 000 por mês']
+        : ['AI credits', '1,000 (once), or 2,500 in the free month with your student association’s code', '2,000 a month', '4,000 a month', '10,000 a month'],
+      `${rel} AI credits row`
     );
     // Meta description, FAQ and structured data state the 2026 prices; Passe Época is not offered anywhere.
     const description = decode(html.match(/<meta name="description" content="(.*?)"/)[1]);
