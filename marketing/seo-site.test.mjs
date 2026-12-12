@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname, relative } from 'node:path';
+import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { GA4_MEASUREMENT_ID_PRODUCTION, ga4MeasurementId } from '../lib/ga4.mjs';
@@ -850,7 +850,7 @@ try {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) list(path);
-      else builtFiles.push(relative(out, path));
+      else builtFiles.push(relative(out, path).split(sep).join('/'));
     }
   })(out);
   const builtPages = builtFiles.filter((rel) => rel.endsWith('.html'));
@@ -886,21 +886,28 @@ try {
   })(siteStatic);
   // Every generated file is committed as built (covers mg-attr.js and the asset versions on every page).
   for (const rel of builtFiles) {
-    assert.ok(readFileSync(join(siteStatic, rel)).equals(readFileSync(join(out, rel))), `${rel} is stale; run npm run build`);
+    // Text is compared with LF line endings, so a Windows checkout checks the same bytes as Linux (NOVO-09).
+    const binary = /\.(woff2|png|ico|jpg|webp)$/.test(rel);
+    const committedBytes = readFileSync(join(siteStatic, rel));
+    const freshBytes = readFileSync(join(out, rel));
+    const same = binary
+      ? committedBytes.equals(freshBytes)
+      : committedBytes.toString('utf8').replace(/\r\n/g, '\n') === freshBytes.toString('utf8').replace(/\r\n/g, '\n');
+    assert.ok(same, `${rel} is stale; run npm run build`);
   }
 
   const committedRels = [...expected.keys(), 'privacidade/index.html', 'en/privacy/index.html', 'sitemap.xml', 'robots.txt', 'marketing.css', 'motion.css', 'practice.css', 'practice.js', 'mg-attr.js', '_redirects', '_headers', '404.html'];
   for (const rel of committedRels) {
     const fresh = read(rel);
-    const committed = readFileSync(join(siteStatic, rel), 'utf8');
-    assert.equal(committed, fresh, `${rel} is stale; run node marketing/build-seo-site.mjs`);
+    const committed = readFileSync(join(siteStatic, rel), 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(committed, fresh.replace(/\r\n/g, '\n'), `${rel} is stale; run node marketing/build-seo-site.mjs`);
   }
 
   function walk(dir, acc = []) {
     for (const name of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, name.name);
       if (name.isDirectory()) walk(path, acc);
-      else acc.push(relative(out, path));
+      else acc.push(relative(out, path).split(sep).join('/'));
     }
     return acc;
   }

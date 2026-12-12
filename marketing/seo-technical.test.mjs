@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 
 import { FONTS, contentVersion, fontUrl } from './assets.mjs';
@@ -24,7 +24,7 @@ function htmlFiles(dir = out, acc = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) htmlFiles(path, acc);
-    else if (name.endsWith('.html')) acc.push(relative(out, path));
+    else if (name.endsWith('.html')) acc.push(relative(out, path).split(sep).join('/'));
   }
   return acc;
 }

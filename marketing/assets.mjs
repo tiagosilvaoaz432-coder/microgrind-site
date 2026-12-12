@@ -50,7 +50,9 @@ const SOURCES = {
 /** The bytes written to site-static/<name>. CSS is minified and points at the versioned fonts. */
 export const ASSETS = Object.fromEntries(
   Object.entries(SOURCES).map(([name, { file, css, build }]) => {
-    const source = build ? build() : readFileSync(join(here, file), 'utf8');
+    // LF on every system: the asset version hashes these bytes (NOVO-09; a Windows
+    // checkout with CRLF gave other versions and a stale site-static on Linux).
+    const source = build ? build() : readFileSync(join(here, file), 'utf8').replace(/\r\n/g, '\n');
     const content = css ? `${minifyCss(withVersionedFonts(source))}\n` : source;
     return [name, { content, version: contentVersion(content) }];
   })

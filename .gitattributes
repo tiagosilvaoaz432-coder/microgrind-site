@@ -1,0 +1,13 @@
+# Fins de linha LF em todos os sistemas (NOVO-09 da auditoria da app): no Windows, o
+# core.autocrlf punha CRLF nas fontes e as versões dos assets (hash dos bytes) mudavam.
+* text=auto eol=lf
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
