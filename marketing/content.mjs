@@ -218,7 +218,7 @@ export const pages = [
       },
       {
         type: 'p',
-        text: 'Por exemplo, numa unidade sobre energia, a matéria pode organizar-se em formas de energia, transformações e conservação da energia. A estrutura parte do material que carregas, seja qual for a disciplina ou o nível de ensino.',
+        text: 'Por exemplo, numa cadeira de Microeconomia, a matéria pode organizar-se em procura e oferta, teoria do consumidor e estruturas de mercado. A estrutura parte do material que carregas, seja qual for o curso ou a cadeira.',
       },
       {
         type: 'negation',
@@ -370,7 +370,7 @@ export const pages = [
       },
       {
         type: 'p',
-        text: 'For example, a unit on energy might include forms of energy, energy transformations and conservation of energy. The structure comes from the material you upload, whatever your subject or level of study.',
+        text: 'For example, a microeconomics course might be organised into supply and demand, consumer theory and market structures. The structure comes from the material you upload, whatever your course or subject.',
       },
       {
         type: 'negation',
