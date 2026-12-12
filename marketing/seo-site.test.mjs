@@ -1079,7 +1079,10 @@ try {
         new RegExp(`<li data-period="quarter semester year"><svg[^>]*>[\\s\\S]*?</svg><span>${escapeRe(escapeHtml(t.creditsMonthly))}</span></li>`),
         `${rel} ${code}: credits renew monthly on the longer periods`
       );
-      assert.ok(card.includes(`href="https://microgrind.app/app/plans">${escapeHtml(t.cta.paid(t.names[code]))}</a>`), `${rel} ${code} CTA`);
+      assert.ok(
+        card.includes(`href="https://microgrind.app/app/plans?plan=${code}&amp;period=year" data-plan-cta="${code}">${escapeHtml(t.cta.paid(t.names[code]))}</a>`),
+        `${rel} ${code} CTA carries the plan and the default period (ATV-02)`
+      );
     }
     assert.match(cards.free, /<div class="pl-offer"><p class="pl-price"><span class="pl-amount"><b>(0\u00a0€|€0)<\/b><\/span><\/p>/, `${rel} Free costs nothing`);
     assert.equal(cards.free.includes('data-period'), false, `${rel} Free has no billing period`);
@@ -1133,7 +1136,7 @@ try {
     assert.equal((html.match(/Passe Época/g) ?? []).length, 1, `${rel} names Passe Época once`);
     assert.ok(plans.includes(`<p class="pl-note">${escapeHtml(t.seasonEnded)}</p>`), `${rel}: one line for students who already have Passe Época`);
     assert.doesNotMatch(html, /plano-season|epoca_8w|8 semanas|8 weeks|4,99|€4\.99/, `${rel} no Passe Época card and no old prices`);
-    assert.ok(html.includes('href="https://microgrind.app/app/plans"'), `${rel} links to the app plans screen`);
+    assert.ok(html.includes('href="https://microgrind.app/app/plans?plan='), `${rel} links to the app plans screen with the plan`);
     assert.doesNotMatch(html, /caracteres|characters|tokens/i, `${rel} no longer sells the retired character and token limits`);
     assert.match(html, locale === 'en' ? /AI credits/ : /créditos de IA/, `${rel} sells AI credits`);
   }

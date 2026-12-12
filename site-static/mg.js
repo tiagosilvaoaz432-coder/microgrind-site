@@ -464,6 +464,16 @@
     if (!choices.length) return;
     function pick(value, focus) {
       plans.setAttribute('data-period', value);
+      // The «Escolher» buttons carry the plan and the period to the app (ATV-02).
+      $$('[data-plan-cta]', plans).forEach(function (a) {
+        try {
+          var url = new URL(a.getAttribute('href'), window.location.href);
+          url.searchParams.set('period', value);
+          a.setAttribute('href', url.toString());
+        } catch (e) {
+          /* keep the link as it is */
+        }
+      });
       choices.forEach(function (b) {
         var on = b.getAttribute('data-period-choice') === value;
         b.setAttribute('aria-checked', String(on));

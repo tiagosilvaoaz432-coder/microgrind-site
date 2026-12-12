@@ -179,9 +179,13 @@ function renderPlans(block, locale) {
     const price = `<div class="pl-offers">${offers}</div>`;
     const facts = card.facts.map((f) => factItem(f)).join('') + (card.periods ? periodFactItems(card) : '');
     const label = card.periods ? t.cta.paid(card.name) : t.cta.free;
-    const href = card.periods ? `${WEB_APP}plans` : WEB_APP;
+    // Auditoria da app, ATV-02: the plan and the period travel to the app, which keeps them through
+    // sign-up and onboarding and opens the plans screen on them (no charge until checkout).
+    // mg.js updates the period when the student picks another one.
+    const href = card.periods ? `${WEB_APP}plans?plan=${code}&amp;period=${DEFAULT_PERIOD}` : WEB_APP;
+    const ctaData = card.periods ? ` data-plan-cta="${code}"` : '';
     const badge = featured ? `<span class="pl-badge">${escapeHtml(t.featured)}</span>` : '';
-    return `<li class="pl-card mg-glass${featured ? ' is-featured' : ''}" id="plano-${code}" data-spotlight>${badge}<h3>${escapeHtml(card.name)}</h3><p class="pl-tag">${escapeHtml(card.tagline)}</p>${price}<ul class="pl-facts">${facts}</ul><a class="btn${featured ? ' btn-shine' : ' btn-ghost'}" href="${href}">${escapeHtml(label)}</a></li>`;
+    return `<li class="pl-card mg-glass${featured ? ' is-featured' : ''}" id="plano-${code}" data-spotlight>${badge}<h3>${escapeHtml(card.name)}</h3><p class="pl-tag">${escapeHtml(card.tagline)}</p>${price}<ul class="pl-facts">${facts}</ul><a class="btn${featured ? ' btn-shine' : ' btn-ghost'}" href="${href}"${ctaData}>${escapeHtml(label)}</a></li>`;
   }).join('');
   return `<div class="pl" data-plans data-period="${DEFAULT_PERIOD}">
 ${periodPicker(locale)}
