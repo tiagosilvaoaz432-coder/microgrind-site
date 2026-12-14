@@ -3,7 +3,8 @@
  * The four cycles the app asks about in onboarding («Sobre os teus estudos», locales/<pt-PT|en>/onboarding.json,
  * studies.cycles): CTeSP, licenciatura, mestrado and doutoramento. Since 9 Dec 2026 the app asks only about higher
  * education, so the panel no longer lists ensino básico or secundário.
- * Illustrative only: not links, and not a list of degree names.
+ * Illustrative only: not links, and not a list of degree names. The rotating words are hard university subjects
+ * (Microeconomia, Direito Penal, …) so the level is clear at a glance.
  */
 
 function escapeHtml(value) {
@@ -37,7 +38,7 @@ const COPY = {
       { icon: 'scroll', label: 'Doutoramento' },
     ],
     note: 'Qualquer curso ou disciplina — do teu material.',
-    words: ['Biologia', 'História', 'Economia', 'Psicologia'],
+    words: ['Microeconomia', 'Direito Penal', 'Engenharia Aeroespacial', 'Mecânica Quântica'],
   },
   en: {
     listLabel: 'Degree levels',
@@ -48,7 +49,7 @@ const COPY = {
       { icon: 'scroll', label: 'Doctorate' },
     ],
     note: 'Any course or subject — from your own material.',
-    words: ['Biology', 'History', 'Economics', 'Psychology'],
+    words: ['Microeconomics', 'Criminal Law', 'Aerospace Engineering', 'Quantum Mechanics'],
   },
 };
 

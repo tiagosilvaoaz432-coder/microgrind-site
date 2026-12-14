@@ -15,7 +15,10 @@
  *   and podcasts (and battles, which the copy leaves out while the app's battles switch is off: D42, ATV-07). The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
  *   gets it once. Planning and re-planning the Agenda never use credits.
  * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
- *   the account starts on Free.
+ *   the account starts on Free. With a code, the free month has AE_TRIAL_CREDITS AI credits (2 500, PARTNER_TRIAL_CREDITS in
+ *   the app) instead of Free's 1 000; the Free card and the table say both (Tiago, 12 Dec 2026).
+ * - «Melhor preço · o mais barato por mês» shows on the Pro card only, on the best-value period (Tiago, 12 Dec 2026).
+ *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
  * - "Enough for": ≈ tutor messages in Fast mode (about 1.5 credits each, TUTOR_CREDITS_PER_FAST_MESSAGE, rounded
  *   down like the app's tutorMessagesForCredits(); NOVO-44) or ≈ map pages, like the app's
  *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (1 credit per 1 000 characters) and its
@@ -29,6 +32,7 @@
 import { featureHref } from './anchors.mjs';
 import { AE_FAQ } from './partners.mjs';
 import {
+  AE_TRIAL_CREDITS,
   FREE_FIRST_INDEX_CHARACTERS,
   MAP_CREDITS_PER_1000_CHARACTERS,
   MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
@@ -47,6 +51,8 @@ export const PLAN_FACTS = {
 export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra'];
 export const PAID_PLANS = PLAN_ORDER.filter((code) => PLAN_FACTS[code].prices);
 export const FEATURED_PLAN = 'pro';
+/** The only card that says «Melhor preço · o mais barato por mês», on the best-value period. */
+export const BEST_VALUE_PLAN = 'pro';
 export const CHARACTERS_PER_PAGE = 3000;
 
 /** Billing periods, in the order of the app's period picker (PERIOD_ORDER in lib/plan-catalog.logic.ts). */
@@ -232,6 +238,8 @@ const PT = {
     w === 'once'
       ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
+  aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA`,
+  tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor no modo Rápido ou ≈ ${p} páginas de mapa`,
   freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
@@ -289,6 +297,8 @@ const EN = {
     w === 'once'
       ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
+  aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits`,
+  tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages in Fast mode or ≈ ${p} map pages`,
   freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
@@ -320,11 +330,14 @@ export function planCard(code, locale) {
   const facts = [
     t.base,
     t.credits(count(p.credits, locale), p.creditWindow),
+    // Free: or 2 500 credits in the free month a student association's code gives.
+    ...(p.prices ? [] : [t.aeTrial(count(AE_TRIAL_CREDITS, locale))]),
     t.equivalent(count(tutorMessages(p.credits), locale), count(planMapPages(code), locale)),
     t.exams(p.exams),
   ];
   // PAG-10: on Free the first document's index uses no credits, like the app's card.
-  if (code === 'free') facts.splice(3, 0, t.freeIndex(freeIndexPages()));
+  // After the AE free-month line (4: base, credits, AE month, equivalent).
+  if (code === 'free') facts.splice(4, 0, t.freeIndex(freeIndexPages()));
   if (p.advanced) facts.push(t.advanced);
   const periods = p.prices ? Object.fromEntries(PERIODS.map((period) => [period, periodOffer(code, period, locale, facts)])) : null;
   return { code, name: t.names[code], tagline: t.taglines[code], facts, periods, plan: p };
@@ -339,7 +352,7 @@ function periodOffer(code, period, locale, sharedFacts) {
   const renews = t.renews[period](charged);
   return {
     period,
-    best: period === bestValuePeriod(),
+    best: code === BEST_VALUE_PLAN && period === bestValuePeriod(),
     equivalent: euros(monthlyEquivalentCents(prices[period], period), locale),
     charged,
     billed: t.billed[period](charged),
@@ -375,8 +388,8 @@ function creditsRow(locale) {
   return PLAN_ORDER.map((code) => {
     const p = PLAN_FACTS[code];
     const c = count(p.credits, locale);
-    if (locale === 'en') return p.creditWindow === 'once' ? `${c} (once)` : `${c} a month`;
-    return p.creditWindow === 'once' ? `${c} (uma vez)` : `${c} por mês`;
+    if (p.creditWindow === 'once') return PLAN_COPY[locale].tableFreeCredits(c, count(AE_TRIAL_CREDITS, locale));
+    return locale === 'en' ? `${c} a month` : `${c} por mês`;
   });
 }
 
@@ -491,7 +504,7 @@ export const pricingPages = [
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez. Os do mês grátis com o código da tua associação de estudantes expiram no fim desse mês.',
           },
           {
             q: 'Posso cancelar?',
@@ -562,7 +575,7 @@ export const pricingPages = [
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use. Those from the free month with your student association’s code expire when that month ends.',
           },
           {
             q: 'Can I cancel?',

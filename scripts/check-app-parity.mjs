@@ -1,8 +1,8 @@
 /**
  * Confirms what the site copied from the app still matches it:
  *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, the minutes for a streak day (private.study_rules), the
- *     chapter podcast lengths (PODCAST_LENGTHS), the credits of a Fast-mode tutor message, GA4 / pixel IDs),
- *     including the prices: PRICES_2026 against
+ *     chapter podcast lengths (PODCAST_LENGTHS), the credits of a Fast-mode tutor message, the AE code's free month
+ *     (lib/partners/partner-code.ts and the public.partners defaults), GA4 / pixel IDs), including the prices: PRICES_2026 against
  *     the app's 2026 catalog, both PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts and the
  *     public.plan_prices rows in supabase/migrations. Never against public.plans.price_cents, which keeps the
  *     prices sold before 2026-12-05 for earlier subscribers;
@@ -24,6 +24,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
+  AE_TRIAL_CREDITS,
+  AE_TRIAL_DAYS,
   EXAM_SIMULATIONS,
   FREE_FIRST_INDEX_CHARACTERS,
   MAP_CREDITS_PER_1000_CHARACTERS,
@@ -41,6 +43,7 @@ import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
 import { tutorMessages } from '../marketing/plans.mjs';
 import { readAppText } from './app-text.mjs';
+import { partnerTrialDefaults } from './partner-trial.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
 import { streakDaySeconds } from './study-rules.mjs';
 import { planPricesFromMigrations } from './plan-prices.mjs';
@@ -124,6 +127,16 @@ assert.equal(
 for (const [code, credits] of Object.entries(PLAN_CREDITS)) {
   assert.equal(tutorMessages(credits), tutorCatalog.tutorMessagesForCredits(credits, 'base'), `${code}: tutor messages in Fast mode`);
 }
+// «Grátis: 1 000 créditos (uma vez), ou 2 500 no mês grátis com o código da tua associação de estudantes».
+const partner = await load('lib/partners/partner-code.ts');
+assert.equal(AE_TRIAL_CREDITS, partner.PARTNER_TRIAL_CREDITS, 'AE code: AI credits in the free month (PARTNER_TRIAL_CREDITS)');
+assert.equal(AE_TRIAL_DAYS, partner.PARTNER_TRIAL_DAYS, 'AE code: days of the free month (PARTNER_TRIAL_DAYS)');
+assert.equal(PLAN_CREDITS.free, partner.NO_CODE_CREDITS, 'without an AE code: the Free plan credits (NO_CODE_CREDITS)');
+assert.deepEqual(
+  partnerTrialDefaults(migrations),
+  { credits: AE_TRIAL_CREDITS, days: AE_TRIAL_DAYS },
+  'AE code: defaults of public.partners.trial_credits and trial_days'
+);
 
 // ---------- Prices (lib/app-limits.mjs PRICES_2026 ↔ the app's 2026 catalog) ----------
 const billing = await load('supabase/functions/_shared/stripe-billing.ts');
@@ -496,3 +509,4 @@ for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
 }
 
 console.log('Site numbers, 2026 prices, streak day, podcast lengths and tutor message cost, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2026 prices, streak day, podcast lengths and the AE code\'s free month, attribution and counter rules, SQL helpers and cookie banner match the app.');
