@@ -14,11 +14,14 @@
  */
 import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
-import { cheapestMonthlyCents, euros } from './plans.mjs';
+import { cheapestBilled, cheapestMonthlyCents, euros } from './plans.mjs';
 import { PODCAST_MINUTES, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
 const FROM_EN = euros(cheapestMonthlyCents(), 'en');
+// PAG-11 (D23): the amount charged goes next to the price per month.
+const BILLED_PT = cheapestBilled('pt');
+const BILLED_EN = cheapestBilled('en');
 
 export const HOME_COPY = {
   pt: {
@@ -263,7 +266,7 @@ export const HOME_COPY = {
       kicker: 'Começa hoje',
       h2: 'Sessões curtas. Progresso real.',
       who: 'Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso.',
-      p: `Abre a MicroGrind na web ou instala-a no telemóvel. Começa grátis; os planos pagos começam em ${FROM_PT}/mês.`,
+      p: `Abre a MicroGrind na web ou instala-a no telemóvel. Começa grátis; os planos pagos começam em ${FROM_PT}/mês (${BILLED_PT}).`,
       primary: 'Começar a estudar',
       install: 'Instalar a app',
     },
@@ -276,7 +279,7 @@ export const HOME_COPY = {
         { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'As sessões são curtas e cabem entre aulas: ao iniciares uma sessão, escolhes quantos itens queres estudar. Uma sessão de 5 minutos já conta. Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste.' },
         FILES_FAQ.pt,
 
-        { q: 'Quanto custa?', a: `Podes começar grátis. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual). Vê todos os preços na página Planos e como a MicroGrind se compara com outras apps de estudo na página Comparar.` },
+        { q: 'Quanto custa?', a: `Podes começar grátis. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}). Vê todos os preços na página Planos e como a MicroGrind se compara com outras apps de estudo na página Comparar.` },
         AE_FAQ.pt,
       ],
     },
@@ -534,7 +537,7 @@ export const HOME_COPY = {
       kicker: 'Start today',
       h2: 'Short sessions. Real progress.',
       who: 'For students in higher education, from short-cycle courses to doctorates, whatever you study.',
-      p: `Open MicroGrind on the web or install it on your phone. Start for free; paid plans start at ${FROM_EN}/month.`,
+      p: `Open MicroGrind on the web or install it on your phone. Start for free; paid plans start at ${FROM_EN}/month (${BILLED_EN}).`,
       primary: 'Start studying',
       install: 'Install the app',
     },
@@ -547,7 +550,7 @@ export const HOME_COPY = {
         { q: 'I have little time and several subjects to study. Is this for me?', a: 'Sessions are short and fit between classes: when you start a session, you choose how many items to study. A 5-minute session already counts. With the Agenda, sessions fit around your timetable and spread the material over the days left before each test.' },
         FILES_FAQ.en,
 
-        { q: 'How much does it cost?', a: `You can start for free. Paid plans start at ${FROM_EN}/month (Plus, billed yearly). See every price on the Pricing page and how MicroGrind compares with other study apps on the Compare page.` },
+        { q: 'How much does it cost?', a: `You can start for free. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}). See every price on the Pricing page and how MicroGrind compares with other study apps on the Compare page.` },
         AE_FAQ.en,
       ],
     },

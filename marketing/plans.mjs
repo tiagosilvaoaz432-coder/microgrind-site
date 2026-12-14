@@ -16,8 +16,10 @@
  *   gets it once. Planning and re-planning the Agenda never use credits.
  * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
  *   the account starts on Free.
- * - "Enough for": ≈ credits tutor messages (1 credit per normal-mode message) or ≈ credits ÷ mapCredits(3000)
- *   map pages (6 credits per 1 000 characters, 3 000 characters a page), like creditFacts().
+ * - "Enough for": ≈ credits tutor messages (1 credit per normal-mode message) or ≈ map pages, like the app's
+ *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (1 credit per 1 000 characters) and its
+ *   chapter (6 per 1 000); on Free the index of the first document is free up to 300 000 characters (≈100 pages), so
+ *   those pages pay only the chapter, and the Free card says so.
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
  * - Advanced tutor mode: Pro and Ultra only (TUTOR_PREMIUM_PLAN_CODES).
  * scripts/check-app-parity.mjs compares lib/app-limits.mjs with the app before every publish, and the test in
@@ -25,7 +27,13 @@
  */
 import { featureHref } from './anchors.mjs';
 import { AE_FAQ } from './partners.mjs';
-import { MAP_CREDITS_PER_1000_CHARACTERS, PERIOD_MONTHS, PRICES_2026 } from '../lib/app-limits.mjs';
+import {
+  FREE_FIRST_INDEX_CHARACTERS,
+  MAP_CREDITS_PER_1000_CHARACTERS,
+  MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
+  PERIOD_MONTHS,
+  PRICES_2026,
+} from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
   free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0, advanced: false },
@@ -88,14 +96,37 @@ export function bestValuePeriod() {
   return best;
 }
 
-/** Credits one map page uses (mapCredits(CHARACTERS_PER_PAGE) in the app). */
-export function creditsPerMapPage() {
+/** Credits the chapter of one map page uses (mapCredits(CHARACTERS_PER_PAGE) in the app). */
+function chapterCreditsPerMapPage() {
   return Math.ceil((CHARACTERS_PER_PAGE * MAP_CREDITS_PER_1000_CHARACTERS) / 1000);
 }
 
-/** ≈ map pages a credit pool pays for, floored like the app's creditFacts(). */
-export function mapPages(credits) {
-  return Math.floor(credits / creditsPerMapPage());
+/** Credits one map page uses: its index and its chapter (PAG-10). */
+export function creditsPerMapPage() {
+  return chapterCreditsPerMapPage() + (CHARACTERS_PER_PAGE * MAP_INDEX_CREDITS_PER_1000_CHARACTERS) / 1000;
+}
+
+/** ≈ pages of the free index of the first document on Free (freeFirstIndexPages() in the app). */
+export function freeIndexPages() {
+  return Math.round(FREE_FIRST_INDEX_CHARACTERS / CHARACTERS_PER_PAGE);
+}
+
+/**
+ * ≈ map pages a credit pool pays for, floored like the app's mapPagesForCredits(): the pages inside a free index pay
+ * only their chapter.
+ */
+export function mapPages(credits, freeIndexCharacters = 0) {
+  if (!Number.isFinite(credits) || credits <= 0) return 0;
+  const chapter = chapterCreditsPerMapPage();
+  const freePages = Math.max(0, Number(freeIndexCharacters) || 0) / CHARACTERS_PER_PAGE;
+  const onFreeIndex = Math.min(freePages, credits / chapter);
+  const rest = credits - onFreeIndex * chapter;
+  return Math.floor(onFreeIndex + rest / creditsPerMapPage() + 1e-9);
+}
+
+/** ≈ map pages of a plan's credits: on Free, the first document's index is free (PAG-10). */
+export function planMapPages(code) {
+  return mapPages(PLAN_FACTS[code].credits, code === 'free' ? FREE_FIRST_INDEX_CHARACTERS : 0);
 }
 
 /** ≈ tutor messages in normal mode: one credit each. */
@@ -105,9 +136,35 @@ export function tutorMessages(credits) {
 
 /** Cheapest paid price per month: the lowest monthly equivalent on sale (Plus on the yearly period). */
 export function cheapestMonthlyCents() {
-  return Math.min(
-    ...PAID_PLANS.flatMap((code) => PERIODS.map((period) => monthlyEquivalentCents(PLAN_FACTS[code].prices[period], period)))
-  );
+  return cheapestOffer().monthlyCents;
+}
+
+/** The offer behind the cheapest price per month: its plan, period and the amount charged each time. */
+export function cheapestOffer() {
+  let best = null;
+  for (const code of PAID_PLANS) {
+    for (const period of PERIODS) {
+      const monthlyCents = monthlyEquivalentCents(PLAN_FACTS[code].prices[period], period);
+      if (!best || monthlyCents < best.monthlyCents) {
+        best = { code, period, monthlyCents, chargedCents: PLAN_FACTS[code].prices[period] };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * PAG-11 (auditoria da app, fase 4, decisão D23): the amount actually charged, next to every «from X/month»,
+ * as prominent as it: «47,88 € cobrados por ano» / «€47.88 billed yearly».
+ */
+export function cheapestBilled(locale) {
+  const offer = cheapestOffer();
+  const amount = euros(offer.chargedCents, locale);
+  const words =
+    locale === 'en'
+      ? { month: 'billed monthly', quarter: 'billed every 3 months', semester: 'billed every 6 months', year: 'billed yearly' }
+      : { month: 'cobrados por mês', quarter: 'cobrados a cada 3 meses', semester: 'cobrados a cada 6 meses', year: 'cobrados por ano' };
+  return `${amount} ${words[offer.period]}`;
 }
 
 export function euros(cents, locale) {
@@ -161,6 +218,7 @@ const PT = {
       ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
+  freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   advanced: 'Modo avançado do tutor',
   base: 'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
@@ -217,6 +275,7 @@ const EN = {
       ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
+  freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   advanced: 'Advanced tutor mode',
   base: 'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
@@ -246,9 +305,11 @@ export function planCard(code, locale) {
   const facts = [
     t.base,
     t.credits(count(p.credits, locale), p.creditWindow),
-    t.equivalent(count(tutorMessages(p.credits), locale), count(mapPages(p.credits), locale)),
+    t.equivalent(count(tutorMessages(p.credits), locale), count(planMapPages(code), locale)),
     t.exams(p.exams),
   ];
+  // PAG-10: on Free the first document's index uses no credits, like the app's card.
+  if (code === 'free') facts.splice(3, 0, t.freeIndex(freeIndexPages()));
   if (p.advanced) facts.push(t.advanced);
   const periods = p.prices ? Object.fromEntries(PERIODS.map((period) => [period, periodOffer(code, period, locale, facts)])) : null;
   return { code, name: t.names[code], tagline: t.taglines[code], facts, periods, plan: p };
@@ -308,7 +369,7 @@ function equivalentRow(locale) {
   return PLAN_ORDER.map((code) => {
     const p = PLAN_FACTS[code];
     const m = count(tutorMessages(p.credits), locale);
-    const pg = count(mapPages(p.credits), locale);
+    const pg = count(planMapPages(code), locale);
     return locale === 'en' ? `≈ ${m} tutor messages or ≈ ${pg} map pages` : `≈ ${m} mensagens do tutor ou ≈ ${pg} páginas de mapa`;
   });
 }
@@ -409,7 +470,7 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo normal gasta 1 crédito e uma página de mapa cerca de ${creditsPerMapPage()}. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo normal gasta 1 crédito e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -480,7 +541,7 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles. Each request uses what it costs: on average, a tutor message in normal mode uses 1 credit and a map page about ${creditsPerMapPage()}. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles. Each request uses what it costs: on average, a tutor message in normal mode uses 1 credit and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',

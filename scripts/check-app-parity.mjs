@@ -22,7 +22,9 @@ import { pathToFileURL } from 'node:url';
 
 import {
   EXAM_SIMULATIONS,
+  FREE_FIRST_INDEX_CHARACTERS,
   MAP_CREDITS_PER_1000_CHARACTERS,
+  MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
   PERIOD_MONTHS,
   PLAN_CREDITS,
   PODCAST_MINUTES,
@@ -81,6 +83,13 @@ const uploadLimit = readFileSync(path.resolve(appRoot, 'lib/upload-limit.ts'), '
 const mapRate = uploadLimit.match(/export function mapCredits\([^)]*\)[^{]*\{[\s\S]*?Math\.ceil\(\(characters \* (\d+)\) \/ 1000\)/);
 assert.ok(mapRate, 'mapCredits() not found in lib/upload-limit.ts');
 assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, Number(mapRate[1]), 'map credits per 1 000 characters');
+// PAG-10 (auditoria da app, fase 4): a map page also pays its index, and on Free the first document's index is free.
+const indexRate = uploadLimit.match(/export const MAP_INDEX_CREDITS_PER_THOUSAND_CHARS = (\d+(?:\.\d+)?);/);
+assert.ok(indexRate, 'MAP_INDEX_CREDITS_PER_THOUSAND_CHARS not found in lib/upload-limit.ts');
+assert.equal(MAP_INDEX_CREDITS_PER_1000_CHARACTERS, Number(indexRate[1]), 'map index credits per 1 000 characters');
+const freeIndex = uploadLimit.match(/export const FREE_FIRST_INDEX_CHARACTERS = ([\d_]+);/);
+assert.ok(freeIndex, 'FREE_FIRST_INDEX_CHARACTERS not found in lib/upload-limit.ts');
+assert.equal(FREE_FIRST_INDEX_CHARACTERS, Number(freeIndex[1].replaceAll('_', '')), 'free index of the first document (characters)');
 
 assert.deepEqual(
   EXAM_SIMULATIONS,

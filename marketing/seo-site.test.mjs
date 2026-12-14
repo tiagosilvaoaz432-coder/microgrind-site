@@ -19,13 +19,17 @@ import {
   PLAN_FACTS,
   PLAN_ORDER,
   bestValuePeriod,
+  cheapestBilled,
   cheapestMonthlyCents,
+  cheapestOffer,
   creditsPerMapPage,
   euros,
+  freeIndexPages,
   mapPages,
   monthlyEquivalentCents,
   periodSavingsPercent,
   planCard,
+  planMapPages,
   pricingPair,
   savingsPercent,
 } from './plans.mjs';
@@ -598,12 +602,20 @@ try {
     }
     const prices = [...rows.at(-1).matchAll(/<span class="adv-price">([\s\S]*?)<\/span>/g)].map((m) => decode(m[1]));
     assert.equal(prices.length, COMPARE_COLUMNS.length, page.path);
-    assert.equal(prices.at(-1), page.locale === 'pt' ? 'Grátis · pago desde 3,99\u00a0€/mês' : 'Free · paid from €3.99/month');
+    // PAG-11 (D23): the amount charged next to the price per month.
+    assert.equal(
+      prices.at(-1),
+      page.locale === 'pt' ? 'Grátis · pago desde 3,99\u00a0€/mês (47,88\u00a0€ cobrados por ano)' : 'Free · paid from €3.99/month (€47.88 billed yearly)'
+    );
     assert.doesNotMatch(html, /4 € por mês|€4 a month|5 a 25|5–25/);
     assert.match(html, page.locale === 'pt' ? /Há um plano Grátis/ : /There is a Free plan/);
     // The cheapest price per month is Plus yearly; without a commitment, Plus monthly (2026 prices).
     assert.ok(
-      html.includes(page.locale === 'pt' ? 'começam em 3,99\u00a0€/mês (Plus, no anual) ou 9,99\u00a0€ no mensal' : 'start at €3.99/month (Plus, billed yearly) or €9.99 billed monthly'),
+      html.includes(
+        page.locale === 'pt'
+          ? 'começam em 3,99\u00a0€/mês (Plus, no anual: 47,88\u00a0€ cobrados por ano) ou 9,99\u00a0€ no mensal'
+          : 'start at €3.99/month (Plus: €47.88 billed yearly) or €9.99 billed monthly'
+      ),
       `${page.path} names the 2026 Plus prices`
     );
     assert.match(html, /https:\/\/quizlet\.com\/upgrade/);
@@ -985,12 +997,22 @@ try {
   assert.deepEqual(PERIODS.map((period) => periodSavingsPercent(period)), [0, 20, 40, 60], 'saving shown on each period');
   assert.equal(bestValuePeriod(), 'year', 'Anual is the best value');
   assert.equal(DEFAULT_PERIOD, 'year', 'the page opens on Anual, like the app');
-  assert.equal(creditsPerMapPage(), 18, 'a 3 000-character map page costs 18 credits, like mapCredits(3000)');
+  // PAG-10 (auditoria da app, fase 4): a page pays its index (3) and its chapter (18); on Free the first
+  // document's index is free up to ≈100 pages, so those pages pay the chapter only (the app's mapPagesForCredits).
+  assert.equal(creditsPerMapPage(), 21, 'a 3 000-character map page costs 21 credits: its index (3) and its chapter (18)');
+  assert.equal(freeIndexPages(), 100, 'the free index of the first document is ≈100 pages');
   assert.deepEqual(
-    Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, mapPages(PLAN_FACTS[code].credits)])),
-    { free: 55, plus: 111, pro: 222, ultra: 555 },
+    Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, planMapPages(code)])),
+    { free: 55, plus: 95, pro: 190, ultra: 476 },
     'map pages per plan, floored like the app'
   );
+  assert.equal(mapPages(2500, 300_000), 133, 'the AE trial (2 500 credits on Free): 100 pages at 18, the rest at 21');
+  assert.equal(mapPages(21), 1);
+  assert.equal(mapPages(0), 0);
+  // PAG-11 (D23): the amount charged next to the cheapest price per month.
+  assert.deepEqual(cheapestOffer(), { code: 'plus', period: 'year', monthlyCents: 399, chargedCents: 4788 });
+  assert.equal(cheapestBilled('pt'), '47,88\u00a0€ cobrados por ano');
+  assert.equal(cheapestBilled('en'), '€47.88 billed yearly');
   assert.equal(cheapestMonthlyCents(), 399, 'cheapest paid price: Plus yearly, €3.99 a month');
   assert.equal(euros(cheapestMonthlyCents(), 'pt'), '3,99\u00a0€');
 
@@ -999,7 +1021,7 @@ try {
   assert.deepEqual(plusPt.periods.year.facts, [
     'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
     '2\u202f000 créditos de IA por mês, para o tutor, exercícios, mapas e exames',
-    'Dá para ≈ 2\u202f000 mensagens do tutor ou ≈ 111 páginas de mapa',
+    'Dá para ≈ 2\u202f000 mensagens do tutor ou ≈ 95 páginas de mapa',
     '3 simulações de exame com IA por mês',
     'Renova automaticamente todos os anos, por 47,88\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.',
     'Os créditos de IA renovam todos os meses, não só no fim do período',
@@ -1045,8 +1067,14 @@ try {
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
     'Enough for ≈ 1,000 tutor messages or ≈ 55 map pages',
+    'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
   ]);
+  assert.ok(
+    planCard('free', 'pt').facts.includes('O índice completo do teu primeiro documento não gasta créditos (até ≈ 100 páginas): os créditos ficam para os capítulos'),
+    'the Free card names the free index of the first document'
+  );
+  assert.ok(!planCard('plus', 'pt').facts.some((fact) => fact.includes('primeiro documento')), 'only Free has the free index');
   assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
   assert.ok(PAIRS.some((pair) => pair.pt === pricingPair.pt && pair.en === pricingPair.en));
 
