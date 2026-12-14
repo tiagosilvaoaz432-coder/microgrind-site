@@ -406,7 +406,7 @@ ${kicker(x.kicker)}
 </section>`;
 }
 
-/* ---------- Progress: Grind Score and streak in one card (battles are one line in the lede) ---------- */
+/* ---------- Progress: Grind Score and streak in one card (no battles while the app's switch is off, D42) ---------- */
 
 function progress(c) {
   const p = c.progress;

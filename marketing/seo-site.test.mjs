@@ -8,7 +8,7 @@ import { GA4_MEASUREMENT_ID_PRODUCTION, ga4MeasurementId } from '../lib/ga4.mjs'
 import { DEFINITION, HOME, MIND_MAP_FAQ, PAIRS, pages } from './content.mjs';
 import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './compare.mjs';
 import { buildSeoSite } from './build-seo-site.mjs';
-import { NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
+import { APP_FEATURES, NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
 import { collidingAppFiles } from '../scripts/check-site-static.mjs';
 import {
   EXAM_SIMULATIONS,
@@ -468,7 +468,15 @@ try {
   assert.ok(read('en/subject-map/index.html').includes(`short (about ${PODCAST_MINUTES.short} minutes) or full (about ${PODCAST_MINUTES.long})`));
   // Names as the app shows them in Portuguese.
   assert.match(homePt, />Sequência</);
-  assert.match(homePt, /Nas batalhas, desafias amigos/);
+  // ATV-07 (app audit; D42, D52): the app's battles switch is off, so the product copy promises no
+  // battles: not the home pages, not the plans pages, not the feature list every page carries in its
+  // structured data. When the owner turns battles on, the app's welcome promises them first (D52).
+  for (const rel of ['index.html', 'en/index.html', 'planos/index.html', 'en/pricing/index.html']) {
+    assert.doesNotMatch(read(rel), /batalh|battle/i, `${rel} promises no battles while the app's switch is off`);
+  }
+  for (const [locale, features] of Object.entries(APP_FEATURES)) {
+    assert.doesNotMatch(features.join('\n'), /batalh|battle/i, `${locale} feature list: no battles while the switch is off`);
+  }
   assert.match(homePt, />Focado</);
   assert.doesNotMatch(homePt, /Battles|[a-z ]battle[ !.]|>Streak<|Locked In|Mini-lição/);
   // Price: Free to start, paid from Plus on yearly billing.

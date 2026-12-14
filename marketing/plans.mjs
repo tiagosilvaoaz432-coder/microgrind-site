@@ -11,8 +11,8 @@
  * - Passe Época is no longer sold: no card, no table column, no structured data. One line in the note under the
  *   cards says that students who have one keep it.
  * - AI credits: public.plans.credit_quota (supabase/migrations, docs/creditos-ia.md). One pool for the tutor,
- *   exercises, maps, AI exams, the Agenda's AI (assistant, reading a timetable, «Porque este plano?»), battles, hints,
- *   grading and podcasts. The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
+ *   exercises, maps, AI exams, the Agenda's AI (assistant, reading a timetable, «Porque este plano?»), hints, grading
+ *   and podcasts (and battles, which the copy leaves out while the app's battles switch is off: D42, ATV-07). The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
  *   gets it once. Planning and re-planning the Agenda never use credits.
  * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
  *   the account starts on Free.
@@ -456,7 +456,7 @@ export const pricingPages = [
       planTable('pt'),
       {
         type: 'p',
-        text: 'O mapa da matéria, as lições, os flashcards, os quizzes, o tutor, o modo exame com as questões do teu mapa e a Agenda estão em todos os planos. O que muda são os créditos de IA, um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas, e as simulações de exame com IA.',
+        text: 'O mapa da matéria, as lições, os flashcards, os quizzes, o tutor, o modo exame com as questões do teu mapa e a Agenda estão em todos os planos. O que muda são os créditos de IA, um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda, e as simulações de exame com IA.',
       },
       { type: 'h2', text: 'Funcionalidades' },
       {
@@ -487,7 +487,7 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA, o assistente da Agenda e as batalhas. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo Rápido gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo Rápido gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -527,7 +527,7 @@ export const pricingPages = [
       planTable('en'),
       {
         type: 'p',
-        text: 'The Subject Map, lessons, flashcards, quizzes, the tutor, exam mode with the questions in your map and the Agenda are on every plan. What changes are the AI credits, one balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles, and the AI exam simulations.',
+        text: 'The Subject Map, lessons, flashcards, quizzes, the tutor, exam mode with the questions in your map and the Agenda are on every plan. What changes are the AI credits, one balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant, and the AI exam simulations.',
       },
       { type: 'h2', text: 'Features' },
       {
@@ -558,7 +558,7 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams, the Agenda assistant and battles. Each request uses what it costs: on average, a tutor message in Fast mode uses about ${tutorCreditsText('en')} credits and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message in Fast mode uses about ${tutorCreditsText('en')} credits and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',

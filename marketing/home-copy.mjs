@@ -256,8 +256,8 @@ export const HOME_COPY = {
     progress: {
       id: 'progresso',
       kicker: 'Progresso',
-      h2: 'Progresso que se vê. E amigos para desafiar.',
-      lede: `O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos com pelo menos ${STREAK_DAY_MINUTES} minutos de estudo. Nas batalhas, desafias amigos para um teste sobre a mesma matéria, e cada um joga quando pode.`,
+      h2: 'Progresso que se vê.',
+      lede: `O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos com pelo menos ${STREAK_DAY_MINUTES} minutos de estudo.`,
       score: { title: 'Grind Score', note: 'O MicroGrind recompensa consistência, não maratonas.', max: '/100', delta: '+4 esta semana', label: 'Focado' },
       streak: { title: 'Sequência', unit: 'dias seguidos', note: `${STREAK_DAY_MINUTES} minutos de estudo hoje mantêm a chama acesa.`, days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
     },
@@ -527,8 +527,8 @@ export const HOME_COPY = {
     progress: {
       id: 'progress',
       kicker: 'Progress',
-      h2: 'Progress you can see. And friends to challenge.',
-      lede: `Your Grind Score, from 0 to 100, measures how consistently you have studied over the last 30 days. Your streak counts days in a row with at least ${STREAK_DAY_MINUTES} minutes of study. In battles, you challenge friends to a test on the same material, and each of you plays when you can.`,
+      h2: 'Progress you can see.',
+      lede: `Your Grind Score, from 0 to 100, measures how consistently you have studied over the last 30 days. Your streak counts days in a row with at least ${STREAK_DAY_MINUTES} minutes of study.`,
       score: { title: 'Grind Score', note: 'MicroGrind rewards consistency, not cramming.', max: '/100', delta: '+4 this week', label: 'Locked In' },
       streak: { title: 'Streak', unit: 'day streak', note: `${STREAK_DAY_MINUTES} minutes of study today keeps the flame going.`, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
     },
