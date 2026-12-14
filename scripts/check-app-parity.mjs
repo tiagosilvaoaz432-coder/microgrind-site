@@ -10,12 +10,14 @@
  *   - the cleaning rules against the SQL helpers in the app's migrations (private.ads_clamp_source,
  *     ads_clean_text, ads_clean_host, ads_clean_path) and record_web_hit accepting "site" and "mapa";
  *   - the cookie banner (chrome.mjs) against the app's cookieBanner in locales/<pt-PT|en>/common.json.
+ * The app's text files are read with LF line ends (scripts/app-text.mjs), so a Windows checkout with CRLF passes
+ * like the Linux CI (auditoria da app NOVO-48).
  * Run from the publish workflow with the app checkout:
  *   node scripts/check-app-parity.mjs <path-to-MicroGrind/appfiles>
  * Needs Node.js with TypeScript type stripping and module.registerHooks (22.18+ or 24).
  */
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,6 +37,7 @@ import * as siteAttr from '../lib/attribution.mjs';
 import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_CONSENT_KEY, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
 import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
+import { readAppText } from './app-text.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
 import { streakDaySeconds } from './study-rules.mjs';
 import { planPricesFromMigrations } from './plan-prices.mjs';
@@ -74,12 +77,12 @@ const migrationsDir = path.resolve(appRoot, 'supabase/migrations');
 const migrations = readdirSync(migrationsDir)
   .filter((name) => name.endsWith('.sql'))
   .sort()
-  .map((name) => ({ name, sql: readFileSync(path.join(migrationsDir, name), 'utf8') }));
+  .map((name) => ({ name, sql: readAppText(path.join(migrationsDir, name)) }));
 // The site lists only the plans it shows (Free and the plans on sale); the app also keeps Passe Época for its holders.
 const shownPlans = (byPlan) => Object.fromEntries(Object.keys(PLAN_CREDITS).map((code) => [code, byPlan[code]]));
 assert.deepEqual(PLAN_CREDITS, shownPlans(planCreditsFromMigrations(migrations)), 'AI credits per plan (public.plans.credit_quota)');
 
-const uploadLimit = readFileSync(path.resolve(appRoot, 'lib/upload-limit.ts'), 'utf8');
+const uploadLimit = readAppText(path.resolve(appRoot, 'lib/upload-limit.ts'));
 const mapRate = uploadLimit.match(/export function mapCredits\([^)]*\)[^{]*\{[\s\S]*?Math\.ceil\(\(characters \* (\d+)\) \/ 1000\)/);
 assert.ok(mapRate, 'mapCredits() not found in lib/upload-limit.ts');
 assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, Number(mapRate[1]), 'map credits per 1 000 characters');
@@ -152,7 +155,7 @@ assert.deepEqual(siteAttr.ATTR_LIMITS, { ...appAttr.ATTR_LIMITS }, 'attribution 
 assert.deepEqual(siteAttr.CLICK_ID_SOURCES, appAttr.CLICK_ID_SOURCES.map((pair) => [...pair]), 'click id sources');
 assert.deepEqual(siteAttr.UTM_PARAM_NAMES, [...appAttr.UTM_PARAM_NAMES], 'utm names');
 
-const appAttrSource = readFileSync(appFile('lib/attribution.ts'), 'utf8');
+const appAttrSource = readAppText(appFile('lib/attribution.ts'));
 for (const name of ['SOURCE_PATTERN', 'HOST_PATTERN', 'PATH_PATTERN']) {
   const match = appAttrSource.match(new RegExp(`const ${name}\\s*=\\s*\\/(.+)\\/([a-z]*);`));
   assert.ok(match, `app lib/attribution.ts defines ${name}`);
@@ -425,7 +428,7 @@ for (const [group, pathname] of [['site', '/'], ['mapa', ''], ['app', '/app/x']]
 const migrationSql = readdirSync(appFile('supabase/migrations'))
   .filter((name) => name.endsWith('.sql'))
   .sort()
-  .map((name) => readFileSync(path.join(appFile('supabase/migrations'), name), 'utf8'));
+  .map((name) => readAppText(path.join(appFile('supabase/migrations'), name)));
 function latestFunction(qualified) {
   const re = new RegExp(`create\\s+or\\s+replace\\s+function\\s+${qualified.replace('.', '\\.')}\\s*\\(([\\s\\S]*?)\\$\\$\\s*;`, 'gi');
   let body = null;
@@ -471,7 +474,7 @@ for (const group of new Set(['/', '/mapa-da-materia/'].map(siteAttr.webHitPathGr
 
 // ---------- Cookie banner (chrome.mjs ↔ app cookieBanner) ----------
 for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
-  const banner = JSON.parse(readFileSync(appFile(`locales/${folder}/common.json`), 'utf8')).cookieBanner;
+  const banner = JSON.parse(readAppText(appFile(`locales/${folder}/common.json`))).cookieBanner;
   assert.ok(banner, `app locales/${folder}/common.json has cookieBanner`);
   for (const field of ['label', 'text', 'policy', 'analytics', 'ads', 'accept', 'save', 'decline']) {
     assert.equal(COOKIES[locale][field], banner[field], `cookie banner ${locale}.${field}`);
