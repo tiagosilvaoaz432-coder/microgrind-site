@@ -10,7 +10,15 @@ import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './
 import { buildSeoSite } from './build-seo-site.mjs';
 import { NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
 import { collidingAppFiles } from '../scripts/check-site-static.mjs';
-import { EXAM_SIMULATIONS, PERIOD_MONTHS, PLAN_CREDITS, PODCAST_MINUTES, PRICES_2026, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
+import {
+  EXAM_SIMULATIONS,
+  PERIOD_MONTHS,
+  PLAN_CREDITS,
+  PODCAST_MINUTES,
+  PRICES_2026,
+  STREAK_DAY_MINUTES,
+  TUTOR_CREDITS_PER_FAST_MESSAGE,
+} from '../lib/app-limits.mjs';
 import { FEATURE_ANCHORS } from './anchors.mjs';
 import {
   DEFAULT_PERIOD,
@@ -32,6 +40,8 @@ import {
   planMapPages,
   pricingPair,
   savingsPercent,
+  tutorCreditsText,
+  tutorMessages,
 } from './plans.mjs';
 import { REGISTER_URL } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
@@ -1001,6 +1011,16 @@ try {
   // document's index is free up to ≈100 pages, so those pages pay the chapter only (the app's mapPagesForCredits).
   assert.equal(creditsPerMapPage(), 21, 'a 3 000-character map page costs 21 credits: its index (3) and its chapter (18)');
   assert.equal(freeIndexPages(), 100, 'the free index of the first document is ≈100 pages');
+  // NOVO-44 (auditoria da app, fase 4): a tutor message in Fast mode uses about 1.5 credits (the app's
+  // TUTOR_TYPICAL_CREDITS_PER_MESSAGE.base and its Terms, «cerca de 1,5 créditos»), not one credit.
+  assert.equal(TUTOR_CREDITS_PER_FAST_MESSAGE, 1.5);
+  assert.deepEqual(
+    Object.fromEntries(PLAN_ORDER.map((code) => [code, tutorMessages(PLAN_FACTS[code].credits)])),
+    { free: 660, plus: 1300, pro: 2600, ultra: 6600 },
+    'tutor messages per plan in Fast mode, rounded down like the app (tutorMessagesForCredits)'
+  );
+  assert.deepEqual([0, -5, 99, 150].map(tutorMessages), [0, 0, 66, 100]);
+  assert.deepEqual([tutorCreditsText('pt'), tutorCreditsText('en')], ['1,5', '1.5']);
   assert.deepEqual(
     Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, planMapPages(code)])),
     { free: 55, plus: 95, pro: 190, ultra: 476 },
@@ -1021,7 +1041,7 @@ try {
   assert.deepEqual(plusPt.periods.year.facts, [
     'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
     '2\u202f000 créditos de IA por mês, para o tutor, exercícios, mapas e exames',
-    'Dá para ≈ 2\u202f000 mensagens do tutor ou ≈ 95 páginas de mapa',
+    'Dá para ≈ 1\u202f300 mensagens do tutor no modo Rápido ou ≈ 95 páginas de mapa',
     '3 simulações de exame com IA por mês',
     'Renova automaticamente todos os anos, por 47,88\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.',
     'Os créditos de IA renovam todos os meses, não só no fim do período',
@@ -1066,7 +1086,7 @@ try {
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
-    'Enough for ≈ 1,000 tutor messages or ≈ 55 map pages',
+    'Enough for ≈ 660 tutor messages in Fast mode or ≈ 55 map pages',
     'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
   ]);
@@ -1085,6 +1105,17 @@ try {
     ['en/pricing/index.html', 'en'],
   ]) {
     const html = read(rel);
+    // NOVO-44: the credits FAQ gives the measured cost of a tutor message.
+    const pageText = textOf(html);
+    assert.ok(
+      pageText.includes(
+        locale === 'pt'
+          ? 'uma mensagem do tutor no modo Rápido gasta cerca de 1,5 créditos'
+          : 'a tutor message in Fast mode uses about 1.5 credits'
+      ),
+      `${rel} says about 1.5 credits per tutor message`
+    );
+    assert.ok(!/gasta 1 crédito|uses 1 credit\b|mensagens do tutor ou|tutor messages or/.test(pageText), `${rel} no longer counts one credit per message`);
     const t = PLAN_COPY[locale];
     const money = (cents) => euros(cents, locale);
     const start = html.indexOf('<div class="pl" data-plans');

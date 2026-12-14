@@ -1,7 +1,8 @@
 /**
  * Confirms what the site copied from the app still matches it:
- *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, the minutes for a streak day (private.study_rules) and the
- *     chapter podcast lengths (PODCAST_LENGTHS), GA4 / pixel IDs), including the prices: PRICES_2026 against
+ *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, the minutes for a streak day (private.study_rules), the
+ *     chapter podcast lengths (PODCAST_LENGTHS), the credits of a Fast-mode tutor message, GA4 / pixel IDs),
+ *     including the prices: PRICES_2026 against
  *     the app's 2026 catalog, both PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts and the
  *     public.plan_prices rows in supabase/migrations. Never against public.plans.price_cents, which keeps the
  *     prices sold before 2026-12-05 for earlier subscribers;
@@ -32,11 +33,13 @@ import {
   PODCAST_MINUTES,
   PRICES_2026,
   STREAK_DAY_MINUTES,
+  TUTOR_CREDITS_PER_FAST_MESSAGE,
 } from '../lib/app-limits.mjs';
 import * as siteAttr from '../lib/attribution.mjs';
 import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_CONSENT_KEY, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
 import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
+import { tutorMessages } from '../marketing/plans.mjs';
 import { readAppText } from './app-text.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
 import { streakDaySeconds } from './study-rules.mjs';
@@ -110,6 +113,17 @@ assert.deepEqual(
   { short: podcast.PODCAST_LENGTHS?.short?.minutes, long: podcast.PODCAST_LENGTHS?.long?.minutes },
   'chapter podcast lengths in minutes (PODCAST_LENGTHS)'
 );
+
+// «Uma mensagem do tutor no modo Rápido gasta cerca de 1,5 créditos» and «≈ N mensagens do tutor» (NOVO-44).
+const tutorCatalog = await load('supabase/functions/_shared/tutor-model-catalog.ts');
+assert.equal(
+  TUTOR_CREDITS_PER_FAST_MESSAGE,
+  tutorCatalog.TUTOR_TYPICAL_CREDITS_PER_MESSAGE?.base,
+  'credits of a Fast-mode tutor message (TUTOR_TYPICAL_CREDITS_PER_MESSAGE.base)'
+);
+for (const [code, credits] of Object.entries(PLAN_CREDITS)) {
+  assert.equal(tutorMessages(credits), tutorCatalog.tutorMessagesForCredits(credits, 'base'), `${code}: tutor messages in Fast mode`);
+}
 
 // ---------- Prices (lib/app-limits.mjs PRICES_2026 ↔ the app's 2026 catalog) ----------
 const billing = await load('supabase/functions/_shared/stripe-billing.ts');
@@ -481,4 +495,4 @@ for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
   }
 }
 
-console.log('Site numbers, 2026 prices, streak day and podcast lengths, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2026 prices, streak day, podcast lengths and tutor message cost, attribution and counter rules, SQL helpers and cookie banner match the app.');
