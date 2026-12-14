@@ -59,6 +59,8 @@ function page(options) {
         listeners.push({ type, listener, capture });
       },
     },
+    // «Estatística» (mg-consent): the tab keeps the origin only with it (auditoria da app LEG-03).
+    localStorage: { getItem: (key) => (key === 'mg-consent' ? options.consent ?? null : null) },
     sessionStorage: {
       getItem: (key) => data.get(key) ?? null,
       setItem: (key, value) => {
@@ -80,6 +82,7 @@ function page(options) {
 }
 
 const ad = page({
+  consent: 'granted',
   search: '?utm_source=chatgpt&gclid=SECRET',
   referrer: 'https://www.google.com/search?q=secret',
   hrefs: ['https://microgrind.app/app/', 'https://microgrind.app/planos/', 'https://evil.example/app/', '/app/register?utm_source=praticar'],
@@ -102,7 +105,7 @@ assert.equal(ad.calls[0].init.credentials, 'omit');
 assert.equal(ad.calls[0].init.keepalive, true);
 assert.equal(ad.calls[0].init.headers.apikey, 'anon-key');
 assert.equal(ad.started(), true);
-assert.equal(ad.listeners.length, 1);
+assert.deepEqual(ad.listeners.map((entry) => entry.type), ['click', 'mg:consent']);
 assert.equal(ad.listeners[0].type, 'click');
 assert.equal(ad.listeners[0].capture, true, 'the click listener runs in the capture phase');
 assert.equal(JSON.parse(ad.storage.get('mg-attr')).source, 'chatgpt');
@@ -121,6 +124,37 @@ assert.doesNotThrow(() => ad.listeners[0].listener({ target: {} }));
 
 bootSiteAttribution(ad.win);
 assert.equal(ad.calls.length, 1, 'the same document does not count twice');
+
+// LEG-03 (D36): without «Estatística» the origin is never written to the tab. The counter (no cookies,
+// no identifiers) and the /app links still get the source of this page's own URL.
+const consentListener = (visit) => visit.listeners.find((entry) => entry.type === 'mg:consent').listener;
+for (const consent of [null, 'denied']) {
+  const visit = page({ consent, search: '?utm_source=chatgpt&utm_campaign=mapa&gclid=SECRET', hrefs: ['/app/'], stamp: 70 });
+  bootSiteAttribution(visit.win);
+  assert.equal(visit.storage.has('mg-attr'), false, `${consent}: nothing kept before «Estatística»`);
+  assert.match(visit.anchors[0].href, /utm_source=chatgpt/, `${consent}: the /app link still carries this page's source`);
+  assert.deepEqual(JSON.parse(visit.calls[0].body), { p_path_group: 'mapa', p_source: 'chatgpt' }, `${consent}: the anonymous counter`);
+  // Allowed later on the same page: the origin read at start is kept.
+  consentListener(visit)({ detail: { analytics: true, ads: false } });
+  assert.equal(JSON.parse(visit.storage.get('mg-attr')).campaign, 'mapa', `${consent}: kept once «Estatística» is allowed`);
+  assert.equal(visit.storage.get('mg-attr').includes('SECRET'), false);
+  // Withdrawn: deleted, and nothing comes back.
+  consentListener(visit)({ detail: { analytics: false, ads: true } });
+  assert.equal(visit.storage.has('mg-attr'), false, `${consent}: withdrawing deletes the origin`);
+  consentListener(visit)({ detail: { analytics: true, ads: true } });
+  assert.equal(visit.storage.has('mg-attr'), false, `${consent}: an origin deleted stays deleted`);
+}
+// «Publicidade» alone keeps nothing either.
+const adsOnlyVisit = page({ consent: 'denied', search: '?utm_source=chatgpt', hrefs: [], stamp: 71 });
+bootSiteAttribution(adsOnlyVisit.win);
+consentListener(adsOnlyVisit)({ detail: { analytics: false, ads: true } });
+assert.equal(adsOnlyVisit.storage.has('mg-attr'), false, '«Publicidade» alone keeps no origin');
+// An origin the tab kept with consent earlier is still read (first touch), never rewritten.
+const later = page({ consent: null, search: '?utm_source=other', hrefs: ['/app/'], stamp: 72 });
+later.storage.set('mg-attr', JSON.stringify({ source: 'chatgpt', landing_path: '/mapa-da-materia/' }));
+bootSiteAttribution(later.win);
+assert.match(later.anchors[0].href, /utm_source=chatgpt/);
+assert.equal(JSON.parse(later.storage.get('mg-attr')).source, 'chatgpt');
 
 const direct = page({ search: '', referrer: 'https://www.google.com/search?q=secret', pathname: '/', hrefs: ['/app/'], hit: false });
 bootSiteAttribution(direct.win);

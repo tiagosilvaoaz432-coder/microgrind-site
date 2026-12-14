@@ -765,12 +765,25 @@
     });
   });
 
-  /* ---------- Cookie consent (analytics only after "Accept") ---------- */
+  /* ---------- Cookie consent: «Estatística» and «Publicidade» (auditoria da app LEG-03, D36) ----------
+   * mg-consent: Google Analytics (window.mgLoadAnalytics, lib/ga4.mjs). mg-consent-ads: the ChatGPT ads pixel
+   * (window.mgLoadAds). An old single 'granted' counts as «Estatística» only, so the banner asks again; an old
+   * 'denied' covered both. The app (/app/) reads the same keys (lib/cookie-consent.ts there). mg-attr.js hears
+   * each saved choice (event mg:consent) to keep or delete the origin of the visit. */
 
   var cookieBox = $('[data-cookies]');
   var CONSENT_KEY = 'mg-consent';
+  var ADS_KEY = 'mg-consent-ads';
+  function readKey(key) {
+    try {
+      var value = window.localStorage.getItem(key);
+      return value === 'granted' || value === 'denied' ? value : null;
+    } catch (err) { return null; }
+  }
   function readConsent() {
-    try { return window.localStorage.getItem(CONSENT_KEY); } catch (err) { return null; }
+    var analytics = readKey(CONSENT_KEY);
+    var ads = readKey(ADS_KEY) || (analytics === 'denied' ? 'denied' : null);
+    return { analytics: analytics, ads: ads };
   }
   function clearAnalyticsCookies() {
     var host = window.location.hostname.replace(/^www\./, '');
@@ -782,28 +795,51 @@
       });
     });
   }
+  function cookieBoxes() { return cookieBox ? $$('[data-cookie-category]', cookieBox) : []; }
+  function tickCookieBoxes(consent) {
+    cookieBoxes().forEach(function (input) { input.checked = consent[input.getAttribute('data-cookie-category')] === 'granted'; });
+  }
+  function tickedCookieBox(category) {
+    return cookieBoxes().some(function (input) { return input.getAttribute('data-cookie-category') === category && input.checked; });
+  }
   function showCookies(open) {
     if (!cookieBox) return;
     cookieBox.hidden = !open;
     if (open) window.requestAnimationFrame(function () { cookieBox.classList.add('is-up'); });
     else cookieBox.classList.remove('is-up');
   }
+  function saveConsent(analytics, ads) {
+    var before = readConsent();
+    try {
+      window.localStorage.setItem(CONSENT_KEY, analytics ? 'granted' : 'denied');
+      window.localStorage.setItem(ADS_KEY, ads ? 'granted' : 'denied');
+    } catch (err) { /* private mode: the choice still applies to this page */ }
+    if (analytics) {
+      if (before.analytics !== 'granted' && typeof window.mgLoadAnalytics === 'function') window.mgLoadAnalytics();
+    } else {
+      if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' });
+      clearAnalyticsCookies();
+    }
+    if (ads && before.ads !== 'granted' && typeof window.mgLoadAds === 'function') window.mgLoadAds();
+    try { doc.dispatchEvent(new CustomEvent('mg:consent', { detail: { analytics: analytics, ads: ads } })); } catch (err) { /* old browser */ }
+    showCookies(false);
+    // A withdrawn script that already loaded keeps running until the page reloads.
+    if ((!analytics && window.mgAnalyticsLoaded) || (!ads && window.mgAdsLoaded)) window.location.reload();
+  }
   if (cookieBox) {
     $$('[data-cookie-choice]', cookieBox).forEach(function (b) {
       b.addEventListener('click', function () {
         var choice = b.getAttribute('data-cookie-choice');
-        try { window.localStorage.setItem(CONSENT_KEY, choice); } catch (err) { /* private mode */ }
-        if (choice === 'granted') {
-          if (typeof window.mgLoadAnalytics === 'function') window.mgLoadAnalytics();
-        } else {
-          if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' });
-          clearAnalyticsCookies();
-        }
-        showCookies(false);
+        if (choice === 'granted') saveConsent(true, true);
+        else if (choice === 'denied') saveConsent(false, false);
+        else saveConsent(tickedCookieBox('analytics'), tickedCookieBox('ads'));
       });
     });
-    $$('[data-cookie-open]').forEach(function (b) { b.addEventListener('click', function () { showCookies(true); }); });
-    if (!readConsent()) showCookies(true);
+    $$('[data-cookie-open]').forEach(function (b) {
+      b.addEventListener('click', function () { tickCookieBoxes(readConsent()); showCookies(true); });
+    });
+    var consentNow = readConsent();
+    if (!consentNow.analytics || !consentNow.ads) { tickCookieBoxes(consentNow); showCookies(true); }
   }
 
   /* ---------- Install guide, dialog and install bar ----------
@@ -987,7 +1023,7 @@
   onMotionChange(armReveals);
   onScroll();
   /* ---------- ChatGPT Ads: count clicks into the web app ----------
-   * window.oaiq exists only after cookie consent (lib/oaiq.ts via lib/ga4.ts). */
+   * window.oaiq exists only after «Publicidade» (window.mgLoadAds, lib/ga4.mjs); the event id is random. */
   doc.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || typeof window.oaiq !== 'function') return;

@@ -792,19 +792,32 @@ try {
     [
       'privacidade/index.html',
       'pt-PT',
+      // Auditoria da app LEG-03 (decisão D36): «Estatística» and «Publicidade» are separate choices.
       [
-        'Os cookies _ga e _ga_* só são criados depois de aceitares',
-        '<strong>Necessários.</strong> Guardamos no teu browser a tua escolha sobre cookies (mg-consent) e se fechaste o aviso para instalar a app. No mesmo separador, guardamos também a origem da visita (por exemplo chatgpt), só o domínio de onde vieste e a página de entrada, até fechares o separador, para saber de onde veio um registo. Contamos visitas por dia e por origem, sem cookies, sem identificadores e sem o endereço IP. Nada disto te identifica e não precisa de consentimento.',
-        '<time datetime="2026-11-21">21 de novembro de 2026</time>',
+        'O aviso de cookies tem duas escolhas separadas, «Estatística» e «Publicidade». Nenhuma vem marcada: só as ativamos se as escolheres.',
+        'Os cookies _ga e _ga_* só são criados depois de escolheres «Estatística».',
+        '<strong>Necessários.</strong> Guardamos no teu browser as tuas escolhas sobre cookies (mg-consent e mg-consent-ads) e se fechaste o aviso para instalar a app. Contamos visitas por dia e por origem (por exemplo chatgpt), sem cookies, sem identificadores e sem o endereço IP; para não contar a mesma página duas vezes, o separador guarda a hora a que ela abriu. Nada disto te identifica e não precisa de consentimento.',
+        'Com a mesma escolha, guardamos no separador a origem da visita',
+        '<strong>Publicidade (pixel da OpenAI).</strong> O pixel dos anúncios no ChatGPT só é carregado depois de escolheres «Publicidade».',
+        'Não envia o teu email, o teu nome nem o identificador da tua conta.',
+        'ou em Definições → Preferências de cookies, na app web.',
+        'dado em separado para cada um',
+        '<time datetime="2026-12-14">14 de dezembro de 2026</time>',
       ],
     ],
     [
       'en/privacy/index.html',
       'en',
       [
-        'The _ga and _ga_* cookies are only set after you accept',
-        '<strong>Necessary.</strong> We store your cookie choice (mg-consent) and whether you closed the install prompt in your browser. In the same tab we also keep where the visit came from (for example chatgpt), the referring domain only, and the landing page, until you close the tab, so a signup can be attributed. We count visits per day and per source, with no cookies, no identifiers and no IP address. None of this identifies you and it needs no consent.',
-        '<time datetime="2026-11-21">21 November 2026</time>',
+        'The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.',
+        'The _ga and _ga_* cookies are only set after you choose “Statistics”.',
+        '<strong>Necessary.</strong> We store your cookie choices (mg-consent and mg-consent-ads) and whether you closed the install prompt in your browser. We count visits per day and per source (for example chatgpt), with no cookies, no identifiers and no IP address; so the same page is not counted twice, the tab keeps the time it opened. None of this identifies you and it needs no consent.',
+        'With the same choice, the tab keeps where the visit came from',
+        '<strong>Advertising (OpenAI pixel).</strong> The ChatGPT ads pixel is only loaded after you choose “Advertising”.',
+        'It does not send your email, your name or your account identifier.',
+        'or in Settings → Cookie preferences in the web app.',
+        'given separately for each',
+        '<time datetime="2026-12-14">14 December 2026</time>',
       ],
     ],
   ]) {
@@ -812,6 +825,9 @@ try {
     assert.match(html, new RegExp(`<html lang="${lang}"`), rel);
     for (const sentence of sentences) assert.ok(html.includes(sentence), `${rel}: ${sentence.slice(0, 60)}`);
     assert.doesNotMatch(html, /Não te identificam e não precisam de consentimento|They do not identify you and need no consent/, `${rel} old necessary-cookies text`);
+    // The old single consent: the pixel "with the same consent" as GA4, and "Publicidade: Não usamos".
+    assert.doesNotMatch(html, /Com o mesmo consentimento, carregamos também o pixel|With the same consent, we also load/, `${rel} old single consent`);
+    assert.doesNotMatch(html, /Não usamos\.|We do not use any\./, `${rel} old «no advertising» line`);
     assert.match(html, /mailto:ola@microgrind\.app/, rel);
     assert.match(html, /https:\/\/www\.cnpd\.pt\//, rel);
     assert.match(html, /Google Analytics 4/, rel);
@@ -820,24 +836,43 @@ try {
     assert.match(html, /<footer class="site-footer mg-footer">/, rel);
   }
 
-  // Analytics only after consent: no Google script tag in the HTML, a banner, and a footer button.
+  // Analytics and the ads pixel only after their own consent (auditoria da app LEG-03, decisão D36): no Google or
+  // OpenAI script tag in the HTML, a banner with two unticked boxes, and a footer button.
   for (const html of [homePt, homeEn, read('sobre/index.html'), read('privacidade/index.html')]) {
     assert.doesNotMatch(html, /<script[^>]+googletagmanager/);
+    assert.doesNotMatch(html, /<script[^>]+bzrcdn\.openai\.com/);
     assert.match(html, /gtag\('consent', 'default', \{[^}]*analytics_storage: 'denied'/);
-    assert.match(html, /localStorage\.getItem\('mg-consent'\) === 'granted'/);
+    assert.match(html, /localStorage\.getItem\('mg-consent'\) === 'granted'[^\n]*window\.mgLoadAnalytics\(\)/);
+    assert.match(html, /localStorage\.getItem\('mg-consent-ads'\) === 'granted'[^\n]*window\.mgLoadAds\(\)/);
+    // «Estatística» loads Google only; the pixel has its own loader.
+    const head = html.slice(html.indexOf('window.mgLoadAnalytics = function'), html.indexOf('</script>', html.indexOf('window.mgLoadAnalytics = function')));
+    const analyticsLoader = head.slice(0, head.indexOf('window.mgLoadAds = function'));
+    assert.ok(analyticsLoader.includes('googletagmanager.com/gtag/js'), 'the analytics loader adds gtag.js');
+    assert.equal(analyticsLoader.includes('oaiq'), false, 'the analytics loader never loads the ads pixel');
+    assert.ok(head.slice(head.indexOf('window.mgLoadAds = function')).includes('bzrcdn.openai.com/sdk/oaiq.min.js'), 'the ads loader adds the pixel');
     assert.match(html, /data-cookies[^>]*hidden/);
     assert.match(html, /data-cookie-choice="granted"/);
     assert.match(html, /data-cookie-choice="denied"/);
+    assert.match(html, /data-cookie-choice="save"/);
+    assert.match(html, /<input type="checkbox" data-cookie-category="analytics">/, 'the «Estatística» box starts unticked');
+    assert.match(html, /<input type="checkbox" data-cookie-category="ads">/, 'the «Publicidade» box starts unticked');
+    assert.doesNotMatch(html, /data-cookie-category="[^"]*" checked/, 'nothing is ticked for the visitor');
     assert.match(html, /data-cookie-open/);
   }
   assert.match(runtime, /mgLoadAnalytics/);
+  assert.match(runtime, /mgLoadAds/);
+  assert.match(runtime, /'mg-consent-ads'/);
 
-  // Cookie banner: GA4 and the ChatGPT ads pixel, both only after "Aceitar" / "Accept".
-  assert.equal(COOKIES.pt.text, 'Usamos cookies de análise (Google Analytics) e o pixel dos anúncios no ChatGPT para perceber como o site é usado e medir os nossos anúncios. Só os ativamos se aceitares.');
-  assert.equal(COOKIES.en.text, 'We use analytics cookies (Google Analytics) and the ChatGPT ads pixel to understand how the site is used and measure our ads. They are only turned on if you accept.');
+  // Cookie banner: GA4 («Estatística») and the ChatGPT ads pixel («Publicidade»), each only when chosen.
+  assert.equal(COOKIES.pt.text, 'Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres.');
+  assert.equal(COOKIES.en.text, 'We use Google Analytics to understand how the site and the app are used (“Statistics”) and the ChatGPT ads pixel to measure our ads (“Advertising”). They are only turned on if you choose them. You can change your choice at any time.');
   for (const [html, locale] of [[homePt, 'pt'], [homeEn, 'en'], [read('mapa-da-materia/index.html'), 'pt'], [read('en/subject-map/index.html'), 'en']]) {
     assert.ok(html.includes(`<p>${COOKIES[locale].text} <a href=`), `${locale} cookie banner text`);
+    for (const field of ['analytics', 'ads', 'accept', 'save', 'decline']) {
+      assert.ok(html.includes(`>${COOKIES[locale][field]}<`), `${locale} cookie banner ${field}`);
+    }
     assert.doesNotMatch(html, /pixel de anúncios da OpenAI|OpenAI’s ad pixel/, 'old banner text');
+    assert.doesNotMatch(html, /Só os ativamos se aceitares|They are only turned on if you accept/, 'old single-consent banner text');
   }
 
   // mg-attr.js (attribution + cookieless counter): on every page, right after mg.js, no secrets anywhere.

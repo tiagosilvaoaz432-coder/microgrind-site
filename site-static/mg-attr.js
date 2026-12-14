@@ -293,6 +293,20 @@ rewriteNamedUrl(el, name, baseHref, attr);
 }
 }
 }
+function analyticsAllowed(win) {
+try {
+return win.localStorage?.getItem('mg-consent') === 'granted';
+} catch {
+return false;
+}
+}
+function forgetStoredOrigin(storage) {
+try {
+storage?.removeItem(ATTRIBUTION_STORAGE_KEY);
+} catch {
+return;
+}
+}
 function documentStamp(win) {
 try {
 return String(win.performance?.timeOrigin ?? 'site');
@@ -302,13 +316,21 @@ return 'site';
 }
 function bootSiteAttribution(win) {
 try {
-const attr = captureSessionAttribution({
-storage: storageOf(win),
+const storage = storageOf(win);
+const visit = {
 search: win.location.search,
 referrer: win.document.referrer,
 pathname: win.location.pathname,
 pageHost: win.location.hostname,
-});
+};
+let pending = null;
+let attr;
+if (analyticsAllowed(win)) {
+attr = captureSessionAttribution({ ...visit, storage });
+} else {
+attr = readStoredAttribution(storage) ?? parseAttribution(visit);
+pending = attr;
+}
 const baseHref = win.location.href;
 forwardAppLinks(win.document, baseHref, attr);
 rewriteAppUrlAttributes(win.document, baseHref, attr);
@@ -324,6 +346,14 @@ for (const name of APP_URL_ATTRS) rewriteNamedUrl(carrier, name, baseHref, attr)
 },
 true
 );
+win.document.addEventListener('mg:consent', (event) => {
+if (event?.detail?.analytics === true) {
+if (pending && !readStoredAttribution(storage)) writeStoredAttribution(storage, pending);
+} else {
+forgetStoredOrigin(storage);
+}
+pending = null;
+});
 const hit = win.__MG_HIT__;
 recordWebHit({
 pathGroup: webHitPathGroup(win.location.pathname),

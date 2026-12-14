@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js): loaded only after cookie consent -->
+<!-- Google tag (gtag.js) and ads pixel: each loaded only after its own cookie consent -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -16,10 +16,15 @@ window.mgLoadAnalytics = function () {
   loader.async = true;
   loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-MXG7DRQWRG';
   document.head.appendChild(loader);
+};
+window.mgLoadAds = function () {
+  if (window.mgAdsLoaded) return;
+  window.mgAdsLoaded = true;
   !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;d.head.appendChild(j)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
 oaiq("init",{pixelId:"AVdC7CzexyzwxBqEcygmLY",debug:false});
 };
 if ((function () { try { return window.localStorage.getItem('mg-consent') === 'granted'; } catch (e) { return false; } })()) window.mgLoadAnalytics();
+if ((function () { try { return window.localStorage.getItem('mg-consent-ads') === 'granted'; } catch (e) { return false; } })()) window.mgLoadAds();
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,9 +60,9 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <link rel="preload" href="/fonts/bricolage.woff2?v=a97804dc9f" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/marketing.css?v=ef1ffe9468">
 <link rel="stylesheet" href="/motion.css?v=c66cb0463f">
-<link rel="stylesheet" href="/mg.css?v=3adb60c202">
-<script src="/mg.js?v=3c704a3046" defer></script>
-<script type="module" src="/mg-attr.js?v=9403ffe99c"></script>
+<link rel="stylesheet" href="/mg.css?v=6a1e462b6b">
+<script src="/mg.js?v=bc820addfe" defer></script>
+<script type="module" src="/mg-attr.js?v=806d8539f5"></script>
 </head>
 <body class="mg-page mg-page-legal">
 <a class="skip" href="#conteudo">Skip to content</a>
@@ -85,7 +90,7 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <nav class="ph-crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Privacy</li></ol></nav>
 <p class="kicker">Privacy</p>
 <h1>Privacy and cookie policy</h1>
-<p class="updated">Last updated <time datetime="2026-11-21">21 November 2026</time>.</p><p class="lede" data-reveal="rise" style="--d:160ms">This policy covers the microgrind.app website and the web app at microgrind.app/app.</p>
+<p class="updated">Last updated <time datetime="2026-12-14">14 December 2026</time>.</p><p class="lede" data-reveal="rise" style="--d:160ms">This policy covers the microgrind.app website and the web app at microgrind.app/app.</p>
 <div class="hero-actions" data-reveal="rise" style="--d:260ms"><button class="btn js-install" type="button" data-magnetic>Install the app<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></div>
 </div>
 
@@ -100,14 +105,15 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <p>Contact: <a href="mailto:ola@microgrind.app">ola@microgrind.app</a></p>
 <h2>What we collect</h2>
 <p>The website does not ask for your email or create an account. To use the app, open the web app or install the app on your phone.</p>
-<p>If you accept analytics cookies, we use Google Analytics 4 to measure how the website and web app are used: pages viewed, where the visit came from, device and browser type, and approximate country or region. The data is aggregated and we do not use it to identify you.</p>
-<p>With the same consent, we also load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site and when you create an account. It sends OpenAI those events, a random event identifier and technical visit data (page, browser, IP address). It does not send your email or your name.</p>
+<p>The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.</p>
+<p>If you choose “Statistics”, we use Google Analytics 4 to measure how the website and web app are used: pages viewed, where the visit came from, device and browser type, and approximate country or region. The data is aggregated and we do not use it to identify you.</p>
+<p>If you choose “Advertising”, we load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site and when you create an account. It sends OpenAI those events, a random event identifier and technical visit data (page, browser, IP address). It does not send your email, your name or your account identifier.</p>
 <p>We do not sell data and we do not pass it to other companies for marketing.</p>
 <h2>Cookies</h2>
-<ul class="page-list"><li><strong>Necessary.</strong> We store your cookie choice (mg-consent) and whether you closed the install prompt in your browser. In the same tab we also keep where the visit came from (for example chatgpt), the referring domain only, and the landing page, until you close the tab, so a signup can be attributed. We count visits per day and per source, with no cookies, no identifiers and no IP address. None of this identifies you and it needs no consent.</li><li><strong>Analytics (Google Analytics).</strong> The _ga and _ga_* cookies are only set after you accept. They last up to 2 years. Until then, the site loads no Google script.</li><li><strong>Advertising.</strong> We do not use any.</li></ul>
-<p>You can change your choice at any time under “Cookies” in the site footer. If you decline, we delete any analytics cookies already set.</p>
-<h2>Legal basis and Google</h2>
-<p>We use Google Analytics based on your consent (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.</p>
+<ul class="page-list"><li><strong>Necessary.</strong> We store your cookie choices (mg-consent and mg-consent-ads) and whether you closed the install prompt in your browser. We count visits per day and per source (for example chatgpt), with no cookies, no identifiers and no IP address; so the same page is not counted twice, the tab keeps the time it opened. None of this identifies you and it needs no consent.</li><li><strong>Statistics (Google Analytics).</strong> The _ga and _ga_* cookies are only set after you choose “Statistics”. They last up to 2 years. Until then, the site loads no Google script. With the same choice, the tab keeps where the visit came from (for example chatgpt), the referring domain only, and the landing page, until you close the tab, so a signup can be attributed.</li><li><strong>Advertising (OpenAI pixel).</strong> The ChatGPT ads pixel is only loaded after you choose “Advertising”. Until then, the site loads no OpenAI script.</li></ul>
+<p>You can change your choices at any time under “Cookies” in the site footer, or in Settings → Cookie preferences in the web app. If you withdraw “Statistics”, we delete any analytics cookies already set and the visit source kept in the tab. If you withdraw a choice whose script was already running, the page reloads to stop it.</p>
+<h2>Legal basis, Google and OpenAI</h2>
+<p>We use Google Analytics and the ad pixel based on your consent, given separately for each (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.</p>
 <p>Google Analytics is provided by Google Ireland Limited. Google may process data outside the European Union under the EU-U.S. Data Privacy Framework and standard contractual clauses. More at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p>
 <p>The ad pixel is provided by OpenAI, which may process data outside the European Union under standard contractual clauses. More at <a href="https://openai.com/policies/privacy-policy/" rel="noopener">openai.com/policies/privacy-policy</a>.</p>
 <h2>Your rights</h2>
@@ -164,7 +170,7 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <div class="ig-d-pop"><b>Install app?</b><div class="ig-add-row"><span class="ig-logo"></span><div><b>MicroGrind</b><span>microgrind.app</span></div></div><div class="ig-add-actions"><span class="ig-t ig-t-3">Install</span><span>Cancel</span></div></div>
 <div class="ig-d-win"><div class="ig-d-win-bar"><span class="ig-logo"></span><span>MicroGrind</span><span class="ig-d-win-ctl"><i></i><i></i><i></i></span></div><div class="ig-web" aria-hidden="true"><div class="ig-web-head"><span class="ig-logo"></span><span>MicroGrind</span></div><div class="ig-web-hero"><i></i><i></i><i class="short"></i></div><div class="ig-web-card"><b></b><i></i><i class="short"></i></div><div class="ig-web-card"><b></b><i></i></div></div></div>
 </div></div></div><div class="ig-flow"><ol class="ig-steps" aria-label="Steps"><li data-ig-step="1"><button type="button" aria-describedby="mgi-desktop-s1"><span class="ig-num" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Open it in Chrome or Edge</span></button><p id="mgi-desktop-s1">Go to microgrind.app/app.</p></li><li data-ig-step="2"><button type="button" aria-describedby="mgi-desktop-s2"><span class="ig-num" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Click the install icon</span></button><p id="mgi-desktop-s2">It sits on the right of the address bar. You can also find it in the browser’s ⋮ menu.</p></li><li data-ig-step="3"><button type="button" aria-describedby="mgi-desktop-s3"><span class="ig-num" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Confirm with Install</span></button><p id="mgi-desktop-s3">The app shows up in your Start menu or Applications folder.</p></li><li data-ig-step="4"><button type="button" aria-describedby="mgi-desktop-s4"><span class="ig-num" aria-hidden="true"><span>4</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Done</span></button><p id="mgi-desktop-s4">MicroGrind opens in its own window, without tabs.</p></li></ol><p class="ig-tip">Safari on Mac: File menu → Add to Dock.</p></div><div class="ig-go ig-go-bottom"><a class="btn ig-go-btn" href="https://microgrind.app/app/" data-ig-go><span class="ig-go-check" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span>Continue installation</span></a></div></div></div><div class="ig-dialog-foot"><a class="ig-more" href="/en/install/">Full guide →</a></div></div></dialog>
-<section class="mg-cookies" data-cookies role="region" aria-label="Cookies" hidden><p>We use analytics cookies (Google Analytics) and the ChatGPT ads pixel to understand how the site is used and measure our ads. They are only turned on if you accept. <a href="/en/privacy/">Privacy policy</a></p><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">Decline</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">Accept</button></div></section>
+<section class="mg-cookies" data-cookies role="region" aria-label="Cookies" hidden><p>We use Google Analytics to understand how the site and the app are used (“Statistics”) and the ChatGPT ads pixel to measure our ads (“Advertising”). They are only turned on if you choose them. You can change your choice at any time. <a href="/en/privacy/">Privacy policy</a></p><div class="mg-cookies-choices"><label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="analytics"><span>Statistics</span></label><label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="ads"><span>Advertising</span></label></div><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">Decline all</button><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="save">Save</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">Accept all</button></div></section>
 <script>
 (function () {
   var motion = window.matchMedia('(prefers-reduced-motion: reduce)');

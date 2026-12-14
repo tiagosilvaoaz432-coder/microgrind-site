@@ -186,29 +186,44 @@ export function renderFooter({ locale, onHome = false }) {
 /** Install dialog with the full guide (install.mjs). Every .js-install button opens it (mg.js). */
 export { renderInstallDialog } from './install.mjs';
 
-/** Banner copy. label/text/policy/accept/decline match the app's cookieBanner (locales/<pt-PT|en>/common.json; check-app-parity.mjs). */
+/**
+ * Banner copy. Every field except footer matches the app's cookieBanner (locales/<pt-PT|en>/common.json;
+ * check-app-parity.mjs). Two separate choices (auditoria da app LEG-03, decisão D36): «Estatística»
+ * (Google Analytics) and «Publicidade» (the ChatGPT ads pixel).
+ */
 export const COOKIES = {
   pt: {
     footer: 'Cookies',
     label: 'Cookies',
-    text: 'Usamos cookies de análise (Google Analytics) e o pixel dos anúncios no ChatGPT para perceber como o site é usado e medir os nossos anúncios. Só os ativamos se aceitares.',
+    text: 'Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres.',
     policy: 'Política de privacidade',
-    accept: 'Aceitar',
-    decline: 'Recusar',
+    analytics: 'Estatística',
+    ads: 'Publicidade',
+    accept: 'Aceitar tudo',
+    save: 'Guardar',
+    decline: 'Recusar tudo',
   },
   en: {
     footer: 'Cookies',
     label: 'Cookies',
-    text: 'We use analytics cookies (Google Analytics) and the ChatGPT ads pixel to understand how the site is used and measure our ads. They are only turned on if you accept.',
+    text: 'We use Google Analytics to understand how the site and the app are used (“Statistics”) and the ChatGPT ads pixel to measure our ads (“Advertising”). They are only turned on if you choose them. You can change your choice at any time.',
     policy: 'Privacy policy',
-    accept: 'Accept',
-    decline: 'Decline',
+    analytics: 'Statistics',
+    ads: 'Advertising',
+    accept: 'Accept all',
+    save: 'Save',
+    decline: 'Decline all',
   },
 };
 
-/** Cookie consent banner. mg.js shows it until the visitor chooses; the footer button reopens it. */
+/**
+ * Cookie consent banner. mg.js shows it while either choice is missing and the footer button reopens it.
+ * The two boxes start unticked; mg.js ticks the ones already allowed when it reopens.
+ */
 export function renderCookieBanner(locale) {
   const t = COOKIES[locale];
   const policy = CHROME[locale].privacyHref;
-  return `<section class="mg-cookies" data-cookies role="region" aria-label="${esc(t.label)}" hidden><p>${esc(t.text)} <a href="${policy}">${esc(t.policy)}</a></p><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">${esc(t.decline)}</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">${esc(t.accept)}</button></div></section>`;
+  const box = (category, label) =>
+    `<label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="${category}"><span>${esc(label)}</span></label>`;
+  return `<section class="mg-cookies" data-cookies role="region" aria-label="${esc(t.label)}" hidden><p>${esc(t.text)} <a href="${policy}">${esc(t.policy)}</a></p><div class="mg-cookies-choices">${box('analytics', t.analytics)}${box('ads', t.ads)}</div><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">${esc(t.decline)}</button><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="save">${esc(t.save)}</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">${esc(t.accept)}</button></div></section>`;
 }

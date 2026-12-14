@@ -832,7 +832,11 @@ body:not(.mg-home) main { position: relative; }
 .mg-cookies.is-up { transform: none; opacity: 1; }
 .mg-cookies p { color: var(--ink-2); font-size: 0.9rem; line-height: 1.5; }
 .mg-cookies a { color: var(--ink); }
-.mg-cookies-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.mg-cookies-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.mg-cookie-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink); font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.mg-cookie-choice:has(input:checked) { border-color: var(--blue); background: rgba(59, 130, 246, 0.15); }
+.mg-cookie-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
+.mg-cookies-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .mg-link-button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .pg-body .legal-wide .legal-inner { max-width: 1040px; }
 .compare-hub table { min-width: 48rem; }

@@ -4,11 +4,14 @@
  * Updated 6 Nov 2026: the OpenAI ads pixel (lib/oaiq.ts) loads with the same consent.
  * Updated 21 Nov 2026: the tab keeps the visit's source in sessionStorage (mg-attr) and every page
  * counts one cookieless visit per day and source (mg-attr.js → public.record_web_hit), without consent.
+ * Updated 14 Dec 2026 (auditoria da app LEG-03, decisão D36): two separate choices, «Estatística» (GA4,
+ * and the visit's source kept in the tab) and «Publicidade» (the OpenAI ads pixel); changing a choice
+ * deletes what the old one allowed and reloads the page. The cookieless counter stays without consent.
  * Keep this text in line with what the site actually does.
  */
 const UPDATED = {
-  pt: '<p class="updated">Atualizado a <time datetime="2026-11-21">21 de novembro de 2026</time>.</p>',
-  en: '<p class="updated">Last updated <time datetime="2026-11-21">21 November 2026</time>.</p>',
+  pt: '<p class="updated">Atualizado a <time datetime="2026-12-14">14 de dezembro de 2026</time>.</p>',
+  en: '<p class="updated">Last updated <time datetime="2026-12-14">14 December 2026</time>.</p>',
 };
 
 const mail = { href: 'mailto:ola@microgrind.app', text: 'ola@microgrind.app' };
@@ -38,11 +41,15 @@ export const legalPages = [
       { type: 'p', text: 'O site não pede o teu email nem cria conta. Para usar a app, abres a app web ou instalas a app no telemóvel.' },
       {
         type: 'p',
-        text: 'Se aceitares os cookies de análise, usamos o Google Analytics 4 para medir como o site e a app web são usados: páginas vistas, origem da visita, tipo de dispositivo e browser, e país ou região aproximados. Os dados são agregados e não os usamos para te identificar.',
+        text: 'O aviso de cookies tem duas escolhas separadas, «Estatística» e «Publicidade». Nenhuma vem marcada: só as ativamos se as escolheres.',
       },
       {
         type: 'p',
-        text: 'Com o mesmo consentimento, carregamos também o pixel de medição de anúncios da OpenAI (ChatGPT Ads). Serve para saber se os nossos anúncios no ChatGPT funcionam: regista quando abres a app web a partir do site e quando crias conta. Envia à OpenAI esses eventos, um identificador aleatório do evento e dados técnicos da visita (página, browser, endereço IP). Não envia o teu email nem o teu nome.',
+        text: 'Se escolheres «Estatística», usamos o Google Analytics 4 para medir como o site e a app web são usados: páginas vistas, origem da visita, tipo de dispositivo e browser, e país ou região aproximados. Os dados são agregados e não os usamos para te identificar.',
+      },
+      {
+        type: 'p',
+        text: 'Se escolheres «Publicidade», carregamos o pixel de medição de anúncios da OpenAI (ChatGPT Ads). Serve para saber se os nossos anúncios no ChatGPT funcionam: regista quando abres a app web a partir do site e quando crias conta. Envia à OpenAI esses eventos, um identificador aleatório do evento e dados técnicos da visita (página, browser, endereço IP). Não envia o teu email, o teu nome nem o identificador da tua conta.',
       },
       { type: 'p', text: 'Não vendemos dados e não os passamos a outras empresas para marketing.' },
       { type: 'h2', text: 'Cookies' },
@@ -52,18 +59,21 @@ export const legalPages = [
         items: [
           [
             { strong: true, text: 'Necessários.' },
-            { text: ' Guardamos no teu browser a tua escolha sobre cookies (mg-consent) e se fechaste o aviso para instalar a app. No mesmo separador, guardamos também a origem da visita (por exemplo chatgpt), só o domínio de onde vieste e a página de entrada, até fechares o separador, para saber de onde veio um registo. Contamos visitas por dia e por origem, sem cookies, sem identificadores e sem o endereço IP. Nada disto te identifica e não precisa de consentimento.' },
+            { text: ' Guardamos no teu browser as tuas escolhas sobre cookies (mg-consent e mg-consent-ads) e se fechaste o aviso para instalar a app. Contamos visitas por dia e por origem (por exemplo chatgpt), sem cookies, sem identificadores e sem o endereço IP; para não contar a mesma página duas vezes, o separador guarda a hora a que ela abriu. Nada disto te identifica e não precisa de consentimento.' },
           ],
           [
-            { strong: true, text: 'Análise (Google Analytics).' },
-            { text: ' Os cookies _ga e _ga_* só são criados depois de aceitares. Duram até 2 anos. Antes disso, o site não carrega nenhum script da Google.' },
+            { strong: true, text: 'Estatística (Google Analytics).' },
+            { text: ' Os cookies _ga e _ga_* só são criados depois de escolheres «Estatística». Duram até 2 anos. Antes disso, o site não carrega nenhum script da Google. Com a mesma escolha, guardamos no separador a origem da visita (por exemplo chatgpt), só o domínio de onde vieste e a página de entrada, até fechares o separador, para saber de onde veio um registo.' },
           ],
-          [{ strong: true, text: 'Publicidade.' }, { text: ' Não usamos.' }],
+          [
+            { strong: true, text: 'Publicidade (pixel da OpenAI).' },
+            { text: ' O pixel dos anúncios no ChatGPT só é carregado depois de escolheres «Publicidade». Antes disso, o site não carrega nenhum script da OpenAI.' },
+          ],
         ],
       },
-      { type: 'p', text: 'Podes mudar a tua escolha a qualquer momento em «Cookies», no rodapé do site. Se recusares, apagamos os cookies de análise que existam.' },
-      { type: 'h2', text: 'Base legal e Google' },
-      { type: 'p', text: 'Usamos o Google Analytics com base no teu consentimento (artigo 6.º, n.º 1, alínea a) do RGPD). Podes retirá-lo quando quiseres, sem afetar o que foi feito antes.' },
+      { type: 'p', text: 'Podes mudar as tuas escolhas a qualquer momento em «Cookies», no rodapé do site, ou em Definições → Preferências de cookies, na app web. Se retirares «Estatística», apagamos os cookies de análise que existam e a origem da visita guardada no separador. Se retirares uma escolha cujo script já estava a funcionar, a página volta a carregar para o parar.' },
+      { type: 'h2', text: 'Base legal, Google e OpenAI' },
+      { type: 'p', text: 'Usamos o Google Analytics e o pixel de anúncios com base no teu consentimento, dado em separado para cada um (artigo 6.º, n.º 1, alínea a) do RGPD). Podes retirá-lo quando quiseres, sem afetar o que foi feito antes.' },
       {
         type: 'p',
         parts: [
@@ -113,11 +123,15 @@ export const legalPages = [
       { type: 'p', text: 'The website does not ask for your email or create an account. To use the app, open the web app or install the app on your phone.' },
       {
         type: 'p',
-        text: 'If you accept analytics cookies, we use Google Analytics 4 to measure how the website and web app are used: pages viewed, where the visit came from, device and browser type, and approximate country or region. The data is aggregated and we do not use it to identify you.',
+        text: 'The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.',
       },
       {
         type: 'p',
-        text: 'With the same consent, we also load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site and when you create an account. It sends OpenAI those events, a random event identifier and technical visit data (page, browser, IP address). It does not send your email or your name.',
+        text: 'If you choose “Statistics”, we use Google Analytics 4 to measure how the website and web app are used: pages viewed, where the visit came from, device and browser type, and approximate country or region. The data is aggregated and we do not use it to identify you.',
+      },
+      {
+        type: 'p',
+        text: 'If you choose “Advertising”, we load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site and when you create an account. It sends OpenAI those events, a random event identifier and technical visit data (page, browser, IP address). It does not send your email, your name or your account identifier.',
       },
       { type: 'p', text: 'We do not sell data and we do not pass it to other companies for marketing.' },
       { type: 'h2', text: 'Cookies' },
@@ -127,18 +141,21 @@ export const legalPages = [
         items: [
           [
             { strong: true, text: 'Necessary.' },
-            { text: ' We store your cookie choice (mg-consent) and whether you closed the install prompt in your browser. In the same tab we also keep where the visit came from (for example chatgpt), the referring domain only, and the landing page, until you close the tab, so a signup can be attributed. We count visits per day and per source, with no cookies, no identifiers and no IP address. None of this identifies you and it needs no consent.' },
+            { text: ' We store your cookie choices (mg-consent and mg-consent-ads) and whether you closed the install prompt in your browser. We count visits per day and per source (for example chatgpt), with no cookies, no identifiers and no IP address; so the same page is not counted twice, the tab keeps the time it opened. None of this identifies you and it needs no consent.' },
           ],
           [
-            { strong: true, text: 'Analytics (Google Analytics).' },
-            { text: ' The _ga and _ga_* cookies are only set after you accept. They last up to 2 years. Until then, the site loads no Google script.' },
+            { strong: true, text: 'Statistics (Google Analytics).' },
+            { text: ' The _ga and _ga_* cookies are only set after you choose “Statistics”. They last up to 2 years. Until then, the site loads no Google script. With the same choice, the tab keeps where the visit came from (for example chatgpt), the referring domain only, and the landing page, until you close the tab, so a signup can be attributed.' },
           ],
-          [{ strong: true, text: 'Advertising.' }, { text: ' We do not use any.' }],
+          [
+            { strong: true, text: 'Advertising (OpenAI pixel).' },
+            { text: ' The ChatGPT ads pixel is only loaded after you choose “Advertising”. Until then, the site loads no OpenAI script.' },
+          ],
         ],
       },
-      { type: 'p', text: 'You can change your choice at any time under “Cookies” in the site footer. If you decline, we delete any analytics cookies already set.' },
-      { type: 'h2', text: 'Legal basis and Google' },
-      { type: 'p', text: 'We use Google Analytics based on your consent (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.' },
+      { type: 'p', text: 'You can change your choices at any time under “Cookies” in the site footer, or in Settings → Cookie preferences in the web app. If you withdraw “Statistics”, we delete any analytics cookies already set and the visit source kept in the tab. If you withdraw a choice whose script was already running, the page reloads to stop it.' },
+      { type: 'h2', text: 'Legal basis, Google and OpenAI' },
+      { type: 'p', text: 'We use Google Analytics and the ad pixel based on your consent, given separately for each (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.' },
       {
         type: 'p',
         parts: [

@@ -30,7 +30,7 @@ import {
   STREAK_DAY_MINUTES,
 } from '../lib/app-limits.mjs';
 import * as siteAttr from '../lib/attribution.mjs';
-import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
+import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_CONSENT_KEY, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
 import * as siteHit from '../lib/web-hit.mjs';
 import { COOKIES } from '../marketing/chrome.mjs';
 import { planCreditsFromMigrations } from './plan-credits.mjs';
@@ -130,6 +130,8 @@ assert.deepEqual(
 );
 assert.equal(GA4_MEASUREMENT_ID_PRODUCTION, ga4.GA4_MEASUREMENT_ID_PRODUCTION, 'GA4 measurement ID');
 assert.equal(GA4_CONSENT_KEY, ga4.GA4_CONSENT_KEY, 'consent key');
+// «Publicidade» (auditoria da app LEG-03, decisão D36): the site and the app share the ads consent key.
+assert.equal(OAIQ_CONSENT_KEY, oaiq.OAIQ_CONSENT_KEY, 'ads consent key (the app needs LEG-03: lib/oaiq.ts OAIQ_CONSENT_KEY)');
 assert.equal(OAIQ_PIXEL_ID, oaiq.OAIQ_PIXEL_ID, 'OpenAI pixel ID');
 
 // ---------- Attribution (lib/attribution.mjs ↔ app lib/attribution.ts) ----------
@@ -462,7 +464,7 @@ for (const group of new Set(['/', '/mapa-da-materia/'].map(siteAttr.webHitPathGr
 for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
   const banner = JSON.parse(readFileSync(appFile(`locales/${folder}/common.json`), 'utf8')).cookieBanner;
   assert.ok(banner, `app locales/${folder}/common.json has cookieBanner`);
-  for (const field of ['label', 'text', 'policy', 'accept', 'decline']) {
+  for (const field of ['label', 'text', 'policy', 'analytics', 'ads', 'accept', 'save', 'decline']) {
     assert.equal(COOKIES[locale][field], banner[field], `cookie banner ${locale}.${field}`);
   }
 }

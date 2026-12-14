@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-<!-- Google tag (gtag.js): loaded only after cookie consent -->
+<!-- Google tag (gtag.js) and ads pixel: each loaded only after its own cookie consent -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -16,10 +16,15 @@ window.mgLoadAnalytics = function () {
   loader.async = true;
   loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-MXG7DRQWRG';
   document.head.appendChild(loader);
+};
+window.mgLoadAds = function () {
+  if (window.mgAdsLoaded) return;
+  window.mgAdsLoaded = true;
   !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;d.head.appendChild(j)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");
 oaiq("init",{pixelId:"AVdC7CzexyzwxBqEcygmLY",debug:false});
 };
 if ((function () { try { return window.localStorage.getItem('mg-consent') === 'granted'; } catch (e) { return false; } })()) window.mgLoadAnalytics();
+if ((function () { try { return window.localStorage.getItem('mg-consent-ads') === 'granted'; } catch (e) { return false; } })()) window.mgLoadAds();
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,9 +60,9 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <link rel="preload" href="/fonts/bricolage.woff2?v=a97804dc9f" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/marketing.css?v=ef1ffe9468">
 <link rel="stylesheet" href="/motion.css?v=c66cb0463f">
-<link rel="stylesheet" href="/mg.css?v=3adb60c202">
-<script src="/mg.js?v=3c704a3046" defer></script>
-<script type="module" src="/mg-attr.js?v=9403ffe99c"></script>
+<link rel="stylesheet" href="/mg.css?v=6a1e462b6b">
+<script src="/mg.js?v=bc820addfe" defer></script>
+<script type="module" src="/mg-attr.js?v=806d8539f5"></script>
 </head>
 <body class="mg-page mg-page-pricing">
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -168,7 +173,7 @@ if ((function () { try { return window.localStorage.getItem('mg-consent') === 'g
 <div class="ig-d-pop"><b>Instalar app?</b><div class="ig-add-row"><span class="ig-logo"></span><div><b>MicroGrind</b><span>microgrind.app</span></div></div><div class="ig-add-actions"><span class="ig-t ig-t-3">Instalar</span><span>Cancelar</span></div></div>
 <div class="ig-d-win"><div class="ig-d-win-bar"><span class="ig-logo"></span><span>MicroGrind</span><span class="ig-d-win-ctl"><i></i><i></i><i></i></span></div><div class="ig-web" aria-hidden="true"><div class="ig-web-head"><span class="ig-logo"></span><span>MicroGrind</span></div><div class="ig-web-hero"><i></i><i></i><i class="short"></i></div><div class="ig-web-card"><b></b><i></i><i class="short"></i></div><div class="ig-web-card"><b></b><i></i></div></div></div>
 </div></div></div><div class="ig-flow"><ol class="ig-steps" aria-label="Passos"><li data-ig-step="1"><button type="button" aria-describedby="mgi-desktop-s1"><span class="ig-num" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Abre no Chrome ou no Edge</span></button><p id="mgi-desktop-s1">Vai a microgrind.app/app.</p></li><li data-ig-step="2"><button type="button" aria-describedby="mgi-desktop-s2"><span class="ig-num" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Clica no ícone de instalar</span></button><p id="mgi-desktop-s2">Fica no lado direito da barra de endereço. Também o encontras no menu ⋮ do browser.</p></li><li data-ig-step="3"><button type="button" aria-describedby="mgi-desktop-s3"><span class="ig-num" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Confirma em Instalar</span></button><p id="mgi-desktop-s3">A app fica no menu Iniciar ou na pasta Aplicações.</p></li><li data-ig-step="4"><button type="button" aria-describedby="mgi-desktop-s4"><span class="ig-num" aria-hidden="true"><span>4</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span class="ig-step-title">Pronto</span></button><p id="mgi-desktop-s4">A MicroGrind abre numa janela própria, sem separadores.</p></li></ol><p class="ig-tip">Safari no Mac: menu Ficheiro → Adicionar à Dock.</p></div><div class="ig-go ig-go-bottom"><a class="btn ig-go-btn" href="https://microgrind.app/app/" data-ig-go><span class="ig-go-check" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span><span>Continuar instalação</span></a></div></div></div><div class="ig-dialog-foot"><a class="ig-more" href="/instalar/">Guia completo →</a></div></div></dialog>
-<section class="mg-cookies" data-cookies role="region" aria-label="Cookies" hidden><p>Usamos cookies de análise (Google Analytics) e o pixel dos anúncios no ChatGPT para perceber como o site é usado e medir os nossos anúncios. Só os ativamos se aceitares. <a href="/privacidade/">Política de privacidade</a></p><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">Recusar</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">Aceitar</button></div></section>
+<section class="mg-cookies" data-cookies role="region" aria-label="Cookies" hidden><p>Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres. <a href="/privacidade/">Política de privacidade</a></p><div class="mg-cookies-choices"><label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="analytics"><span>Estatística</span></label><label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="ads"><span>Publicidade</span></label></div><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">Recusar tudo</button><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="save">Guardar</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">Aceitar tudo</button></div></section>
 <script>
 (function () {
   var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
