@@ -80,9 +80,25 @@ test('fails on a change it cannot read, on an unknown row and when nothing is fo
     /unknown plan_prices row nope/
   );
   assert.throws(
-    () => planPricesFromMigrations([{ name: '1.sql', sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('a_key', 1) on conflict do nothing;" }]),
+    () => planPricesFromMigrations([{ name: '1.sql', sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('a_key', 1) on conflict (lookup_key) do update set amount_cents = 1;" }]),
     /on conflict/
   );
   assert.throws(() => planPricesFromMigrations([{ name: '1.sql', sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('a_key');" }]), /1 values for 2 columns/);
   assert.throws(() => planPricesFromMigrations([{ name: 'x.sql', sql: "update public.plans set price_cents = 999 where code = 'plus';" }]), /No public\.plan_prices rows/);
+});
+
+test('on conflict do nothing adds new keys and keeps the rows already there (app migration 20261216113700)', () => {
+  const rows = planPricesFromMigrations([
+    { name: '1.sql', sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('a_key', 1);" },
+    {
+      name: '2.sql',
+      sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('a_key', 9), ('b_key', 2) on conflict (lookup_key) do nothing;",
+    },
+    { name: '3.sql', sql: "insert into public.plan_prices (lookup_key, amount_cents) values ('c_key', 3) on conflict do nothing;" },
+  ]);
+  assert.deepEqual(rows, [
+    { lookup_key: 'a_key', amount_cents: 1 },
+    { lookup_key: 'b_key', amount_cents: 2 },
+    { lookup_key: 'c_key', amount_cents: 3 },
+  ]);
 });
