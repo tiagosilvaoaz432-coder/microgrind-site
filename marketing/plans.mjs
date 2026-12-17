@@ -1,13 +1,13 @@
 /**
  * Plans and prices for the public /planos/ and /en/pricing/ pages.
- * Every number and line mirrors the app's plans screen with the 2026 catalog (switch pricing_2026 on):
+ * Every number and line mirrors the app's plans screen with the 2027 catalog (switch pricing_2027 on):
  * components/plans/PlansOffer.tsx (creditFacts(), periodFacts()), PeriodPicker.tsx and PeriodPrice.tsx, with the
- * copy of locales/<pt-PT|en>/plans.json (block catalog2026).
- * - Prices: PRICES_2026 in lib/app-limits.mjs (public.plan_prices, catalog '2026'). Plus, Pro and Ultra on four
- *   billing periods: Mensal (1 month), Trimestral (3), Semestral (6) and Anual (12). The price in front is the monthly
- *   equivalent (amount ÷ months, floored to the cent), then the amount charged and how often, then the saving against
- *   paying the monthly price for the same months (floored to a whole percent), like get_plan_catalog(). The page opens
- *   on Anual, the best value, like the app.
+ * copy of locales/<pt-PT|en>/plans.json (block catalog2026, which the app also uses for the 2027 prices).
+ * - Prices: PRICES_2027 in lib/app-limits.mjs (public.plan_prices, catalog '2027'). Plus, Pro and Ultra on three
+ *   billing periods: Mensal (1 month), Semestral (6) and Anual (12); the 2027 catalog has no Trimestral. The price
+ *   in front is the monthly equivalent (amount ÷ months, floored to the cent), then the amount charged and how often,
+ *   then the saving against paying the monthly price for the same months (floored to a whole percent), like
+ *   get_plan_catalog(). The page opens on Anual, the best value, like the app.
  * - Passe Época is no longer sold: no card, no table column, no structured data. One line in the note under the
  *   cards says that students who have one keep it.
  * - AI credits: public.plans.credit_quota (supabase/migrations, docs/creditos-ia.md). One pool for the tutor,
@@ -37,15 +37,15 @@ import {
   MAP_CREDITS_PER_1000_CHARACTERS,
   MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
   PERIOD_MONTHS,
-  PRICES_2026,
+  PRICES_2027,
   TUTOR_CREDITS_PER_FAST_MESSAGE,
 } from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
   free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0, advanced: false },
-  plus: { prices: PRICES_2026.plus, credits: 2000, creditWindow: 'month', exams: 3, advanced: false },
-  pro: { prices: PRICES_2026.pro, credits: 4000, creditWindow: 'month', exams: 10, advanced: true },
-  ultra: { prices: PRICES_2026.ultra, credits: 10_000, creditWindow: 'month', exams: 15, advanced: true },
+  plus: { prices: PRICES_2027.plus, credits: 2000, creditWindow: 'month', exams: 3, advanced: false },
+  pro: { prices: PRICES_2027.pro, credits: 4000, creditWindow: 'month', exams: 10, advanced: true },
+  ultra: { prices: PRICES_2027.ultra, credits: 10_000, creditWindow: 'month', exams: 15, advanced: true },
 };
 
 export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra'];
@@ -55,8 +55,11 @@ export const FEATURED_PLAN = 'pro';
 export const BEST_VALUE_PLAN = 'pro';
 export const CHARACTERS_PER_PAGE = 3000;
 
-/** Billing periods, in the order of the app's period picker (PERIOD_ORDER in lib/plan-catalog.logic.ts). */
-export const PERIODS = ['month', 'quarter', 'semester', 'year'];
+/**
+ * Billing periods, in the order of the app's period picker: PERIOD_ORDER in lib/plan-catalog.logic.ts, keeping only
+ * the periods the catalog sells (the 2027 catalog has no quarter).
+ */
+export const PERIODS = ['month', 'semester', 'year'];
 
 /** The period the page opens on. The app's plans screen opens on the yearly period too. */
 export const DEFAULT_PERIOD = 'year';
@@ -176,15 +179,15 @@ export function cheapestOffer() {
 
 /**
  * PAG-11 (auditoria da app, fase 4, decisão D23): the amount actually charged, next to every «from X/month»,
- * as prominent as it: «47,88 € cobrados por ano» / «€47.88 billed yearly».
+ * as prominent as it: «55,08 € cobrados por ano» / «€55.08 billed yearly».
  */
 export function cheapestBilled(locale) {
   const offer = cheapestOffer();
   const amount = euros(offer.chargedCents, locale);
   const words =
     locale === 'en'
-      ? { month: 'billed monthly', quarter: 'billed every 3 months', semester: 'billed every 6 months', year: 'billed yearly' }
-      : { month: 'cobrados por mês', quarter: 'cobrados a cada 3 meses', semester: 'cobrados a cada 6 meses', year: 'cobrados por ano' };
+      ? { month: 'billed monthly', semester: 'billed every 6 months', year: 'billed yearly' }
+      : { month: 'cobrados por mês', semester: 'cobrados a cada 6 meses', year: 'cobrados por ano' };
   return `${amount} ${words[offer.period]}`;
 }
 
@@ -209,7 +212,7 @@ const PT = {
   },
   featured: 'Mais escolhido',
   periodLabel: 'Período de faturação',
-  periods: { month: 'Mensal', quarter: 'Trimestral', semester: 'Semestral', year: 'Anual' }, // app
+  periods: { month: 'Mensal', semester: 'Semestral', year: 'Anual' }, // app
   periodSave: (p) => `−${p}%`, // app
   periodSaveA11y: (p) => `Poupas ${p}% face ao mensal`, // app
   noSaving: 'Preço base', // app
@@ -220,14 +223,12 @@ const PT = {
   equivalentA11y: (v) => `Equivalente a ${v} por mês`, // app
   billed: {
     month: (v) => `Cobrado ${v} todos os meses`,
-    quarter: (v) => `Cobrado ${v} a cada 3 meses`,
     semester: (v) => `Cobrado ${v} a cada 6 meses`,
     year: (v) => `Cobrado ${v} uma vez por ano`,
   }, // app
   save: (p, instead, price) => `Poupas ${p}% face ao mensal (${instead} → ${price})`, // app
   renews: {
     month: (v) => `Renova automaticamente todos os meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do mês pago.`,
-    quarter: (v) => `Renova automaticamente a cada 3 meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago.`,
     semester: (v) => `Renova automaticamente a cada 6 meses, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do período pago.`,
     year: (v) => `Renova automaticamente todos os anos, por ${v}, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.`,
   }, // app
@@ -252,7 +253,6 @@ const PT = {
   tableSave: (p) => `poupas ${p}%`,
   tablePrice: {
     month: (amount) => `${amount}/mês`,
-    quarter: (amount, monthly) => `${amount} a cada 3 meses (${monthly}/mês)`,
     semester: (amount, monthly) => `${amount} a cada 6 meses (${monthly}/mês)`,
     year: (amount, monthly) => `${amount} por ano (${monthly}/mês)`,
   },
@@ -268,7 +268,7 @@ const EN = {
   },
   featured: 'Most popular',
   periodLabel: 'Billing period',
-  periods: { month: 'Monthly', quarter: 'Quarterly', semester: '6 months', year: 'Yearly' }, // app
+  periods: { month: 'Monthly', semester: '6 months', year: 'Yearly' }, // app
   periodSave: (p) => `−${p}%`, // app
   periodSaveA11y: (p) => `You save ${p}% compared with monthly`, // app
   noSaving: 'Base price', // app
@@ -279,14 +279,12 @@ const EN = {
   equivalentA11y: (v) => `Equivalent to ${v} a month`, // app
   billed: {
     month: (v) => `Billed ${v} every month`,
-    quarter: (v) => `Billed ${v} every 3 months`,
     semester: (v) => `Billed ${v} every 6 months`,
     year: (v) => `Billed ${v} once a year`,
   }, // app
   save: (p, instead, price) => `You save ${p}% compared with monthly (${instead} → ${price})`, // app
   renews: {
     month: (v) => `Renews automatically every month, for ${v}, until you cancel. If you cancel, you keep access until the end of the month you paid for.`,
-    quarter: (v) => `Renews automatically every 3 months, for ${v}, until you cancel. If you cancel, you keep access until the end of the period you paid for.`,
     semester: (v) => `Renews automatically every 6 months, for ${v}, until you cancel. If you cancel, you keep access until the end of the period you paid for.`,
     year: (v) => `Renews automatically every year, for ${v}, until you cancel. If you cancel, you keep access until the end of the year you paid for.`,
   }, // app
@@ -311,7 +309,6 @@ const EN = {
   tableSave: (p) => `save ${p}%`,
   tablePrice: {
     month: (amount) => `${amount}/month`,
-    quarter: (amount, monthly) => `${amount} every 3 months (${monthly}/month)`,
     semester: (amount, monthly) => `${amount} every 6 months (${monthly}/month)`,
     year: (amount, monthly) => `${amount} a year (${monthly}/month)`,
   },
@@ -492,11 +489,11 @@ export const pricingPages = [
         items: [
           {
             q: 'Quanto custa a MicroGrind?',
-            a: `Há um plano Grátis. O Plus custa ${monthlyPrice('plus', 'pt')} por mês, o Pro ${monthlyPrice('pro', 'pt')} por mês e o Ultra ${monthlyPrice('ultra', 'pt')} por mês. Nos períodos mais longos pagas menos por mês: face ao mensal, poupas ${save('quarter')}% no trimestral, ${save('semester')}% no semestral e ${save('year')}% no anual. No anual, o Plus fica a ${periodEquivalent('plus', 'year', 'pt')} por mês (${periodPrice('plus', 'year', 'pt')} por ano), o Pro a ${periodEquivalent('pro', 'year', 'pt')} por mês (${periodPrice('pro', 'year', 'pt')} por ano) e o Ultra a ${periodEquivalent('ultra', 'year', 'pt')} por mês (${periodPrice('ultra', 'year', 'pt')} por ano).`,
+            a: `Há um plano Grátis. O Plus custa ${monthlyPrice('plus', 'pt')} por mês, o Pro ${monthlyPrice('pro', 'pt')} por mês e o Ultra ${monthlyPrice('ultra', 'pt')} por mês. Nos períodos mais longos pagas menos por mês: face ao mensal, poupas ${save('semester')}% no semestral e ${save('year')}% no anual. No anual, o Plus fica a ${periodEquivalent('plus', 'year', 'pt')} por mês (${periodPrice('plus', 'year', 'pt')} por ano), o Pro a ${periodEquivalent('pro', 'year', 'pt')} por mês (${periodPrice('pro', 'year', 'pt')} por ano) e o Ultra a ${periodEquivalent('ultra', 'year', 'pt')} por mês (${periodPrice('ultra', 'year', 'pt')} por ano).`,
           },
           {
-            q: 'Como funcionam o mensal, o trimestral, o semestral e o anual?',
-            a: 'Escolhes pagar todos os meses, a cada 3 meses, a cada 6 meses ou uma vez por ano. O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar: pagas o valor do período de uma vez e a subscrição renova automaticamente no fim de cada período, até cancelares. Em qualquer período, os créditos de IA renovam todos os meses, e não só no fim do período.',
+            q: 'Como funcionam o mensal, o semestral e o anual?',
+            a: 'Escolhes pagar todos os meses, a cada 6 meses ou uma vez por ano. O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar: pagas o valor do período de uma vez e a subscrição renova automaticamente no fim de cada período, até cancelares. Em qualquer período, os créditos de IA renovam todos os meses, e não só no fim do período.',
           },
           {
             q: 'O que são os créditos de IA?',
@@ -504,7 +501,7 @@ export const pricingPages = [
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, trimestral, semestral ou anual. No Grátis, os créditos são para usar uma vez. Os do mês grátis com o código da tua associação de estudantes expiram no fim desse mês.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, semestral ou anual. No Grátis, os créditos são para usar uma vez. Os do mês grátis com o código da tua associação de estudantes expiram no fim desse mês.',
           },
           {
             q: 'Posso cancelar?',
@@ -563,11 +560,11 @@ export const pricingPages = [
         items: [
           {
             q: 'How much does MicroGrind cost?',
-            a: `There is a Free plan. Plus is ${monthlyPrice('plus', 'en')} a month, Pro ${monthlyPrice('pro', 'en')} a month and Ultra ${monthlyPrice('ultra', 'en')} a month. Longer periods cost less per month: compared with monthly, you save ${save('quarter')}% on quarterly, ${save('semester')}% on 6-month and ${save('year')}% on yearly billing. On yearly billing, Plus works out at ${periodEquivalent('plus', 'year', 'en')} a month (${periodPrice('plus', 'year', 'en')} a year), Pro at ${periodEquivalent('pro', 'year', 'en')} a month (${periodPrice('pro', 'year', 'en')} a year) and Ultra at ${periodEquivalent('ultra', 'year', 'en')} a month (${periodPrice('ultra', 'year', 'en')} a year).`,
+            a: `There is a Free plan. Plus is ${monthlyPrice('plus', 'en')} a month, Pro ${monthlyPrice('pro', 'en')} a month and Ultra ${monthlyPrice('ultra', 'en')} a month. Longer periods cost less per month: compared with monthly, you save ${save('semester')}% on 6-month and ${save('year')}% on yearly billing. On yearly billing, Plus works out at ${periodEquivalent('plus', 'year', 'en')} a month (${periodPrice('plus', 'year', 'en')} a year), Pro at ${periodEquivalent('pro', 'year', 'en')} a month (${periodPrice('pro', 'year', 'en')} a year) and Ultra at ${periodEquivalent('ultra', 'year', 'en')} a month (${periodPrice('ultra', 'year', 'en')} a year).`,
           },
           {
-            q: 'How do monthly, quarterly, 6-month and yearly billing work?',
-            a: 'You choose to pay every month, every 3 months, every 6 months or once a year. The price per month shown is the amount billed divided by the months in the period, for comparison only: you pay the period’s amount in one go, and your subscription renews automatically at the end of each period until you cancel. On every period, AI credits renew every month, not only at the end of the period.',
+            q: 'How do monthly, 6-month and yearly billing work?',
+            a: 'You choose to pay every month, every 6 months or once a year. The price per month shown is the amount billed divided by the months in the period, for comparison only: you pay the period’s amount in one go, and your subscription renews automatically at the end of each period until you cancel. On every period, AI credits renew every month, not only at the end of the period.',
           },
           {
             q: 'What are AI credits?',
@@ -575,7 +572,7 @@ export const pricingPages = [
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, quarterly, every 6 months or yearly. On Free, the credits are for one-time use. Those from the free month with your student association’s code expire when that month ends.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, every 6 months or yearly. On Free, the credits are for one-time use. Those from the free month with your student association’s code expire when that month ends.',
           },
           {
             q: 'Can I cancel?',

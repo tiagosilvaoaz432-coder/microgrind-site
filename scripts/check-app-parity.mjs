@@ -2,8 +2,8 @@
  * Confirms what the site copied from the app still matches it:
  *   - lib/app-limits.mjs and lib/ga4.mjs (plan numbers, the minutes for a streak day (private.study_rules), the
  *     chapter podcast lengths (PODCAST_LENGTHS), the credits of a Fast-mode tutor message, the AE code's free month
- *     (lib/partners/partner-code.ts and the public.partners defaults), GA4 / pixel IDs), including the prices: PRICES_2026 against
- *     the app's 2026 catalog, both PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts and the
+ *     (lib/partners/partner-code.ts and the public.partners defaults), GA4 / pixel IDs), including the prices: PRICES_2027 against
+ *     the app's 2027 catalog, both PRICE_CATALOG in supabase/functions/_shared/price-catalog.ts (exported by stripe-billing.ts) and the
  *     public.plan_prices rows in supabase/migrations. Never against public.plans.price_cents, which keeps the
  *     prices sold before 2026-12-05 for earlier subscribers;
  *   - lib/attribution.mjs and lib/web-hit.mjs (mg-attr.js) against the app's lib/attribution.ts and
@@ -33,7 +33,7 @@ import {
   PERIOD_MONTHS,
   PLAN_CREDITS,
   PODCAST_MINUTES,
-  PRICES_2026,
+  PRICES_2027,
   STREAK_DAY_MINUTES,
   TUTOR_CREDITS_PER_FAST_MESSAGE,
 } from '../lib/app-limits.mjs';
@@ -138,30 +138,30 @@ assert.deepEqual(
   'AE code: defaults of public.partners.trial_credits and trial_days'
 );
 
-// ---------- Prices (lib/app-limits.mjs PRICES_2026 ↔ the app's 2026 catalog) ----------
+// ---------- Prices (lib/app-limits.mjs PRICES_2027 ↔ the app's 2027 catalog) ----------
 const billing = await load('supabase/functions/_shared/stripe-billing.ts');
 assert.ok(
-  Array.isArray(billing.PRICE_CATALOG) && billing.PRICE_CATALOG.some((row) => row.catalog === '2026'),
-  'The app has no 2026 price catalog (PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts). The site shows the 2026 prices: publish it only with an app that sells them (switch pricing_2026).'
+  Array.isArray(billing.PRICE_CATALOG) && billing.PRICE_CATALOG.some((row) => row.catalog === '2027'),
+  'The app has no 2027 price catalog (PRICE_CATALOG in supabase/functions/_shared/price-catalog.ts, exported by stripe-billing.ts). The site shows the 2027 prices: publish it only with an app that sells them (switch pricing_2027).'
 );
 const byPlanAndMonths = (rows) => [...rows].sort((a, b) => a.plan.localeCompare(b.plan) || a.months - b.months);
 const sitePrices = byPlanAndMonths(
-  Object.entries(PRICES_2026).flatMap(([plan, periods]) =>
+  Object.entries(PRICES_2027).flatMap(([plan, periods]) =>
     Object.entries(periods).map(([period, amountCents]) => ({ plan, period, months: PERIOD_MONTHS[period], amountCents, currency: 'eur' }))
   )
 );
-const appCatalog = billing.PRICE_CATALOG.filter((row) => row.catalog === '2026').map((row) => ({
+const appCatalog = billing.PRICE_CATALOG.filter((row) => row.catalog === '2027').map((row) => ({
   plan: row.planCode,
   period: row.period,
   months: row.months,
   amountCents: row.amountCents,
   currency: row.currency,
 }));
-assert.deepEqual(sitePrices, byPlanAndMonths(appCatalog), '2026 prices (PRICE_CATALOG in supabase/functions/_shared/stripe-billing.ts)');
+assert.deepEqual(sitePrices, byPlanAndMonths(appCatalog), '2027 prices (PRICE_CATALOG in supabase/functions/_shared/price-catalog.ts)');
 const appRows = planPricesFromMigrations(migrations)
-  .filter((row) => row.catalog === '2026')
+  .filter((row) => row.catalog === '2027')
   .map((row) => ({ plan: row.plan_code, period: row.period, months: row.months, amountCents: row.amount_cents, currency: row.currency ?? 'eur' }));
-assert.deepEqual(sitePrices, byPlanAndMonths(appRows), '2026 prices (public.plan_prices in supabase/migrations)');
+assert.deepEqual(sitePrices, byPlanAndMonths(appRows), '2027 prices (public.plan_prices in supabase/migrations)');
 assert.deepEqual(
   Object.keys(PLAN_CREDITS).sort(),
   ['free', ...new Set(appCatalog.map((row) => row.plan))].sort(),
@@ -508,5 +508,5 @@ for (const [locale, folder] of [['pt', 'pt-PT'], ['en', 'en']]) {
   }
 }
 
-console.log('Site numbers, 2026 prices, streak day, podcast lengths and tutor message cost, attribution and counter rules, SQL helpers and cookie banner match the app.');
-console.log('Site numbers, 2026 prices, streak day, podcast lengths and the AE code\'s free month, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2027 prices, streak day, podcast lengths and tutor message cost, attribution and counter rules, SQL helpers and cookie banner match the app.');
+console.log('Site numbers, 2027 prices, streak day, podcast lengths and the AE code\'s free month, attribution and counter rules, SQL helpers and cookie banner match the app.');
