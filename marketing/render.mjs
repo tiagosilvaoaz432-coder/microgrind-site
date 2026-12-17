@@ -110,7 +110,7 @@ function factItem(text, periods = '') {
 
 /**
  * The facts that depend on the billing period (how it renews, monthly credits), each tagged with the periods that
- * show it (data-period="quarter semester year"). For every period, the visible list is the card's shared facts
+ * show it (data-period="semester year"). For every period, the visible list is the card's shared facts
  * followed by that period's own facts, in planCard() order.
  */
 function periodFactItems(card) {
@@ -152,7 +152,7 @@ function periodPicker(locale) {
 function offerHtml(offer, locale) {
   const t = PLAN_COPY[locale];
   const best = offer.best ? `<p class="pl-best">${t.bestValueLong.split(' · ').map((part) => `<span>${escapeHtml(part)}</span>`).join(' · ')}</p>` : '';
-  // "(119,88 € → 47,88 €)" stays on one line.
+  // "(71,88 € → 55,08 €)" stays on one line.
   const cut = offer.save ? offer.save.lastIndexOf(' (') : -1;
   const saving = !offer.save
     ? ''

@@ -455,7 +455,7 @@
     });
   });
 
-  /* ---------- Plans: billing period (Mensal, Trimestral, Semestral, Anual) ---------- */
+  /* ---------- Plans: billing period (Mensal, Semestral, Anual) ---------- */
   // A radio group: click or Space/Enter picks; arrows move to the previous/next period, Home/End to the first/last.
   // The cards show the period in data-period on [data-plans] (CSS hides the others).
 

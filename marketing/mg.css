@@ -952,8 +952,8 @@ body:not(.mg-home) main { position: relative; }
 .pg-body.is-full { grid-template-columns: minmax(0, 1fr); }
 .mg-page-pricing .legal-wide .legal-inner { width: min(1200px, calc(100% - 32px)); }
 .pl { margin-top: 8px; text-align: center; }
-/* Billing period picker (PeriodPicker in the app): one row of four, a 2 × 2 grid on phones. Hidden without JS. */
-.pl-periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: min(680px, 100%); margin: 0 auto 14px; }
+/* Billing period picker (PeriodPicker in the app): one row of three (Mensal, Semestral, Anual), on phones too. Hidden without JS. */
+.pl-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(520px, 100%); margin: 0 auto 14px; }
 .pl-periods button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 64px; padding: 8px 6px; border: 1px solid var(--line-2); border-radius: 14px; background: rgba(255, 255, 255, 0.03); color: var(--ink); font: inherit; line-height: 1.2; cursor: pointer; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
 .pl-periods button:hover { background: rgba(255, 255, 255, 0.07); }
 .pl-periods button.is-best { border-color: rgba(52, 211, 153, 0.6); }
@@ -990,7 +990,6 @@ html:not(.js) .pl-periods { display: none; }
 .pl-nowrap { white-space: nowrap; }
 /* Only the chosen billing period (data-period on .pl) is shown; mg.js switches it, Anual without JS. */
 .pl[data-period="month"] [data-period]:not([data-period~="month"]),
-.pl[data-period="quarter"] [data-period]:not([data-period~="quarter"]),
 .pl[data-period="semester"] [data-period]:not([data-period~="semester"]),
 .pl[data-period="year"] [data-period]:not([data-period~="year"]) { display: none !important; }
 .pl-facts { display: grid; gap: 9px; margin: 6px 0 14px; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; flex: 1; }
@@ -1006,7 +1005,6 @@ html:not(.js) .pl-periods { display: none; }
 .mg-page-pricing .compare-adv thead th.adv-col { width: auto; }
 @media (max-width: 1100px) { .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } .legal .pl-tag { min-height: 0; } }
-@media (max-width: 560px) { .pl-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mg-nav a { white-space: nowrap; }
 @media (max-width: 1320px) { .mg-nav a { padding: 8px 10px; font-size: 0.86rem; } }
 @media (max-width: 1200px) { .mg-nav a[data-nav="faq"] { display: none; } }
