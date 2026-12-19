@@ -19,13 +19,13 @@
  *   the app) instead of Free's 1 000; the Free card and the table say both (Tiago, 12 Dec 2026).
  * - «Melhor preço · o mais barato por mês» shows on the Pro card only, on the best-value period (Tiago, 12 Dec 2026).
  *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
- * - "Enough for": ≈ tutor messages in Fast mode (about 1.5 credits each, TUTOR_CREDITS_PER_FAST_MESSAGE, rounded
+ * - "Enough for": ≈ tutor messages (about 4.5 credits each, TUTOR_CREDITS_PER_MESSAGE, rounded
  *   down like the app's tutorMessagesForCredits(); NOVO-44) or ≈ map pages, like the app's
  *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (1 credit per 1 000 characters) and its
  *   chapter (6 per 1 000); on Free the index of the first document is free up to 300 000 characters (≈100 pages), so
  *   those pages pay only the chapter, and the Free card says so.
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
- * - Advanced tutor mode: Pro and Ultra only (TUTOR_PREMIUM_PLAN_CODES).
+ * - The tutor has one mode, the same on every plan (19 Dec 2026): no plan sells an advanced one.
  * scripts/check-app-parity.mjs compares lib/app-limits.mjs with the app before every publish, and the test in
  * seo-site.test.mjs checks this file against lib/app-limits.mjs. Change the app first, then this file.
  */
@@ -38,14 +38,14 @@ import {
   MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
   PERIOD_MONTHS,
   PRICES_2027,
-  TUTOR_CREDITS_PER_FAST_MESSAGE,
+  TUTOR_CREDITS_PER_MESSAGE,
 } from '../lib/app-limits.mjs';
 
 export const PLAN_FACTS = {
-  free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0, advanced: false },
-  plus: { prices: PRICES_2027.plus, credits: 2000, creditWindow: 'month', exams: 3, advanced: false },
-  pro: { prices: PRICES_2027.pro, credits: 4000, creditWindow: 'month', exams: 10, advanced: true },
-  ultra: { prices: PRICES_2027.ultra, credits: 10_000, creditWindow: 'month', exams: 15, advanced: true },
+  free: { prices: null, credits: 1000, creditWindow: 'once', exams: 0 },
+  plus: { prices: PRICES_2027.plus, credits: 2000, creditWindow: 'month', exams: 3 },
+  pro: { prices: PRICES_2027.pro, credits: 4000, creditWindow: 'month', exams: 10 },
+  ultra: { prices: PRICES_2027.ultra, credits: 10_000, creditWindow: 'month', exams: 15 },
 };
 
 export const PLAN_ORDER = ['free', 'plus', 'pro', 'ultra'];
@@ -117,9 +117,9 @@ export function creditsPerMapPage() {
   return chapterCreditsPerMapPage() + (CHARACTERS_PER_PAGE * MAP_INDEX_CREDITS_PER_1000_CHARACTERS) / 1000;
 }
 
-/** The credits of one Fast-mode tutor message as the text writes them: «1,5» in Portuguese, «1.5» in English. */
+/** The credits of one tutor message as the text writes them: «4,5» in Portuguese, «4.5» in English. */
 export function tutorCreditsText(locale) {
-  const text = String(TUTOR_CREDITS_PER_FAST_MESSAGE);
+  const text = String(TUTOR_CREDITS_PER_MESSAGE);
   return locale === 'en' ? text : text.replace('.', ',');
 }
 
@@ -147,12 +147,12 @@ export function planMapPages(code) {
 }
 
 /**
- * ≈ tutor messages in Fast mode («Rápido»): about 1.5 credits each (NOVO-44), rounded down to two significant
- * figures like the app's tutorMessagesForCredits() (2 000 credits: ≈ 1 300).
+ * ≈ tutor messages: about 4.5 credits each (NOVO-44), rounded down to two significant
+ * figures like the app's tutorMessagesForCredits() (2 000 credits: ≈ 440).
  */
 export function tutorMessages(credits) {
   if (!Number.isFinite(credits) || credits <= 0) return 0;
-  const raw = credits / TUTOR_CREDITS_PER_FAST_MESSAGE;
+  const raw = credits / TUTOR_CREDITS_PER_MESSAGE;
   if (raw < 100) return Math.floor(raw);
   const step = 10 ** (Math.floor(Math.log10(raw)) - 1);
   return Math.floor(raw / step) * step;
@@ -207,7 +207,7 @@ const PT = {
   taglines: {
     free: 'Para experimentar com uma disciplina.',
     plus: 'Para estudar todas as semanas.',
-    pro: 'Para várias disciplinas e o tutor avançado.',
+    pro: 'Para várias disciplinas e mais simulações de exame.',
     ultra: 'Para quem usa muito o tutor e os mapas.',
   },
   featured: 'Mais escolhido',
@@ -241,10 +241,9 @@ const PT = {
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
   aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA`,
   tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE`,
-  equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor no modo Rápido ou ≈ ${p} páginas de mapa`,
+  equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
-  advanced: 'Modo avançado do tutor',
   base: 'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
   cta: { free: 'Começar grátis', paid: (n) => `Escolher o ${n}` },
   noScript: 'Mostramos os preços do período anual. Os dos outros períodos estão na tabela «O que inclui cada plano», mais abaixo.',
@@ -263,7 +262,7 @@ const EN = {
   taglines: {
     free: 'To try it with one subject.',
     plus: 'To study every week.',
-    pro: 'For several subjects and the advanced tutor.',
+    pro: 'For several subjects and more exam simulations.',
     ultra: 'For heavy use of the tutor and maps.',
   },
   featured: 'Most popular',
@@ -297,10 +296,9 @@ const EN = {
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
   aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits`,
   tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code`,
-  equivalent: (m, p) => `Enough for ≈ ${m} tutor messages in Fast mode or ≈ ${p} map pages`,
+  equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
-  advanced: 'Advanced tutor mode',
   base: 'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
   cta: { free: 'Start for free', paid: (n) => `Choose ${n}` },
   noScript: 'Showing yearly prices. The prices for the other periods are in the “What each plan includes” table further down.',
@@ -335,7 +333,6 @@ export function planCard(code, locale) {
   // PAG-10: on Free the first document's index uses no credits, like the app's card.
   // After the AE free-month line (4: base, credits, AE month, equivalent).
   if (code === 'free') facts.splice(4, 0, t.freeIndex(freeIndexPages()));
-  if (p.advanced) facts.push(t.advanced);
   const periods = p.prices ? Object.fromEntries(PERIODS.map((period) => [period, periodOffer(code, period, locale, facts)])) : null;
   return { code, name: t.names[code], tagline: t.taglines[code], facts, periods, plan: p };
 }
@@ -396,8 +393,8 @@ function equivalentRow(locale) {
     const m = count(tutorMessages(p.credits), locale);
     const pg = count(planMapPages(code), locale);
     return locale === 'en'
-      ? `≈ ${m} tutor messages in Fast mode or ≈ ${pg} map pages`
-      : `≈ ${m} mensagens do tutor no modo Rápido ou ≈ ${pg} páginas de mapa`;
+      ? `≈ ${m} tutor messages or ≈ ${pg} map pages`
+      : `≈ ${m} mensagens do tutor ou ≈ ${pg} páginas de mapa`;
   });
 }
 
@@ -435,7 +432,6 @@ function planTable(locale) {
       [pt ? 'Créditos de IA' : 'AI credits', ...creditsRow(locale)],
       [pt ? 'Dá para (um ou outro)' : 'Enough for (one or the other)', ...equivalentRow(locale)],
       [link(locale, 'tutor', pt ? 'Tutor IA' : 'AI Tutor'), ...marks(locale, () => true)],
-      [pt ? 'Modo avançado do tutor' : 'Advanced tutor mode', ...marks(locale, (_, p) => p.advanced)],
       [link(locale, 'exam', pt ? 'Simulações de exame com IA' : 'AI exam simulations'), ...examRow(locale)],
     ],
   };
@@ -497,7 +493,7 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor no modo Rápido gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -568,7 +564,7 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message in Fast mode uses about ${tutorCreditsText('en')} credits and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',
