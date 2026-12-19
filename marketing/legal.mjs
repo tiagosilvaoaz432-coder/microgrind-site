@@ -7,11 +7,14 @@
  * Updated 14 Dec 2026 (auditoria da app LEG-03, decisão D36): two separate choices, «Estatística» (GA4,
  * and the visit's source kept in the tab) and «Publicidade» (the OpenAI ads pixel); changing a choice
  * deletes what the old one allowed and reloads the page. The cookieless counter stays without consent.
+ * Updated 19 Dec 2026: the ads pixel runs on this site only, no longer in the web app (its «automatic advanced
+ * matching» hashes the email typed in a form and cannot be turned off; this site asks for no personal data), and
+ * refusing «Publicidade» deletes its cookies.
  * Keep this text in line with what the site actually does.
  */
 const UPDATED = {
-  pt: '<p class="updated">Atualizado a <time datetime="2026-12-14">14 de dezembro de 2026</time>.</p>',
-  en: '<p class="updated">Last updated <time datetime="2026-12-14">14 December 2026</time>.</p>',
+  pt: '<p class="updated">Atualizado a <time datetime="2026-12-19">19 de dezembro de 2026</time>.</p>',
+  en: '<p class="updated">Last updated <time datetime="2026-12-19">19 December 2026</time>.</p>',
 };
 
 const mail = { href: 'mailto:ola@microgrind.app', text: 'ola@microgrind.app' };
@@ -49,7 +52,7 @@ export const legalPages = [
       },
       {
         type: 'p',
-        text: 'Se escolheres «Publicidade», carregamos o pixel de medição de anúncios da OpenAI (ChatGPT Ads). Serve para saber se os nossos anúncios no ChatGPT funcionam: regista quando abres a app web a partir do site e quando crias conta. Envia à OpenAI esses eventos, um identificador aleatório do evento e dados técnicos da visita (página, browser, endereço IP). Não envia o teu email, o teu nome nem o identificador da tua conta.',
+        text: 'Se escolheres «Publicidade», carregamos o pixel de medição de anúncios da OpenAI (ChatGPT Ads). Serve para saber se os nossos anúncios no ChatGPT funcionam: regista quando abres a app web a partir do site. Envia à OpenAI esse evento, um identificador aleatório do evento e dados técnicos da visita (página, browser, endereço IP). Funciona só neste site. A app web, onde crias a conta e entras nela, não o carrega, por isso ele não recebe o teu email, o teu nome nem o identificador da tua conta.',
       },
       { type: 'p', text: 'Não vendemos dados e não os passamos a outras empresas para marketing.' },
       { type: 'h2', text: 'Cookies' },
@@ -67,11 +70,11 @@ export const legalPages = [
           ],
           [
             { strong: true, text: 'Publicidade (pixel da OpenAI).' },
-            { text: ' O pixel dos anúncios no ChatGPT só é carregado depois de escolheres «Publicidade». Antes disso, o site não carrega nenhum script da OpenAI.' },
+            { text: ' O pixel dos anúncios no ChatGPT só é carregado depois de escolheres «Publicidade». Antes disso, o site não carrega nenhum script da OpenAI. Cria dois cookies: __oppref, com a referência do anúncio em que clicaste (30 dias), e __obref, com uma referência aleatória do teu browser (365 dias).' },
           ],
         ],
       },
-      { type: 'p', text: 'Podes mudar as tuas escolhas a qualquer momento em «Cookies», no rodapé do site, ou em Definições → Preferências de cookies, na app web. Se retirares «Estatística», apagamos os cookies de análise que existam e a origem da visita guardada no separador. Se retirares uma escolha cujo script já estava a funcionar, a página volta a carregar para o parar.' },
+      { type: 'p', text: 'Podes mudar as tuas escolhas a qualquer momento em «Cookies», no rodapé do site, ou em Definições → Preferências de cookies, na app web. Se retirares «Estatística», apagamos os cookies de análise que existam e a origem da visita guardada no separador. Se retirares «Publicidade», apagamos os cookies do pixel. Se retirares uma escolha cujo script já estava a funcionar, a página volta a carregar para o parar.' },
       { type: 'h2', text: 'Base legal, Google e OpenAI' },
       { type: 'p', text: 'Usamos o Google Analytics e o pixel de anúncios com base no teu consentimento, dado em separado para cada um (artigo 6.º, n.º 1, alínea a) do RGPD). Podes retirá-lo quando quiseres, sem afetar o que foi feito antes.' },
       {
@@ -85,7 +88,7 @@ export const legalPages = [
       {
         type: 'p',
         parts: [
-          { text: 'O pixel de anúncios é fornecido pela OpenAI, que pode tratar dados fora da União Europeia, ao abrigo de cláusulas contratuais-tipo. Mais informação em ' },
+          { text: 'O pixel de anúncios é fornecido pela OpenAI Ireland Limited, que trata estes dados como responsável independente e pode transferi-los para fora da União Europeia com um mecanismo de transferência válido. Mais informação em ' },
           openaiPrivacy,
           { text: '.' },
         ],
@@ -131,7 +134,7 @@ export const legalPages = [
       },
       {
         type: 'p',
-        text: 'If you choose “Advertising”, we load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site and when you create an account. It sends OpenAI those events, a random event identifier and technical visit data (page, browser, IP address). It does not send your email, your name or your account identifier.',
+        text: 'If you choose “Advertising”, we load OpenAI’s ad measurement pixel (ChatGPT Ads). It tells us whether our ads in ChatGPT work: it records when you open the web app from the site. It sends OpenAI that event, a random event identifier and technical visit data (page, browser, IP address). It runs only on this site. The web app, where you create your account and sign in, does not load it, so it does not receive your email, your name or your account identifier.',
       },
       { type: 'p', text: 'We do not sell data and we do not pass it to other companies for marketing.' },
       { type: 'h2', text: 'Cookies' },
@@ -149,11 +152,11 @@ export const legalPages = [
           ],
           [
             { strong: true, text: 'Advertising (OpenAI pixel).' },
-            { text: ' The ChatGPT ads pixel is only loaded after you choose “Advertising”. Until then, the site loads no OpenAI script.' },
+            { text: ' The ChatGPT ads pixel is only loaded after you choose “Advertising”. Until then, the site loads no OpenAI script. It sets two cookies: __oppref, with the reference of the ad you clicked (30 days), and __obref, with a random reference for your browser (365 days).' },
           ],
         ],
       },
-      { type: 'p', text: 'You can change your choices at any time under “Cookies” in the site footer, or in Settings → Cookie preferences in the web app. If you withdraw “Statistics”, we delete any analytics cookies already set and the visit source kept in the tab. If you withdraw a choice whose script was already running, the page reloads to stop it.' },
+      { type: 'p', text: 'You can change your choices at any time under “Cookies” in the site footer, or in Settings → Cookie preferences in the web app. If you withdraw “Statistics”, we delete any analytics cookies already set and the visit source kept in the tab. If you withdraw “Advertising”, we delete the pixel’s cookies. If you withdraw a choice whose script was already running, the page reloads to stop it.' },
       { type: 'h2', text: 'Legal basis, Google and OpenAI' },
       { type: 'p', text: 'We use Google Analytics and the ad pixel based on your consent, given separately for each (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.' },
       {
@@ -167,7 +170,7 @@ export const legalPages = [
       {
         type: 'p',
         parts: [
-          { text: 'The ad pixel is provided by OpenAI, which may process data outside the European Union under standard contractual clauses. More at ' },
+          { text: 'The ad pixel is provided by OpenAI Ireland Limited, which processes this data as an independent controller and may transfer it outside the European Union under a valid transfer mechanism. More at ' },
           openaiPrivacy,
           { text: '.' },
         ],

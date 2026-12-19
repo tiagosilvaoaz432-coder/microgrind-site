@@ -881,10 +881,13 @@ try {
         '<strong>Necessários.</strong> Guardamos no teu browser as tuas escolhas sobre cookies (mg-consent e mg-consent-ads) e se fechaste o aviso para instalar a app. Contamos visitas por dia e por origem (por exemplo chatgpt), sem cookies, sem identificadores e sem o endereço IP; para não contar a mesma página duas vezes, o separador guarda a hora a que ela abriu. Nada disto te identifica e não precisa de consentimento.',
         'Com a mesma escolha, guardamos no separador a origem da visita',
         '<strong>Publicidade (pixel da OpenAI).</strong> O pixel dos anúncios no ChatGPT só é carregado depois de escolheres «Publicidade».',
-        'Não envia o teu email, o teu nome nem o identificador da tua conta.',
+        // The pixel hashes what is typed in a form, so it runs on this site only, which asks for no personal data.
+        'Funciona só neste site. A app web, onde crias a conta e entras nela, não o carrega, por isso ele não recebe o teu email, o teu nome nem o identificador da tua conta.',
+        'Cria dois cookies: __oppref,',
+        'Se retirares «Publicidade», apagamos os cookies do pixel.',
         'ou em Definições → Preferências de cookies, na app web.',
         'dado em separado para cada um',
-        '<time datetime="2026-12-14">14 de dezembro de 2026</time>',
+        '<time datetime="2026-12-19">19 de dezembro de 2026</time>',
       ],
     ],
     [
@@ -896,10 +899,12 @@ try {
         '<strong>Necessary.</strong> We store your cookie choices (mg-consent and mg-consent-ads) and whether you closed the install prompt in your browser. We count visits per day and per source (for example chatgpt), with no cookies, no identifiers and no IP address; so the same page is not counted twice, the tab keeps the time it opened. None of this identifies you and it needs no consent.',
         'With the same choice, the tab keeps where the visit came from',
         '<strong>Advertising (OpenAI pixel).</strong> The ChatGPT ads pixel is only loaded after you choose “Advertising”.',
-        'It does not send your email, your name or your account identifier.',
+        'It runs only on this site. The web app, where you create your account and sign in, does not load it, so it does not receive your email, your name or your account identifier.',
+        'It sets two cookies: __oppref,',
+        'If you withdraw “Advertising”, we delete the pixel’s cookies.',
         'or in Settings → Cookie preferences in the web app.',
         'given separately for each',
-        '<time datetime="2026-12-14">14 December 2026</time>',
+        '<time datetime="2026-12-19">19 December 2026</time>',
       ],
     ],
   ]) {
@@ -941,9 +946,15 @@ try {
     assert.doesNotMatch(html, /data-cookie-category="[^"]*" checked/, 'nothing is ticked for the visitor');
     assert.match(html, /data-cookie-open/);
   }
+  // The ads pixel hashes the email, phone or name of any form on the page («automatic advanced matching»): no page of
+  // this site may ask for them while the pixel is here.
+  for (const file of readdirSync(out, { recursive: true }).filter((name) => String(name).endsWith('.html'))) {
+    assert.doesNotMatch(read(String(file).split('\\').join('/')), /<input[^>]+(type="(email|tel|password)"|autocomplete=)|<textarea/, `${file} asks for personal data next to the ads pixel`);
+  }
   assert.match(runtime, /mgLoadAnalytics/);
   assert.match(runtime, /mgLoadAds/);
   assert.match(runtime, /'mg-consent-ads'/);
+  assert.match(runtime, /if \(!ads\) clearCookies\(ADS_COOKIES\)/, 'refusing «Publicidade» deletes the pixel cookies');
 
   // Cookie banner: GA4 («Estatística») and the ChatGPT ads pixel («Publicidade»), each only when chosen.
   assert.equal(COOKIES.pt.text, 'Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres.');

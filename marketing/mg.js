@@ -785,11 +785,14 @@
     var ads = readKey(ADS_KEY) || (analytics === 'denied' ? 'denied' : null);
     return { analytics: analytics, ads: ads };
   }
-  function clearAnalyticsCookies() {
+  var ANALYTICS_COOKIES = /^_ga/;
+  // The ads pixel: __oppref and __oppcref (the ad clicked), __obref (the browser), __oaiq_consent.
+  var ADS_COOKIES = /^__(oppref|oppcref|obref|oaiq_consent)$/;
+  function clearCookies(names) {
     var host = window.location.hostname.replace(/^www\./, '');
     doc.cookie.split(';').forEach(function (c) {
       var name = c.split('=')[0].trim();
-      if (!/^_ga/.test(name)) return;
+      if (!names.test(name)) return;
       ['', '; domain=' + host, '; domain=.' + host].forEach(function (d) {
         doc.cookie = name + '=; Max-Age=0; path=/' + d;
       });
@@ -818,9 +821,10 @@
       if (before.analytics !== 'granted' && typeof window.mgLoadAnalytics === 'function') window.mgLoadAnalytics();
     } else {
       if (typeof window.gtag === 'function') window.gtag('consent', 'update', { analytics_storage: 'denied' });
-      clearAnalyticsCookies();
+      clearCookies(ANALYTICS_COOKIES);
     }
-    if (ads && before.ads !== 'granted' && typeof window.mgLoadAds === 'function') window.mgLoadAds();
+    if (!ads) clearCookies(ADS_COOKIES);
+    else if (before.ads !== 'granted' && typeof window.mgLoadAds === 'function') window.mgLoadAds();
     try { doc.dispatchEvent(new CustomEvent('mg:consent', { detail: { analytics: analytics, ads: ads } })); } catch (err) { /* old browser */ }
     showCookies(false);
     // A withdrawn script that already loaded keeps running until the page reloads.
