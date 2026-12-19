@@ -10,6 +10,8 @@
  * Updated 19 Dec 2026: the ads pixel runs on this site only, no longer in the web app (its «automatic advanced
  * matching» hashes the email typed in a form and cannot be turned off; this site asks for no personal data), and
  * refusing «Publicidade» deletes its cookies.
+ * The same day it names the controller (auditoria da app LEG-02). The tax number and the address stay out of this public
+ * repository: the app's Terms show them, and the page links there.
  * Keep this text in line with what the site actually does.
  */
 const UPDATED = {
@@ -18,6 +20,10 @@ const UPDATED = {
 };
 
 const mail = { href: 'mailto:ola@microgrind.app', text: 'ola@microgrind.app' };
+const appTerms = {
+  pt: { href: '/app/legal/terms', text: 'Termos da app' },
+  en: { href: '/app/legal/terms', text: 'app’s Terms' },
+};
 const cnpd = { href: 'https://www.cnpd.pt/', text: 'cnpd.pt' };
 const openaiPrivacy = { href: 'https://openai.com/policies/privacy-policy/', text: 'openai.com/policies/privacy-policy' };
 const googlePrivacy = { href: 'https://policies.google.com/privacy', text: 'policies.google.com/privacy' };
@@ -38,7 +44,8 @@ export const legalPages = [
     updatedHtml: UPDATED.pt,
     blocks: [
       { type: 'h2', text: 'Quem é responsável' },
-      { type: 'p', text: 'A MicroGrind é a responsável pelo tratamento dos dados deste site.' },
+      { type: 'p', text: 'O responsável pelo tratamento dos dados deste site é Tiago Berthault Silva, que presta o serviço MicroGrind.' },
+      { type: 'p', parts: [{ text: 'O NIF e a morada estão nos ' }, appTerms.pt, { text: '.' }] },
       { type: 'p', parts: [{ text: 'Contacto: ' }, mail] },
       { type: 'h2', text: 'O que recolhemos' },
       { type: 'p', text: 'O site não pede o teu email nem cria conta. Para usar a app, abres a app web ou instalas a app no telemóvel.' },
@@ -120,7 +127,8 @@ export const legalPages = [
     updatedHtml: UPDATED.en,
     blocks: [
       { type: 'h2', text: 'Who is responsible' },
-      { type: 'p', text: 'MicroGrind is the controller for the data processed on this website.' },
+      { type: 'p', text: 'The controller for the data processed on this website is Tiago Berthault Silva, who provides the MicroGrind service.' },
+      { type: 'p', parts: [{ text: 'The tax number and the address are in the ' }, appTerms.en, { text: '.' }] },
       { type: 'p', parts: [{ text: 'Contact: ' }, mail] },
       { type: 'h2', text: 'What we collect' },
       { type: 'p', text: 'The website does not ask for your email or create an account. To use the app, open the web app or install the app on your phone.' },

@@ -887,6 +887,9 @@ try {
         'Se retirares «Publicidade», apagamos os cookies do pixel.',
         'ou em Definições → Preferências de cookies, na app web.',
         'dado em separado para cada um',
+        // LEG-02: the controller by name; the tax number and the address are one click away, in the app's Terms.
+        'O responsável pelo tratamento dos dados deste site é Tiago Berthault Silva, que presta o serviço MicroGrind.',
+        'O NIF e a morada estão nos <a href="/app/legal/terms">Termos da app</a>.',
         '<time datetime="2026-12-19">19 de dezembro de 2026</time>',
       ],
     ],
@@ -904,6 +907,8 @@ try {
         'If you withdraw “Advertising”, we delete the pixel’s cookies.',
         'or in Settings → Cookie preferences in the web app.',
         'given separately for each',
+        'The controller for the data processed on this website is Tiago Berthault Silva, who provides the MicroGrind service.',
+        'The tax number and the address are in the <a href="/app/legal/terms">app’s Terms</a>.',
         '<time datetime="2026-12-19">19 December 2026</time>',
       ],
     ],
@@ -954,6 +959,7 @@ try {
   assert.match(runtime, /mgLoadAnalytics/);
   assert.match(runtime, /mgLoadAds/);
   assert.match(runtime, /'mg-consent-ads'/);
+  assert.match(runtime, /path\.indexOf\('\/app\/legal\/'\) === 0\) return;/, 'opening the Terms is not counted as an ad result');
   assert.match(runtime, /if \(!ads\) clearCookies\(ADS_COOKIES\)/, 'refusing «Publicidade» deletes the pixel cookies');
 
   // Cookie banner: GA4 («Estatística») and the ChatGPT ads pixel («Publicidade»), each only when chosen.

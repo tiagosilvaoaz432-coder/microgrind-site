@@ -1034,6 +1034,8 @@
     var path;
     try { path = new URL(a.href, window.location.href).pathname; } catch (err) { return; }
     if (path.indexOf('/app/') !== 0 && path !== '/app') return;
+    // The Terms, linked from the privacy policy, are not a visit to the app.
+    if (path.indexOf('/app/legal/') === 0) return;
     try {
       window.oaiq('measure', 'custom', { type: 'custom' }, {
         custom_event_name: 'open_web_app',
