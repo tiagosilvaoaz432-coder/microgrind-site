@@ -89,8 +89,8 @@ const shownPlans = (byPlan) => Object.fromEntries(Object.keys(PLAN_CREDITS).map(
 assert.deepEqual(PLAN_CREDITS, shownPlans(planCreditsFromMigrations(migrations)), 'AI credits per plan (public.plans.credit_quota)');
 
 const uploadLimit = readAppText(path.resolve(appRoot, 'lib/upload-limit.ts'));
-const mapRate = uploadLimit.match(/export function mapCredits\([^)]*\)[^{]*\{[\s\S]*?Math\.ceil\(\(characters \* (\d+)\) \/ 1000\)/);
-assert.ok(mapRate, 'mapCredits() not found in lib/upload-limit.ts');
+const mapRate = uploadLimit.match(/export const MAP_CHAPTER_CREDITS_PER_THOUSAND_CHARS = (\d+(?:\.\d+)?);/);
+assert.ok(mapRate, 'MAP_CHAPTER_CREDITS_PER_THOUSAND_CHARS not found in lib/upload-limit.ts');
 assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, Number(mapRate[1]), 'map credits per 1 000 characters');
 // PAG-10 (auditoria da app, fase 4): a map page also pays its index, and on Free the first document's index is free.
 const indexRate = uploadLimit.match(/export const MAP_INDEX_CREDITS_PER_THOUSAND_CHARS = (\d+(?:\.\d+)?);/);

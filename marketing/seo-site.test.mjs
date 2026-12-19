@@ -1084,9 +1084,9 @@ try {
   assert.deepEqual(PERIODS.map((period) => periodSavingsPercent(period)), [0, 16, 23], 'saving shown on each period');
   assert.equal(bestValuePeriod(), 'year', 'Anual is the best value');
   assert.equal(DEFAULT_PERIOD, 'year', 'the page opens on Anual, like the app');
-  // PAG-10 (auditoria da app, fase 4): a page pays its index (3) and its chapter (18); on Free the first
+  // PAG-10 (auditoria da app, fase 4): a page pays its index (0.6) and its chapter (7.5); on Free the first
   // document's index is free up to ≈100 pages, so those pages pay the chapter only (the app's mapPagesForCredits).
-  assert.equal(creditsPerMapPage(), 21, 'a 3 000-character map page costs 21 credits: its index (3) and its chapter (18)');
+  assert.equal(creditsPerMapPage(), 8.1, 'a 3 000-character map page costs 8.1 credits: its index (0.6) and its chapter (7.5)');
   assert.equal(freeIndexPages(), 100, 'the free index of the first document is ≈100 pages');
   // NOVO-44 (auditoria da app, fase 4): a tutor message uses about 4.5 credits (the app's
   // TUTOR_TYPICAL_CREDITS_PER_MESSAGE and its Terms, «cerca de 4,5 créditos»), not one credit.
@@ -1100,11 +1100,12 @@ try {
   assert.deepEqual([tutorCreditsText('pt'), tutorCreditsText('en')], ['4,5', '4.5']);
   assert.deepEqual(
     Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, planMapPages(code)])),
-    { free: 55, plus: 95, pro: 190, ultra: 476 },
+    { free: 130, plus: 246, pro: 493, ultra: 1234 },
     'map pages per plan, floored like the app'
   );
-  assert.equal(mapPages(2500, 300_000), 133, 'the AE trial (2 500 credits on Free): 100 pages at 18, the rest at 21');
-  assert.equal(mapPages(21), 1);
+  assert.equal(mapPages(2500, 300_000), 316, 'the AE trial (2 500 credits on Free): 100 pages at 7.5, the rest at 8.1');
+  assert.equal(mapPages(8.1), 1);
+  assert.equal(mapPages(8), 0);
   assert.equal(mapPages(0), 0);
   // PAG-11 (D23): the amount charged next to the cheapest price per month.
   assert.deepEqual(cheapestOffer(), { code: 'plus', period: 'year', monthlyCents: 459, chargedCents: 5508 });
@@ -1118,7 +1119,7 @@ try {
   assert.deepEqual(plusPt.periods.year.facts, [
     'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
     '2\u202f000 créditos de IA por mês, para o tutor, exercícios, mapas e exames',
-    'Dá para ≈ 440 mensagens do tutor ou ≈ 95 páginas de mapa',
+    'Dá para ≈ 440 mensagens do tutor ou ≈ 246 páginas de mapa',
     '3 simulações de exame com IA por mês',
     'Renova automaticamente todos os anos, por 55,08\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.',
     'Os créditos de IA renovam todos os meses, não só no fim do período',
@@ -1179,7 +1180,7 @@ try {
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
     'With your student association’s code: a free month with 2,500 AI credits',
-    'Enough for ≈ 220 tutor messages or ≈ 55 map pages',
+    'Enough for ≈ 220 tutor messages or ≈ 130 map pages',
     'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
   ]);
@@ -1212,6 +1213,10 @@ try {
           : 'a tutor message uses about 4.5 credits'
       ),
       `${rel} says about 4.5 credits per tutor message`
+    );
+    assert.ok(
+      pageText.includes(locale === 'pt' ? 'uma página de mapa cerca de 8 (o índice e o capítulo)' : 'a map page about 8 (its index and its chapter)'),
+      `${rel} says about 8 credits per map page, rounded`
     );
     assert.ok(!/gasta 1 crédito|uses 1 credit\b|1,5 créditos|1\.5 credits|modo Rápido|Fast mode|modo avançado|advanced tutor/i.test(pageText), `${rel} no longer counts one credit per message nor names the old tutor modes`);
     const t = PLAN_COPY[locale];
