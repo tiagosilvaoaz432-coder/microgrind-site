@@ -21,8 +21,8 @@
  *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
  * - "Enough for": ≈ tutor messages (about 4.5 credits each, TUTOR_CREDITS_PER_MESSAGE, rounded
  *   down like the app's tutorMessagesForCredits(); NOVO-44) or ≈ map pages, like the app's
- *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (1 credit per 1 000 characters) and its
- *   chapter (6 per 1 000); on Free the index of the first document is free up to 300 000 characters (≈100 pages), so
+ *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (0.2 credits per 1 000 characters) and its
+ *   chapter (2.5 per 1 000); on Free the index of the first document is free up to 300 000 characters (≈100 pages), so
  *   those pages pay only the chapter, and the Free card says so.
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
  * - The tutor has one mode, the same on every plan (19 Dec 2026): no plan sells an advanced one.
@@ -107,9 +107,9 @@ export function bestValuePeriod() {
   return best;
 }
 
-/** Credits the chapter of one map page uses (mapCredits(CHARACTERS_PER_PAGE) in the app). */
+/** Credits the chapter of one map page uses. */
 function chapterCreditsPerMapPage() {
-  return Math.ceil((CHARACTERS_PER_PAGE * MAP_CREDITS_PER_1000_CHARACTERS) / 1000);
+  return (CHARACTERS_PER_PAGE * MAP_CREDITS_PER_1000_CHARACTERS) / 1000;
 }
 
 /** Credits one map page uses: its index and its chapter (PAG-10). */
@@ -493,7 +493,7 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${creditsPerMapPage()} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${Math.round(creditsPerMapPage())} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -564,7 +564,7 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${creditsPerMapPage()} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${Math.round(creditsPerMapPage())} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',
