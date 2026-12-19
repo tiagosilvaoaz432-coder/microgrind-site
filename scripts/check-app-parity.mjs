@@ -35,7 +35,7 @@ import {
   PODCAST_MINUTES,
   PRICES_2027,
   STREAK_DAY_MINUTES,
-  TUTOR_CREDITS_PER_FAST_MESSAGE,
+  TUTOR_CREDITS_PER_MESSAGE,
 } from '../lib/app-limits.mjs';
 import * as siteAttr from '../lib/attribution.mjs';
 import { GA4_CONSENT_KEY, GA4_MEASUREMENT_ID_PRODUCTION, OAIQ_CONSENT_KEY, OAIQ_PIXEL_ID } from '../lib/ga4.mjs';
@@ -117,15 +117,15 @@ assert.deepEqual(
   'chapter podcast lengths in minutes (PODCAST_LENGTHS)'
 );
 
-// «Uma mensagem do tutor no modo Rápido gasta cerca de 1,5 créditos» and «≈ N mensagens do tutor» (NOVO-44).
+// «Uma mensagem do tutor gasta cerca de 4,5 créditos» and «≈ N mensagens do tutor» (NOVO-44).
 const tutorCatalog = await load('supabase/functions/_shared/tutor-model-catalog.ts');
 assert.equal(
-  TUTOR_CREDITS_PER_FAST_MESSAGE,
-  tutorCatalog.TUTOR_TYPICAL_CREDITS_PER_MESSAGE?.base,
-  'credits of a Fast-mode tutor message (TUTOR_TYPICAL_CREDITS_PER_MESSAGE.base)'
+  TUTOR_CREDITS_PER_MESSAGE,
+  tutorCatalog.TUTOR_TYPICAL_CREDITS_PER_MESSAGE,
+  'credits of a tutor message (TUTOR_TYPICAL_CREDITS_PER_MESSAGE)'
 );
 for (const [code, credits] of Object.entries(PLAN_CREDITS)) {
-  assert.equal(tutorMessages(credits), tutorCatalog.tutorMessagesForCredits(credits, 'base'), `${code}: tutor messages in Fast mode`);
+  assert.equal(tutorMessages(credits), tutorCatalog.tutorMessagesForCredits(credits), `${code}: tutor messages`);
 }
 // «Grátis: 1 000 créditos (uma vez), ou 2 500 no mês grátis com o código da tua associação de estudantes».
 const partner = await load('lib/partners/partner-code.ts');
