@@ -17,6 +17,7 @@ import {
   PLAN_CREDITS,
   PODCAST_MINUTES,
   PRICES_2027,
+  RANKINGS_ON,
   STREAK_DAY_MINUTES,
   TUTOR_CREDITS_PER_MESSAGE,
 } from '../lib/app-limits.mjs';
@@ -357,7 +358,7 @@ try {
     assert.match(html, /data-dv-clock data-total="10">0\/10</);
     // Formats the app accepts: no PowerPoint, so slides are named as PDF.
     assert.doesNotMatch(html, /<li[^>]*>Slides<\/li>/);
-    // «Também na app»: one grid of six cards, one sentence each (the faculty cards included).
+    // «Também na app»: one grid of six cards, one sentence each (the faculty cards included; rankings only with RANKINGS_ON).
     assert.match(html, /class="mg-extras"/);
     assert.equal((html.match(/class="mx-card /g) ?? []).length, 6);
     const extras = homeSection(html, html === homePt ? 'mais-funcionalidades' : 'more-features');
@@ -367,8 +368,8 @@ try {
   assert.match(homePt, /Slides em PDF/);
   assert.match(homeEn, /Slides as PDF/);
   for (const [html, id, h3s] of [
-    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', 'Rankings do curso e da faculdade', 'Locais perto da faculdade', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
-    [homeEn, 'more-features', ['Your faculty’s materials', 'Course and faculty rankings', 'Places near your faculty', 'Mark my paper', 'Notes', 'Adjust map']],
+    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', RANKINGS_ON ? 'Rankings do curso e da faculdade' : 'Pontos fracos', 'Locais perto da faculdade', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
+    [homeEn, 'more-features', ['Your faculty’s materials', RANKINGS_ON ? 'Course and faculty rankings' : 'Weak points', 'Places near your faculty', 'Mark my paper', 'Notes', 'Adjust map']],
   ]) {
     assert.deepEqual([...homeSection(html, id).matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), h3s.map(escapeHtml), `${id} cards`);
   }
@@ -469,6 +470,13 @@ try {
   assert.match(AE_FAQ.pt.a, /mês grátis com 2\u202f500 créditos de IA/);
   assert.match(AE_FAQ.pt.a, /«Avançar sem código» e ficas com o plano Grátis, com 1\u202f000 créditos de IA \(uma vez\)/);
   assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
+  // The free month asks for a card: the site says so everywhere it offers it, and when and how the student pays or cancels.
+  assert.match(AE_FAQ.pt.a, /registas um cartão\. Nesse dia não pagas nada: a primeira cobrança é no fim dos 30 dias/);
+  assert.match(AE_FAQ.pt.a, /se cancelares antes, no Início ou em Planos da app, não pagas nada\./);
+  assert.match(AE_FAQ.pt.a, /\(uma vez\), sem cartão\.$/);
+  assert.match(AE_FAQ.en.a, /add a card\. You pay nothing that day: the first charge is at the end of the 30 days/);
+  assert.match(AE_FAQ.en.a, /if you cancel before then, on Home or Plans in the app, you pay nothing\./);
+  assert.match(AE_FAQ.en.a, /\(once\), with no card\.$/);
   assert.match(AE_FAQ.en.a, /the Free plan, with 1,000 AI credits \(once\)/);
   assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
   assert.match(homeEn, /With the Agenda, sessions fit around your timetable and spread the material over the days left before each test\./);
@@ -890,7 +898,7 @@ try {
         // LEG-02: the controller by name; the tax number and the address are one click away, in the app's Terms.
         'O responsável pelo tratamento dos dados deste site é Tiago Berthault Silva, que presta o serviço MicroGrind.',
         'O NIF e a morada estão nos <a href="/app/legal/terms">Termos da app</a>.',
-        '<time datetime="2026-12-19">19 de dezembro de 2026</time>',
+        '<time datetime="2026-12-24">24 de dezembro de 2026</time>',
       ],
     ],
     [
@@ -909,7 +917,7 @@ try {
         'given separately for each',
         'The controller for the data processed on this website is Tiago Berthault Silva, who provides the MicroGrind service.',
         'The tax number and the address are in the <a href="/app/legal/terms">app’s Terms</a>.',
-        '<time datetime="2026-12-19">19 December 2026</time>',
+        '<time datetime="2026-12-24">24 December 2026</time>',
       ],
     ],
   ]) {
@@ -1179,7 +1187,7 @@ try {
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits (once), for the tutor, exercises, maps and exams',
-    'With your student association’s code: a free month with 2,500 AI credits',
+    'With your student association’s code: a free month with 2,500 AI credits. You add a card and only pay after the month, unless you cancel before',
     'Enough for ≈ 220 tutor messages or ≈ 130 map pages',
     'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
@@ -1191,7 +1199,7 @@ try {
   assert.ok(!planCard('plus', 'pt').facts.some((fact) => fact.includes('primeiro documento')), 'only Free has the free index');
   assert.deepEqual(planCard('free', 'pt').facts.slice(1, 3), [
     '1\u202f000 créditos de IA (uma vez), para o tutor, exercícios, mapas e exames',
-    'Com o código da tua associação de estudantes: um mês grátis com 2\u202f500 créditos de IA',
+    'Com o código da tua associação de estudantes: um mês grátis com 2\u202f500 créditos de IA. Registas um cartão e só pagas depois do mês, se não cancelares antes',
   ]);
   for (const code of PAID_PLANS) assert.equal(planCard(code, 'pt').facts.some((fact) => /associação de estudantes/.test(fact)), false, code);
   assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
@@ -1317,8 +1325,8 @@ try {
     assert.deepEqual(
       rows.find((row) => row[0] === (locale === 'pt' ? 'Créditos de IA' : 'AI credits')),
       locale === 'pt'
-        ? ['Créditos de IA', '1 000 (uma vez), ou 2 500 no mês grátis com o código da tua AE', '2 000 por mês', '4 000 por mês', '10 000 por mês']
-        : ['AI credits', '1,000 (once), or 2,500 in the free month with your student association’s code', '2,000 a month', '4,000 a month', '10,000 a month'],
+        ? ['Créditos de IA', '1 000 (uma vez), ou 2 500 no mês grátis com o código da tua AE (registas um cartão)', '2 000 por mês', '4 000 por mês', '10 000 por mês']
+        : ['AI credits', '1,000 (once), or 2,500 in the free month with your student association’s code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
       `${rel} AI credits row`
     );
     // Meta description, FAQ and structured data state the 2027 prices; Passe Época is not offered anywhere.

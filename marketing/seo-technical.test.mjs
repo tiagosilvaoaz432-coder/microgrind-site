@@ -1,6 +1,7 @@
 /**
  * Technical SEO checks: 404 page, _headers (noindex, cache), content-hash asset URLs,
- * per-page sitemap dates, title length, and the CSS minifier.
+ * per-page sitemap dates, title length, and the CSS minifier. Also what every page has to say about the app: the
+ * complaints book and the Terms in the footer, the card of the free month, and no rankings while they are off.
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 
+import { RANKINGS_ON } from '../lib/app-limits.mjs';
 import { FONTS, contentVersion, fontUrl } from './assets.mjs';
 import { buildSeoSite } from './build-seo-site.mjs';
 import { LASTMOD_TOKEN, mainHash, readLastmod, resolveLastmod } from './lastmod.mjs';
@@ -48,6 +50,32 @@ test('404.html is a real not-found page', () => {
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/en\/"/);
+});
+
+test('every page links the Terms and the complaints book in the footer', () => {
+  for (const rel of htmlFiles()) {
+    const html = read(rel);
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    const [terms, book] = rel.startsWith('en/') ? ['Terms of Service', 'Electronic Complaints Book'] : ['Termos de Serviço', 'Livro de Reclamações Eletrónico'];
+    assert.ok(footer.includes(`href="/app/legal/terms">${terms}</a>`), `${rel}: Terms`);
+    assert.ok(footer.includes(`<a class="footer-complaints" href="https://www.livroreclamacoes.pt/Inicio/" rel="noopener">${book}</a>`), `${rel}: complaints book`);
+  }
+});
+
+test('every line that offers the free month says it asks for a card', () => {
+  let offers = 0;
+  for (const rel of htmlFiles()) {
+    for (const text of read(rel).match(/>[^<>]*(?:(?:um|no) mês grátis|(?:a|the) free month (?:with|in))[^<>]*</g) ?? []) {
+      if (/expire when that month ends/.test(text)) continue; // about unused credits, not an offer
+      offers += 1;
+      assert.match(text, /cartão|card/, `${rel}: ${text}`);
+    }
+  }
+  assert.ok(offers >= 8, `found ${offers} offers`); // FAQ on the home page and the plans, Free card and table, in pt and en
+});
+
+test('no page promises rankings while the app has them off', { skip: RANKINGS_ON }, () => {
+  for (const rel of htmlFiles()) assert.doesNotMatch(read(rel), /ranking/i, rel);
 });
 
 test('_headers keeps the app out of search, noindexes pages.dev and caches versioned files', () => {

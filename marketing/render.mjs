@@ -1,3 +1,4 @@
+import { RANKINGS_ON } from '../lib/app-limits.mjs';
 import { ga4HeadSnippet } from '../lib/ga4.mjs';
 import { headAssets, renderCookieBanner, renderFooter, renderHeader, renderInstallDialog } from './chrome.mjs';
 import { RETIRED_VS_SLUGS, comparePair } from './compare.mjs';
@@ -264,7 +265,7 @@ export const APP_FEATURES = {
     'Agenda: sessões curtas encaixadas no teu horário, à volta dos testes e trabalhos',
     'Tutor IA por disciplina e notas em cada disciplina',
     'Faculdade e curso das listas oficiais; materiais partilhados por colegas, por cadeira',
-    'Rankings do curso e da faculdade e locais perto da faculdade',
+    RANKINGS_ON ? 'Rankings do curso e da faculdade e locais perto da faculdade' : 'Locais perto da faculdade',
     'Grind Score (0 a 100) e sequência de dias',
     'Lembretes de estudo por notificação',
     'Web e telemóvel (PWA)',
@@ -280,7 +281,7 @@ export const APP_FEATURES = {
     'Agenda: short sessions fitted into your timetable, around your tests and assignments',
     'AI Tutor and notes for each subject',
     'Faculty and course from the official lists; materials shared by classmates, by course unit',
-    'Course and faculty rankings, and places near your faculty',
+    RANKINGS_ON ? 'Course and faculty rankings, and places near your faculty' : 'Places near your faculty',
     'Grind Score (0 to 100) and day streak',
     'Study reminders by notification',
     'Web and phone (PWA)',

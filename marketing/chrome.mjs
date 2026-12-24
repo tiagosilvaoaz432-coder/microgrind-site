@@ -139,6 +139,13 @@ export function renderHeader({ locale, otherPath, onHome = false, currentPath = 
 </header>`;
 }
 
+/**
+ * The app's Terms and the electronic complaints book, in the footer of every page. Portuguese law asks for a visible,
+ * highlighted link to the book on the provider's site (DL 156/2005, art. 5.º-B), so it has its own outlined button.
+ */
+const TERMS_HREF = '/app/legal/terms';
+const COMPLAINTS_URL = 'https://www.livroreclamacoes.pt/Inicio/';
+
 function linkList(links) {
   return links.map((link) => `<p${link.sub ? ' class="footer-sub"' : ''}><a class="footer-privacy" href="${esc(link.href)}">${esc(link.label)}</a></p>`).join('');
 }
@@ -175,7 +182,9 @@ export function renderFooter({ locale, onHome = false }) {
 <p class="footer-label">${esc(chrome.contact)}</p>
 <p class="footer-email"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 <p><a class="footer-privacy" href="${chrome.privacyHref}">${esc(chrome.privacy)}</a></p>
+<p><a class="footer-privacy" href="${TERMS_HREF}">${esc(chrome.terms)}</a></p>
 <p><button type="button" class="footer-privacy mg-link-button" data-cookie-open>${esc(COOKIES[locale].footer)}</button></p>
+<p><a class="footer-complaints" href="${COMPLAINTS_URL}" rel="noopener">${esc(chrome.complaints)}</a></p>
 <p class="footer-copy">© MicroGrind</p>
 </div>
 </div>

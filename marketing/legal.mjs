@@ -12,17 +12,22 @@
  * refusing «Publicidade» deletes its cookies.
  * The same day it names the controller (auditoria da app LEG-02). The tax number and the address stay out of this public
  * repository: the app's Terms show them, and the page links there.
+ * Updated 24 Dec 2026 (auditoria da app CON-205): it says that what the app keeps (the Agenda too) is in the app's own policy.
  * Keep this text in line with what the site actually does.
  */
 const UPDATED = {
-  pt: '<p class="updated">Atualizado a <time datetime="2026-12-19">19 de dezembro de 2026</time>.</p>',
-  en: '<p class="updated">Last updated <time datetime="2026-12-19">19 December 2026</time>.</p>',
+  pt: '<p class="updated">Atualizado a <time datetime="2026-12-24">24 de dezembro de 2026</time>.</p>',
+  en: '<p class="updated">Last updated <time datetime="2026-12-24">24 December 2026</time>.</p>',
 };
 
 const mail = { href: 'mailto:ola@microgrind.app', text: 'ola@microgrind.app' };
 const appTerms = {
   pt: { href: '/app/legal/terms', text: 'Termos da app' },
   en: { href: '/app/legal/terms', text: 'app’s Terms' },
+};
+const appPrivacy = {
+  pt: { href: '/app/legal/privacy', text: 'Política de Privacidade da app' },
+  en: { href: '/app/legal/privacy', text: 'app’s Privacy Policy' },
 };
 const cnpd = { href: 'https://www.cnpd.pt/', text: 'cnpd.pt' };
 const openaiPrivacy = { href: 'https://openai.com/policies/privacy-policy/', text: 'openai.com/policies/privacy-policy' };
@@ -49,6 +54,7 @@ export const legalPages = [
       { type: 'p', parts: [{ text: 'Contacto: ' }, mail] },
       { type: 'h2', text: 'O que recolhemos' },
       { type: 'p', text: 'O site não pede o teu email nem cria conta. Para usar a app, abres a app web ou instalas a app no telemóvel.' },
+      { type: 'p', parts: [{ text: 'O que a app guarda depois de criares conta (conta, materiais, Agenda, tutor, pagamentos e o resto) está na ' }, appPrivacy.pt, { text: '.' }] },
       {
         type: 'p',
         text: 'O aviso de cookies tem duas escolhas separadas, «Estatística» e «Publicidade». Nenhuma vem marcada: só as ativamos se as escolheres.',
@@ -132,6 +138,7 @@ export const legalPages = [
       { type: 'p', parts: [{ text: 'Contact: ' }, mail] },
       { type: 'h2', text: 'What we collect' },
       { type: 'p', text: 'The website does not ask for your email or create an account. To use the app, open the web app or install the app on your phone.' },
+      { type: 'p', parts: [{ text: 'What the app keeps once you create an account (account, materials, Agenda, tutor, payments and the rest) is in the ' }, appPrivacy.en, { text: '.' }] },
       {
         type: 'p',
         text: 'The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.',

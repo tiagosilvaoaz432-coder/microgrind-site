@@ -247,6 +247,34 @@ install.listeners[0].listener({ target: lateDialog });
 assert.match(lateDialog.getAttribute('data-web'), /utm_medium=cpc/);
 assert.match(lateDialog.getAttribute('data-ig-copy'), /utm_medium=cpc/);
 
+// The AE code of a leaflet (auditoria da app UX-211): it reaches the app from any page, and nothing is stored.
+const leaflet = page({
+  search: '?ae=ae-fducp',
+  pathname: '/',
+  hrefs: ['/app/', '/planos/', '#mapa', 'https://evil.example/app/', '/app/ativar?ae=OUTRA', 'mailto:ola@microgrind.app'],
+  extras: [{ 'data-web': 'https://microgrind.app/app/', 'data-ig-copy': 'https://microgrind.app/app/' }],
+  hit: false,
+  stamp: 55,
+});
+bootSiteAttribution(leaflet.win);
+assert.equal(leaflet.anchors[0].href, 'https://microgrind.app/app/?mg_land=%2F&ae=AEFDUCP', 'the app gets the code');
+assert.equal(leaflet.anchors[1].href, 'https://microgrind.app/planos/?ae=AEFDUCP', 'and so does the next page of the site');
+assert.equal(leaflet.anchors[2].href, '#mapa', 'a link inside the page stays');
+assert.equal(leaflet.anchors[3].href, 'https://evil.example/app/', 'nobody else gets it');
+assert.match(leaflet.anchors[4].href, /ae=OUTRA/, 'a link with its own code keeps it');
+assert.equal(leaflet.anchors[5].href, 'mailto:ola@microgrind.app');
+assert.match(leaflet.extras[0].getAttribute('data-web'), /ae=AEFDUCP/, 'the install dialog too');
+assert.match(leaflet.extras[0].getAttribute('data-ig-copy'), /ae=AEFDUCP/);
+const lateLink = element({ href: '/app/' });
+leaflet.listeners[0].listener({ target: lateLink });
+assert.match(lateLink.href, /ae=AEFDUCP/, 'a link added later too');
+assert.equal(JSON.stringify([...leaflet.storage]).includes('AEFDUCP'), false, 'the code is never stored');
+for (const search of ['', '?ae=', '?ae=%3Cscript%3E', '?ae=AB']) {
+  const visit = page({ search, pathname: '/', hrefs: ['/planos/'], hit: false, stamp: 56 });
+  bootSiteAttribution(visit.win);
+  assert.equal(visit.anchors[0].href, '/planos/', `no code in «${search}»`);
+}
+
 // The real bundle, as served at /mg-attr.js: runs on its own and leaks nothing to window.
 const bundle = bundleMgAttr();
 assert.equal(bundleMgAttr(), bundle, 'the bundle is deterministic');
