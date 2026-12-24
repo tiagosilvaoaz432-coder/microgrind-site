@@ -239,8 +239,8 @@ const PT = {
     w === 'once'
       ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
-  aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA`,
-  tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE`,
+  aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA. Registas um cartão e só pagas depois do mês, se não cancelares antes`,
+  tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE (registas um cartão)`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
@@ -294,8 +294,8 @@ const EN = {
     w === 'once'
       ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
-  aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits`,
-  tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code`,
+  aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits. You add a card and only pay after the month, unless you cancel before`,
+  tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code (you add a card)`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),

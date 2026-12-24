@@ -261,11 +261,17 @@ function goButton(c, where) {
   return `<div class="ig-go ig-go-${where}"><a class="btn ig-go-btn" href="${WEB_APP}" data-ig-go><span class="ig-go-check" aria-hidden="true">${ICON.check}</span><span>${e(c.go)}</span></a>${note}</div>`;
 }
 
+/** The numbers count what the visitor does, as the leaflet says («3 passos» on a phone): opening the page and «Pronto» have none. */
+function stepMark(index, total) {
+  if (index === 0) return '•';
+  return index === total - 1 ? '✓' : String(index);
+}
+
 function stepsList(steps, id) {
   return steps
     .map(
       ([title, body], index) =>
-        `<li data-ig-step="${index + 1}"><button type="button" aria-describedby="${id}-s${index + 1}"><span class="ig-num" aria-hidden="true"><span>${index + 1}</span>${ICON.check}</span><span class="ig-step-title">${e(title)}</span></button><p id="${id}-s${index + 1}">${e(body)}</p></li>`
+        `<li data-ig-step="${index + 1}"><button type="button" aria-describedby="${id}-s${index + 1}"><span class="ig-num" aria-hidden="true"><span>${stepMark(index, steps.length)}</span>${ICON.check}</span><span class="ig-step-title">${e(title)}</span></button><p id="${id}-s${index + 1}">${e(body)}</p></li>`
     )
     .join('');
 }

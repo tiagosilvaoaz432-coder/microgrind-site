@@ -10,6 +10,8 @@
  * 2. Forwards utm_* (plus mg_land / mg_ref) to same-host /app links: href, and the install
  *    dialog's data-web and data-ig-copy. A capture-phase click listener catches links that
  *    were added or changed after this ran.
+ *    The AE code of the address (?ae=) goes on the same links and on the site's own (lib/partner-code.mjs):
+ *    it only travels in the links, nothing is stored.
  * 3. Counts the visit once per document with public.record_web_hit (lib/web-hit.mjs):
  *    no cookies, no identifiers, so it runs without cookie consent. GA4 stays behind
  *    «Estatística» and the ChatGPT ads pixel behind «Publicidade» (lib/ga4.mjs, mg.js).
@@ -28,6 +30,7 @@ import {
   withForwardedUtms,
   writeStoredAttribution,
 } from '../lib/attribution.mjs';
+import { partnerCodeFromSearch, withPartnerCode } from '../lib/partner-code.mjs';
 import { recordWebHit } from '../lib/web-hit.mjs';
 
 const APP_URL_ATTRS = ['data-web', 'data-ig-copy'];
@@ -102,15 +105,33 @@ export function bootSiteAttribution(win) {
     const baseHref = win.location.href;
     forwardAppLinks(win.document, baseHref, attr);
     rewriteAppUrlAttributes(win.document, baseHref, attr);
+    const partnerCode = partnerCodeFromSearch(win.location.search);
+    const carryCode = (el, name) => {
+      const href = partnerCode ? el.getAttribute(name) : null;
+      const next = href ? withPartnerCode(href, baseHref, partnerCode) : href;
+      if (next !== href) el.setAttribute(name, next);
+    };
+    if (partnerCode) {
+      for (const anchor of win.document.querySelectorAll('a[href]')) carryCode(anchor, 'href');
+      for (const name of APP_URL_ATTRS) {
+        for (const el of win.document.querySelectorAll(`[${name}]`)) carryCode(el, name);
+      }
+    }
     win.document.addEventListener(
       'click',
       (event) => {
         const target = event.target;
         const anchor = target?.closest?.('a[href]');
-        if (anchor) rewriteNamedUrl(anchor, 'href', baseHref, attr);
+        if (anchor) {
+          rewriteNamedUrl(anchor, 'href', baseHref, attr);
+          carryCode(anchor, 'href');
+        }
         const carrier = target?.closest?.('[data-web], [data-ig-copy]');
         if (!carrier) return;
-        for (const name of APP_URL_ATTRS) rewriteNamedUrl(carrier, name, baseHref, attr);
+        for (const name of APP_URL_ATTRS) {
+          rewriteNamedUrl(carrier, name, baseHref, attr);
+          carryCode(carrier, name);
+        }
       },
       true
     );

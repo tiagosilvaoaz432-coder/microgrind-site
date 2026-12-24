@@ -243,6 +243,7 @@ main:focus { outline: none; }
 .mg-pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--marker); animation: mg-ping 2.2s var(--ease) infinite; }
 @keyframes mg-ping { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(1.9); } }
 .mg-h1 { font-size: clamp(2.6rem, 4.9vw, 4.6rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 700; }
+.mg-hero-modes { margin-top: 12px; color: var(--ink-3); font-size: 0.875rem; font-weight: 600; }
 .h1-brand { display: block; width: fit-content; margin-bottom: 18px; font-family: var(--mono); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue-2); }
 .h1-a { display: block; }
 .h1-b { display: block; padding-bottom: 0.08em; color: transparent; background: linear-gradient(100deg, #8fb8ff 0%, #5b9bff 30%, #22d3ee 55%, #f3d25a 85%, #8fb8ff 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; animation: mg-flow 9s linear infinite; }
@@ -857,6 +858,8 @@ body:not(.mg-home) main { position: relative; }
 .site-footer.mg-footer .footer-email { margin: 0 0 10px !important; font-size: 0.92rem !important; font-weight: 450; }
 .site-footer.mg-footer .footer-email a { color: var(--ink-2); }
 .site-footer.mg-footer .footer-copy { color: var(--ink-3); }
+.site-footer.mg-footer a.footer-complaints { display: inline-block; margin: 6px 0 0; padding: 10px 14px; border: 1px solid var(--ink-3); border-radius: 12px; color: var(--ink); font-size: 0.92rem; font-weight: 600; line-height: 1.35; text-decoration: none; }
+.site-footer.mg-footer a.footer-complaints:hover { border-color: var(--ink); }
 .site-footer.mg-footer .footer-compare, .site-footer.mg-footer .footer-meta { margin-top: 0; text-align: left; }
 .site-footer.mg-footer .mg-wordmark { margin: 60px 0 -0.18em; font-size: clamp(4rem, 17.5vw, 17rem); }
 /* Pages whose index stays hidden (fewer than three sections) use one column. */

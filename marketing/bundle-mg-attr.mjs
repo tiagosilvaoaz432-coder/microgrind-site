@@ -1,5 +1,5 @@
 /**
- * Bundles marketing/mg-attr-boot.mjs and the two lib modules it uses into /mg-attr.js.
+ * Bundles marketing/mg-attr-boot.mjs and the lib modules it uses into /mg-attr.js.
  *
  * No dependencies on purpose: the "Publicar site" workflow in MicroGrind runs `npm run build` and
  * `npm test` in this repo without `npm ci`, so a bundler from node_modules would not be there.
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Dependencies first. */
-export const MG_ATTR_MODULES = ['lib/attribution.mjs', 'lib/web-hit.mjs', 'marketing/mg-attr-boot.mjs'];
+export const MG_ATTR_MODULES = ['lib/attribution.mjs', 'lib/partner-code.mjs', 'lib/web-hit.mjs', 'marketing/mg-attr-boot.mjs'];
 
 const IMPORT_RE = /^import\s*\{([^}]*)\}\s*from\s*'([^']+)';[ \t]*$/gm;
 const EXPORT_RE = /^export\s+(?=(?:function|const)\s)/gm;

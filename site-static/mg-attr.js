@@ -209,6 +209,32 @@ if (path === '/mapa-da-materia' || path.startsWith('/mapa-da-materia/')) return 
 if (path === '/en/subject-map' || path.startsWith('/en/subject-map/')) return 'mapa';
 return 'site';
 }
+const PARTNER_PARAM = 'ae';
+const PARTNER_CODE = /^[A-Z0-9]{3,24}$/;
+function partnerCodeFromSearch(search) {
+const params = new URLSearchParams(search || '');
+for (const [key, value] of params) {
+if (key.toLowerCase() !== PARTNER_PARAM) continue;
+const code = value.replace(/[\s\u2010-\u2015\u2212._-]+/g, '').toUpperCase();
+return PARTNER_CODE.test(code) ? code : null;
+}
+return null;
+}
+function withPartnerCode(href, baseHref, code) {
+if (!code || !href || href.startsWith('#')) return href;
+let url;
+let base;
+try {
+url = new URL(href, baseHref);
+base = new URL(baseHref);
+} catch {
+return href;
+}
+const own = url.hostname.replace(/^www\./, '') === base.hostname.replace(/^www\./, '');
+if (!own || !/^https?:$/.test(url.protocol) || url.searchParams.has(PARTNER_PARAM)) return href;
+url.searchParams.set(PARTNER_PARAM, code);
+return url.toString();
+}
 const WEB_HIT_RPC_PATH = '/rest/v1/rpc/record_web_hit';
 function webHitDedupeKey(pathGroup, pathname) {
 return `mg-hit:${pathGroup}:${pathname || '/'}`;
@@ -334,15 +360,33 @@ pending = attr;
 const baseHref = win.location.href;
 forwardAppLinks(win.document, baseHref, attr);
 rewriteAppUrlAttributes(win.document, baseHref, attr);
+const partnerCode = partnerCodeFromSearch(win.location.search);
+const carryCode = (el, name) => {
+const href = partnerCode ? el.getAttribute(name) : null;
+const next = href ? withPartnerCode(href, baseHref, partnerCode) : href;
+if (next !== href) el.setAttribute(name, next);
+};
+if (partnerCode) {
+for (const anchor of win.document.querySelectorAll('a[href]')) carryCode(anchor, 'href');
+for (const name of APP_URL_ATTRS) {
+for (const el of win.document.querySelectorAll(`[${name}]`)) carryCode(el, name);
+}
+}
 win.document.addEventListener(
 'click',
 (event) => {
 const target = event.target;
 const anchor = target?.closest?.('a[href]');
-if (anchor) rewriteNamedUrl(anchor, 'href', baseHref, attr);
+if (anchor) {
+rewriteNamedUrl(anchor, 'href', baseHref, attr);
+carryCode(anchor, 'href');
+}
 const carrier = target?.closest?.('[data-web], [data-ig-copy]');
 if (!carrier) return;
-for (const name of APP_URL_ATTRS) rewriteNamedUrl(carrier, name, baseHref, attr);
+for (const name of APP_URL_ATTRS) {
+rewriteNamedUrl(carrier, name, baseHref, attr);
+carryCode(carrier, name);
+}
 },
 true
 );

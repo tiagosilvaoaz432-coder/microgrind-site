@@ -4,7 +4,8 @@
  * on 11 Dec 2026 «Para quem» moved to higher education (the app's onboarding asks only about faculties, courses and
  * cadeiras), the map lessons open in any order (MicroGrind PR #322), the Agenda replaced the test plan, and the
  * homepage gained the chapter podcast, paper-marked mock exams and the faculty features (shared materials, rankings,
- * places near the faculty). Every feature named here is on for students in production.
+ * places near the faculty). Every feature named here is on for students in production: the rankings card shows only with
+ * RANKINGS_ON (lib/app-limits.mjs), and weak points takes its place until then.
  * On 12 Dec 2026 the page was simplified (Tiago): no subjects strip, no «problem» scene, no principle card, no section
  * numbers; «Como funciona» is three lines in the map section, the Agenda one sentence and its example, «Também na app»
  * six one-sentence cards (the faculty ones included), progress one card, «Para quem» next to the final button, and
@@ -18,7 +19,7 @@
 import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
 import { cheapestBilled, cheapestMonthlyCents, euros } from './plans.mjs';
-import { PODCAST_MINUTES, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
+import { PODCAST_MINUTES, RANKINGS_ON, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
 const FROM_EN = euros(cheapestMonthlyCents(), 'en');
@@ -42,6 +43,8 @@ export const HOME_COPY = {
       lede: DEFINITION.pt,
       primary: 'Começar a estudar',
       secondary: 'Ver como funciona',
+      // On the first screen of a phone, everything there is to study with (auditoria da app UX-215).
+      modes: 'Exercícios · podcasts · exames · tutor · Agenda',
       support: 'Para qualquer curso do ensino superior: CTeSP, licenciatura, mestrado ou doutoramento.',
       formats: ['PDF', 'Word', 'Slides em PDF', 'Fotos dos apontamentos'],
       formatsLabel: 'Formatos que podes carregar',
@@ -221,7 +224,9 @@ export const HOME_COPY = {
       h2: 'Seis coisas que não cabem numa demo.',
       items: [
         { icon: 'share', h3: 'Materiais da tua faculdade', p: 'Resumos e exames de colegas da tua faculdade, por cadeira, que passas para a tua biblioteca com «Estudar isto».' },
-        { icon: 'trophy', h3: 'Rankings do curso e da faculdade', p: 'Pontos pelo estudo de cada dia; apareces com o nome e a inicial do apelido, ou anónimo.' },
+        RANKINGS_ON
+          ? { icon: 'trophy', h3: 'Rankings do curso e da faculdade', p: 'Pontos pelo estudo de cada dia; apareces com o nome e a inicial do apelido, ou anónimo.' }
+          : { icon: 'refresh', h3: 'Pontos fracos', p: 'O que mais falhas nas sessões, nos exames e nos flashcards, com perguntas para o treinares.' },
         { icon: 'pin', h3: 'Locais perto da faculdade', p: 'Bibliotecas, cafés e reprografias à volta da faculdade, com horário e percurso.' },
         { icon: 'camera', h3: 'Corrigir em papel', p: 'Resolves a simulação de exame em papel e fotografas as folhas para a correção.' },
         { icon: 'note', h3: 'Notas', p: 'Os teus resumos de cada disciplina, à vista no mapa, na lição e no podcast.' },
@@ -310,6 +315,7 @@ export const HOME_COPY = {
       lede: DEFINITION.en,
       primary: 'Start studying',
       secondary: 'See how it works',
+      modes: 'Exercises · podcasts · mock exams · tutor · Agenda',
       support: 'For any course in higher education, from bachelor’s to doctorate.',
       formats: ['PDF', 'Word', 'Slides as PDF', 'Photos of your notes'],
       formatsLabel: 'Formats you can upload',
@@ -489,7 +495,9 @@ export const HOME_COPY = {
       h2: 'Six things that don’t fit in a demo.',
       items: [
         { icon: 'share', h3: 'Your faculty’s materials', p: 'Summaries and exams from classmates at your faculty, by course unit, copied into your library with “Study this”.' },
-        { icon: 'trophy', h3: 'Course and faculty rankings', p: 'Points for each day’s study; you appear with your first name and last initial, or anonymously.' },
+        RANKINGS_ON
+          ? { icon: 'trophy', h3: 'Course and faculty rankings', p: 'Points for each day’s study; you appear with your first name and last initial, or anonymously.' }
+          : { icon: 'refresh', h3: 'Weak points', p: 'What you miss most in your sessions, exams and flashcards, with questions to practise it.' },
         { icon: 'pin', h3: 'Places near your faculty', p: 'Libraries, cafés and copy shops around your faculty, with opening hours and directions.' },
         { icon: 'camera', h3: 'Mark my paper', p: 'Answer a mock exam on paper and photograph your sheets to get it marked.' },
         { icon: 'note', h3: 'Notes', p: 'Your own summaries for each subject, at hand on the map, in lessons and in the podcast.' },

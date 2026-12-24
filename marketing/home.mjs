@@ -127,6 +127,7 @@ function hero(c) {
 <div class="mg-hero-copy">
 <p class="slogan mg-pill" data-reveal="rise"><span class="mg-pulse" aria-hidden="true"></span>${esc(h.slogan)}</p>
 <h1 class="mg-h1"><span class="h1-brand">MicroGrind</span> <span class="h1-a" data-reveal="line" style="--d:80ms">${esc(h.h1a)}</span> <span class="h1-b" data-reveal="line" style="--d:220ms">${esc(h.h1b)}</span></h1>
+<p class="mg-hero-modes" data-reveal="rise" style="--d:300ms">${esc(h.modes)}</p>
 <p class="lede" data-reveal="rise" style="--d:360ms">${esc(h.lede)}</p>
 <div class="hero-actions" data-reveal="rise" style="--d:480ms">
 <a class="btn btn-lg btn-shine" href="${WEB_APP}" data-magnetic>${esc(h.primary)}${I.arrow}</a>
