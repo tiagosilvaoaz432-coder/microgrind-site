@@ -52,6 +52,15 @@ test('404.html is a real not-found page', () => {
   assert.match(html, /href="\/en\/"/);
 });
 
+test('every page links the Instagram and the TikTok of MicroGrind in the footer', () => {
+  for (const rel of htmlFiles()) {
+    const html = read(rel);
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    assert.ok(footer.includes('href="https://www.instagram.com/microgrind.app/" rel="noopener">Instagram</a>'), `${rel}: Instagram`);
+    assert.ok(footer.includes('href="https://www.tiktok.com/@microgrind.app" rel="noopener">TikTok</a>'), `${rel}: TikTok`);
+  }
+});
+
 test('every page links the Terms and the complaints book in the footer', () => {
   for (const rel of htmlFiles()) {
     const html = read(rel);

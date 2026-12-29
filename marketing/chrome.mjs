@@ -145,6 +145,10 @@ export function renderHeader({ locale, otherPath, onHome = false, currentPath = 
  */
 const TERMS_HREF = '/app/legal/terms';
 const COMPLAINTS_URL = 'https://www.livroreclamacoes.pt/Inicio/';
+const SOCIAL_LINKS = [
+  ['Instagram', 'https://www.instagram.com/microgrind.app/'],
+  ['TikTok', 'https://www.tiktok.com/@microgrind.app'],
+];
 
 function linkList(links) {
   return links.map((link) => `<p${link.sub ? ' class="footer-sub"' : ''}><a class="footer-privacy" href="${esc(link.href)}">${esc(link.label)}</a></p>`).join('');
@@ -181,6 +185,7 @@ export function renderFooter({ locale, onHome = false }) {
 <div class="mg-footer-col footer-meta">
 <p class="footer-label">${esc(chrome.contact)}</p>
 <p class="footer-email"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+${SOCIAL_LINKS.map(([name, href]) => `<p><a class="footer-privacy" href="${href}" rel="noopener">${name}</a></p>`).join('\n')}
 <p><a class="footer-privacy" href="${chrome.privacyHref}">${esc(chrome.privacy)}</a></p>
 <p><a class="footer-privacy" href="${TERMS_HREF}">${esc(chrome.terms)}</a></p>
 <p><button type="button" class="footer-privacy mg-link-button" data-cookie-open>${esc(COOKIES[locale].footer)}</button></p>

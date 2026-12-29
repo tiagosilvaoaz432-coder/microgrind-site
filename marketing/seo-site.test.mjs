@@ -472,10 +472,10 @@ try {
   assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
   // The free month asks for a card: the site says so everywhere it offers it, and when and how the student pays or cancels.
   assert.match(AE_FAQ.pt.a, /registas um cartão\. Nesse dia não pagas nada: a primeira cobrança é no fim dos 30 dias/);
-  assert.match(AE_FAQ.pt.a, /se cancelares antes, no Início ou em Planos da app, não pagas nada\./);
+  assert.match(AE_FAQ.pt.a, /se cancelares antes, em Planos da app, não pagas nada\./);
   assert.match(AE_FAQ.pt.a, /\(uma vez\), sem cartão\.$/);
   assert.match(AE_FAQ.en.a, /add a card\. You pay nothing that day: the first charge is at the end of the 30 days/);
-  assert.match(AE_FAQ.en.a, /if you cancel before then, on Home or Plans in the app, you pay nothing\./);
+  assert.match(AE_FAQ.en.a, /if you cancel before then, on Plans in the app, you pay nothing\./);
   assert.match(AE_FAQ.en.a, /\(once\), with no card\.$/);
   assert.match(AE_FAQ.en.a, /the Free plan, with 1,000 AI credits \(once\)/);
   assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
