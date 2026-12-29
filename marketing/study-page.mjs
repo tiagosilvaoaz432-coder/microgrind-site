@@ -10,6 +10,7 @@ import { closingBand } from './page-layout.mjs';
 import { absolute, jsonLd } from './render.mjs';
 import { LASTMOD_TOKEN } from './lastmod.mjs';
 import { ctaBlock, hero, localeOf, PRACTICE_TEXT, practiceSection, shell, sitemapEntry } from './practice-page.mjs';
+import { GENERAL_GROUP, generalGuides } from './study/general.mjs';
 import { STUDY_GROUPS, STUDY_HUB, studyGuides } from './study/index.mjs';
 import { STUDY_GROUPS_EN, STUDY_HUB_EN, studyGuidesEn } from './study-en/index.mjs';
 import { ORIGIN } from './content.mjs';
@@ -59,7 +60,7 @@ export function studyPair(guide) {
   return en ? { pt: studyPath(guide), en: studyPath(en) } : null;
 }
 
-function crumbs(guide, locale) {
+export function studyCrumbs(guide, locale) {
   const t = PRACTICE_TEXT[locale];
   const hub = studyHub(locale);
   const list = [
@@ -73,7 +74,7 @@ function crumbs(guide, locale) {
 export function studyLd(guide) {
   const locale = localeOf(guide);
   const path = studyPath(guide);
-  const ld = jsonLd({ locale, path, title: guide.title, description: guide.description, faqs: guide.faqs, breadcrumbs: crumbs(guide, locale) });
+  const ld = jsonLd({ locale, path, title: guide.title, description: guide.description, faqs: guide.faqs, breadcrumbs: studyCrumbs(guide, locale) });
   ld['@graph'].push({
     '@type': ['Article', 'LearningResource'],
     '@id': `${absolute(path)}#guide`,
@@ -108,7 +109,7 @@ export function renderStudyPage(guide, { analytics = true } = {}) {
     .map((g) => `<li><a href="${studyPath(g)}">${esc(g.h1)}</a></li>`)
     .join('');
   const hub = studyHub(locale);
-  const body = `${hero({ crumbs: crumbs(guide, locale), kicker: hub.kicker, h1: guide.h1, lede: guide.lede })}
+  const body = `${hero({ crumbs: studyCrumbs(guide, locale), kicker: hub.kicker, h1: guide.h1, lede: guide.lede })}
 <div class="wrap pq-body sg-body">
 <section aria-labelledby="sg-topics-h">
 <h2 id="sg-topics-h" class="pq-h2">${esc(t.topics(guide.subject))}</h2>
@@ -143,23 +144,24 @@ export function renderStudyHub({ analytics = true, locale = 'pt' } = {}) {
   const t = TEXT[locale];
   const pt = PRACTICE_TEXT[locale];
   const hub = studyHub(locale);
-  const guides = guidesFor(locale);
+  // The general guides (exams, a long sebenta, apps) come first; they exist only in Portuguese.
+  const guides = locale === 'en' ? studyGuidesEn : [...generalGuides, ...studyGuides];
   const path = hub.path;
-  const groups = (locale === 'en' ? STUDY_GROUPS_EN : STUDY_GROUPS).map((group) => {
+  const groups = (locale === 'en' ? STUDY_GROUPS_EN : [{ ...GENERAL_GROUP, slugs: generalGuides.map((g) => g.slug) }, ...STUDY_GROUPS]).map((group) => {
     const cards = group.slugs
       .map((slug) => guides.find((g) => g.slug === slug))
       .map((g) => `<li><a class="pq-hub-card mg-glass" href="${studyPath(g)}"><span class="kicker">${esc(g.level)}</span><b>${esc(g.h1)}</b><span class="pq-hub-blurb">${esc(g.lede)}</span></a></li>`)
       .join('');
     return `<section class="pq-hub-group" aria-labelledby="sg-group-${group.id}"><h2 class="pq-h2" id="sg-group-${group.id}">${esc(group.label)}</h2><ul class="pq-hub-grid">${cards}</ul></section>`;
   }).join('\n');
-  const ld = jsonLd({ locale, path, title: hub.title, description: hub.description, faqs: hub.faqs, breadcrumbs: crumbs(null, locale) });
+  const ld = jsonLd({ locale, path, title: hub.title, description: hub.description, faqs: hub.faqs, breadcrumbs: studyCrumbs(null, locale) });
   ld['@graph'].push({
     '@type': 'ItemList',
     '@id': `${absolute(path)}#list`,
     itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: absolute(studyPath(g)), name: g.h1 })),
   });
   const faqs = hub.faqs.map((f) => `<details class="pq-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const body = `${hero({ crumbs: crumbs(null, locale), kicker: hub.kicker, h1: hub.h1, lede: hub.lede })}
+  const body = `${hero({ crumbs: studyCrumbs(null, locale), kicker: hub.kicker, h1: hub.h1, lede: hub.lede })}
 <div class="wrap pq-body pq-hub">
 ${groups}
 <section class="pq-faqs" aria-labelledby="pq-faq-h"><h2 id="pq-faq-h" class="pq-h2">${pt.faqTitle}</h2>
@@ -176,7 +178,7 @@ export function studySitemapEntries(lastmodFor) {
   const hubPair = { pt: STUDY_HUB.path, en: STUDY_HUB_EN.path };
   return [
     sitemapEntry(STUDY_HUB.path, lastmodFor(STUDY_HUB.path), hubPair, 'pt'),
-    ...studyGuides.map((g) => sitemapEntry(studyPath(g), lastmodFor(studyPath(g)), studyPair(g), 'pt')),
+    ...[...generalGuides, ...studyGuides].map((g) => sitemapEntry(studyPath(g), lastmodFor(studyPath(g)), studyPair(g), 'pt')),
     sitemapEntry(STUDY_HUB_EN.path, lastmodFor(STUDY_HUB_EN.path), hubPair, 'en'),
     ...studyGuidesEn.map((g) => sitemapEntry(studyPath(g), lastmodFor(studyPath(g)), studyPair(g), 'en')),
   ];

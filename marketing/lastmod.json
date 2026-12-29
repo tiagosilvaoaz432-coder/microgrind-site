@@ -68,12 +68,16 @@
     "date": "2026-12-17"
   },
   "/estudar/": {
-    "hash": "8a40a254dbd4f89f",
-    "date": "2026-12-17"
+    "hash": "8d950df39d10953c",
+    "date": "2026-12-29"
   },
   "/estudar/anatomia/": {
     "hash": "973c89d0894df238",
     "date": "2026-12-17"
+  },
+  "/estudar/apps-para-estudar/": {
+    "hash": "4e746f885cc3938b",
+    "date": "2026-12-29"
   },
   "/estudar/biologia-geologia/": {
     "hash": "6a94b0c57e99982f",
@@ -111,6 +115,10 @@
     "hash": "fd5ca065df942c7f",
     "date": "2026-12-17"
   },
+  "/estudar/exames-da-faculdade/": {
+    "hash": "097f1756b8a1f167",
+    "date": "2026-12-29"
+  },
   "/estudar/fisica-quimica/": {
     "hash": "56ac477272b01985",
     "date": "2026-12-17"
@@ -126,6 +134,10 @@
   "/estudar/portugues/": {
     "hash": "eb5156c6889f4d45",
     "date": "2026-12-17"
+  },
+  "/estudar/sebenta-de-200-paginas/": {
+    "hash": "0741f15d93f5f329",
+    "date": "2026-12-29"
   },
   "/instalar/": {
     "hash": "aeb53f046524e190",

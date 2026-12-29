@@ -50,6 +50,7 @@ import {
 import { REGISTER_URL } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
 import { studyPath } from './study-page.mjs';
+import { generalGuides } from './study/general.mjs';
 import { STUDY_HUB, studyGuides } from './study/index.mjs';
 import { ASSET_VERSION, COOKIES } from './chrome.mjs';
 import { assetUrl } from './assets.mjs';
@@ -230,7 +231,8 @@ try {
     assert.ok(types.includes('SoftwareApplication'), rel);
     assert.ok(types.includes('MobileApplication'), rel);
     assert.ok(types.includes('FAQPage'), rel);
-    assert.equal(graph.some((node) => node.sameAs), false, rel);
+    assert.deepEqual(graph.filter((node) => node.sameAs).map((node) => node['@type']), ['Organization'], `${rel} only the organisation has profiles`);
+    assert.deepEqual(graph.find((node) => node.sameAs).sameAs, ['https://www.instagram.com/microgrind.app/', 'https://www.tiktok.com/@microgrind.app'], `${rel} official profiles`);
     const app = graph.find((node) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]).includes('SoftwareApplication'));
     assert.equal(app.offers['@type'], 'AggregateOffer', `${rel} app offers`);
     assert.equal(app.offers.lowPrice, '0', `${rel} there is a Free plan`);
@@ -605,7 +607,7 @@ try {
     for (const phrase of DEFERRED) {
       assert.equal(haystack.includes(phrase), false, `${page.path} contains deferred claim: ${phrase}`);
     }
-    assert.equal(html.includes('sameAs'), false, page.path);
+    assert.equal((html.match(/"sameAs":\[/g) ?? []).length, 1, `${page.path} names the official profiles once`);
   }
 
   for (const phrase of ['excerto exato', 'exact passage', 'lei temporária forte', 'domínio conceito']) {
@@ -1475,6 +1477,44 @@ try {
     assert.doesNotMatch(stripSeoNegation(body(html)), /mapa mental|mind map/i, `${rel} mind-map phrase`);
     assert.equal(readFileSync(join(siteStatic, rel), 'utf8'), html, `${rel} is stale; run npm run build`);
   }
+  // General guides (study/general.mjs): the questions students ask before picking a subject. Portuguese only.
+  assert.deepEqual(generalGuides.map((g) => g.slug), ['exames-da-faculdade', 'sebenta-de-200-paginas', 'apps-para-estudar']);
+  for (const guide of generalGuides) {
+    const path = studyPath(guide);
+    const rel = `${path.slice(1)}index.html`;
+    const html = read(rel);
+    assert.ok(!studyGuides.some((g) => g.slug === guide.slug), `${rel} does not replace a subject guide`);
+    assert.ok(studyHub.includes(`href="${path}"`), `hub links ${path}`);
+    assert.ok(studySitemap.includes(`<loc>https://microgrind.app${path}</loc>`), `${path} in sitemap`);
+    assert.ok(html.match(/<title>(.*?)<\/title>/)[1].length <= 60, `${rel} title length`);
+    assert.ok(guide.description.length <= 160, `${rel} description is ${guide.description.length} chars`);
+    assert.ok(html.includes(`<link rel="canonical" href="https://microgrind.app${path}">`), `${rel} canonical`);
+    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${rel} one h1`);
+    // The short answer is the first thing after the heading, before any other section.
+    assert.ok(html.indexOf('class="gg-answer') > 0 && html.indexOf('class="gg-answer') < html.indexOf('gg-section'), `${rel} opens with the short answer`);
+    const ids = guide.sections.map((s) => s.id);
+    assert.equal(new Set(ids).size, ids.length, `${rel} section ids are unique`);
+    const graph = jsonLd(html)['@graph'];
+    assert.ok(graph.some((n) => [n['@type']].flat().includes('Article')), `${rel} Article`);
+    assert.equal(graph.find((n) => n['@type'] === 'FAQPage').mainEntity.length, guide.faqs.length, `${rel} FAQPage`);
+    assert.equal(graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.length, 3, `${rel} breadcrumbs`);
+    assert.ok(html.includes(`utm_campaign=${guide.slug}`), `${rel} CTA with campaign`);
+    for (const slug of guide.related) assert.ok(html.includes(`href="/estudar/${slug}/"`), `${rel} links /estudar/${slug}/`);
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.doesNotMatch(main, /\]\(|undefined|NaN/, `${rel} has a link or a number that did not render`);
+    for (const [, href] of main.matchAll(/href="(\/[^"#?]*)"/g)) if (!href.startsWith('/app/')) read(href === '/' ? 'index.html' : `${href.slice(1)}index.html`);
+    const haystack = html.toLowerCase();
+    for (const phrase of DEFERRED) assert.equal(haystack.includes(phrase), false, `${rel} contains deferred claim: ${phrase}`);
+    assert.doesNotMatch(stripSeoNegation(body(html)), /mapa mental|mind map/i, `${rel} mind-map phrase`);
+    assert.equal(readFileSync(join(siteStatic, rel), 'utf8'), html, `${rel} is stale; run npm run build`);
+  }
+  // What a 200-page sebenta costs follows the plans, and the page says who writes the list of apps.
+  const longSebenta = read('estudar/sebenta-de-200-paginas/index.html');
+  assert.equal(Math.round((200 * creditsPerMapPage()) / 100) * 100, 1600, 'credits for 200 pages changed: check the copy');
+  assert.match(longSebenta, /cerca de 1 600 créditos de IA/);
+  assert.ok(longSebenta.includes(`cerca de ${planMapPages('free')} páginas de mapa`));
+  assert.equal(PLAN_FACTS.free.credits, 1000);
+  assert.match(read('estudar/apps-para-estudar/index.html'), /Este guia é da MicroGrind, uma das apps da lista/);
   assert.equal(readFileSync(join(siteStatic, 'estudar/index.html'), 'utf8'), studyHub, 'estudar/index.html is stale');
 
   console.log('marketing/seo-site.test.mjs passed');

@@ -1,6 +1,6 @@
 import { RANKINGS_ON } from '../lib/app-limits.mjs';
 import { ga4HeadSnippet } from '../lib/ga4.mjs';
-import { headAssets, renderCookieBanner, renderFooter, renderHeader, renderInstallDialog } from './chrome.mjs';
+import { SOCIAL_LINKS, headAssets, renderCookieBanner, renderFooter, renderHeader, renderInstallDialog } from './chrome.mjs';
 import { RETIRED_VS_SLUGS, comparePair } from './compare.mjs';
 import { CONTACT_EMAIL, DEFINITION, ORIGIN, PAIRS, WEB_APP } from './content.mjs';
 import { closingBand, pageHero, pageKind, relatedCards, tocNav } from './page-layout.mjs';
@@ -300,6 +300,8 @@ export function jsonLd({ locale, path, title, description, faqs, breadcrumbs = [
       url: `${ORIGIN}/`,
       logo: `${ORIGIN}/og.png`,
       email: CONTACT_EMAIL,
+      // The official profiles, so search engines and AI assistants tie them to the site.
+      sameAs: SOCIAL_LINKS.map(([, href]) => href),
     },
     {
       '@type': 'WebSite',

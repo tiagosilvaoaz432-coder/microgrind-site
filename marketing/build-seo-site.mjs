@@ -13,8 +13,10 @@ import { ORIGIN, pages } from './content.mjs';
 import { renderHome } from './home.mjs';
 import { LASTMOD_TOKEN, readLastmod, resolveLastmod, writeLastmod } from './lastmod.mjs';
 import { legalPages } from './legal.mjs';
+import { renderGeneralPage } from './general-page.mjs';
 import { renderNotFound } from './not-found.mjs';
 import { renderStudyHub, renderStudyPage, studyPath } from './study-page.mjs';
+import { generalGuides } from './study/general.mjs';
 import { STUDY_HUB, studyGuides } from './study/index.mjs';
 import { STUDY_HUB_EN, studyGuidesEn } from './study-en/index.mjs';
 import { relIndex, renderHeaders, renderPage, renderRedirects, renderRobots, renderSitemap } from './render.mjs';
@@ -29,6 +31,7 @@ export function renderAllPages() {
   for (const page of legalPages) rendered.set(page.path, renderPage(page, { allPages: pages }));
   // "How to study X" guides, in Portuguese and English.
   rendered.set(STUDY_HUB.path, renderStudyHub());
+  for (const guide of generalGuides) rendered.set(studyPath(guide), renderGeneralPage(guide));
   for (const guide of studyGuides) rendered.set(studyPath(guide), renderStudyPage(guide));
   rendered.set(STUDY_HUB_EN.path, renderStudyHub({ locale: 'en' }));
   for (const guide of studyGuidesEn) rendered.set(studyPath(guide), renderStudyPage(guide));

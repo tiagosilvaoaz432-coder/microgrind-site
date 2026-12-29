@@ -84,6 +84,11 @@
     "kicker": "Como estudar",
     "title": "Como estudar Anatomia"
   },
+  "estudar-apps-para-estudar": {
+    "hash": "f566eb8caaf2",
+    "kicker": "Como estudar",
+    "title": "Apps para estudar na faculdade"
+  },
   "estudar-biologia-geologia": {
     "hash": "fb96cd132552",
     "kicker": "Como estudar",
@@ -129,6 +134,11 @@
     "kicker": "Como estudar",
     "title": "Como estudar Estatística"
   },
+  "estudar-exames-da-faculdade": {
+    "hash": "3d8122f58c1e",
+    "kicker": "Como estudar",
+    "title": "Como estudar para os exames da faculdade"
+  },
   "estudar-fisica-quimica": {
     "hash": "8c4658a4a044",
     "kicker": "Como estudar",
@@ -153,6 +163,11 @@
     "hash": "fe1b0ebb31fb",
     "kicker": "Sebenta e PDF",
     "title": "Estudar a partir do PDF — primeiro o mapa, depois o estudo."
+  },
+  "estudar-sebenta-de-200-paginas": {
+    "hash": "67575de42974",
+    "kicker": "Como estudar",
+    "title": "Como estudar uma sebenta de 200 páginas"
   },
   "home": {
     "hash": "f81926d66a72",
