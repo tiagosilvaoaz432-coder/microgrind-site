@@ -57,7 +57,8 @@ const ROWS = [
   {
     pt: 'Repetição espaçada',
     en: 'Spaced repetition',
-    marks: [N, N, N, Y, N, Y],
+    // Quizlet: on its website, not in the app (help.quizlet.com, «Studying with Spaced Repetition», 29/12/2026).
+    marks: [Y, N, N, Y, N, Y],
   },
   {
     pt: 'Funciona no browser, sem instalar nada no computador',
