@@ -145,7 +145,7 @@ export function renderHeader({ locale, otherPath, onHome = false, currentPath = 
  */
 const TERMS_HREF = '/app/legal/terms';
 const COMPLAINTS_URL = 'https://www.livroreclamacoes.pt/Inicio/';
-const SOCIAL_LINKS = [
+export const SOCIAL_LINKS = [
   ['Instagram', 'https://www.instagram.com/microgrind.app/'],
   ['TikTok', 'https://www.tiktok.com/@microgrind.app'],
 ];

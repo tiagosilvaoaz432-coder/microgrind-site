@@ -63,6 +63,7 @@
 .pq-cta-h { font-family: var(--display); font-size: 1.3rem; line-height: 1.25; margin: 0; }
 .pq-cta p { margin: 0; color: var(--ink-2); }
 .pq-cta .btn { margin-top: 6px; }
+@media (max-width: 420px) { .pq-cta { grid-template-columns: minmax(0, 1fr); } .pq-cta .btn { max-width: 100%; padding-inline: 14px; white-space: normal; } }
 
 .pq-guide p { color: var(--ink-2); margin: 0 0 14px; }
 .pq-faq { border-top: 1px solid var(--line); padding: 14px 0; }
@@ -96,3 +97,16 @@
 .sg-full a, .pq-hub > p a { color: var(--blue-2); }
 .sg-muted { color: var(--ink-3); font-size: 0.9rem; }
 @media (max-width: 560px) { .sg-plan li { grid-template-columns: 1fr; gap: 4px; } }
+
+/* General guides (/estudar/exames-da-faculdade/ and the others in study/general.mjs) */
+/* The table is wider than a phone: without this it stretches the whole column instead of scrolling. */
+.gg-answer, .gg-section { min-width: 0; }
+.gg-answer { padding: 24px; border-radius: var(--radius); }
+.gg-answer p { margin: 0; color: var(--ink); font-size: 1.08rem; line-height: 1.65; }
+.gg-section > :last-child { margin-bottom: 0; }
+.gg-section > p + .sg-plan, .gg-section > p + .sg-topics, .gg-section > p + .sg-mistakes { margin-top: 4px; }
+.gg-section > ul + p, .gg-section > ol + p { margin-top: 16px; }
+.gg-section a { color: var(--blue-2); }
+.gg-table { overflow-x: auto; }
+.gg-table table { min-width: 34rem; }
+.gg-table tbody th { font-weight: 600; }
