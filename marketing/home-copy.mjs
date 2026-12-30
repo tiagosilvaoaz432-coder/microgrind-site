@@ -263,7 +263,7 @@ export const HOME_COPY = {
       kicker: 'Progresso',
       h2: 'Progresso que se vê.',
       lede: `O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos com pelo menos ${STREAK_DAY_MINUTES} minutos de estudo.`,
-      score: { title: 'Grind Score', note: 'O MicroGrind recompensa consistência, não maratonas.', max: '/100', delta: '+4 esta semana', label: 'Focado' },
+      score: { title: 'Grind Score', note: 'A MicroGrind recompensa consistência, não maratonas.', max: '/100', delta: '+4 esta semana', label: 'Focado' },
       streak: { title: 'Sequência', unit: 'dias seguidos', note: `${STREAK_DAY_MINUTES} minutos de estudo hoje mantêm a chama acesa.`, days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
     },
     cta: {
