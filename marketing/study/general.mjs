@@ -233,7 +233,7 @@ const sebenta = {
       h2: 'Fazer isto com a MicroGrind',
       blocks: [
         { p: 'A MicroGrind é a app de estudo que faz este site, e parte deste trabalho é o que ela faz por ti. Carregas a sebenta em PDF ou Word e ela monta o [mapa da matéria](/mapa-da-materia/): a sebenta inteira em capítulos e lições. Depois estudas lição a lição ou em sessões curtas, com perguntas e flashcards tirados do teu documento. [Vê como funciona com a sebenta](/estudar-sebenta/).' },
-        { p: `Quanto gasta: os capítulos geram-se um a um, quando lá chegas, por isso não precisas de gastar tudo no início. O mapa completo de 200 páginas usa cerca de ${MAP_200} créditos de IA. O plano Grátis tem ${credits(PLAN_FACTS.free.credits)} créditos, para usar uma vez: o índice do primeiro documento não gasta créditos até cerca de ${freeIndexPages()} páginas, e os créditos dão para cerca de ${planMapPages('free')} páginas de mapa. O Plus tem ${credits(PLAN_FACTS.plus.credits)} por mês. [Ver os planos](/planos/).` },
+        { p: `Quanto gasta: os capítulos geram-se um a um, quando lá chegas, por isso não precisas de gastar tudo no início. O mapa completo de 200 páginas usa cerca de ${MAP_200} créditos de IA. O mês grátis (registas um cartão) tem ${credits(PLAN_FACTS.free.credits)} créditos: o índice do primeiro documento não gasta créditos até cerca de ${freeIndexPages()} páginas, e os créditos dão para cerca de ${planMapPages('free')} páginas de mapa. O Plus tem ${credits(PLAN_FACTS.plus.credits)} por mês. [Ver os planos](/planos/).` },
       ],
     },
   ],
@@ -293,7 +293,7 @@ const apps = {
       blocks: [
         {
           steps: [
-            ['MicroGrind', 'Carregas a sebenta, o manual ou os slides e a app monta o mapa da matéria: capítulos, lições, conceitos e como se ligam. Depois estudas em sessões curtas, com perguntas, flashcards e revisão espaçada. Está em português de Portugal e tem um plano Grátis. Não é a escolha certa se só queres fazer cartões à mão.'],
+            ['MicroGrind', 'Carregas a sebenta, o manual ou os slides e a app monta o mapa da matéria: capítulos, lições, conceitos e como se ligam. Depois estudas em sessões curtas, com perguntas, flashcards e revisão espaçada. Está em português de Portugal e tem um mês grátis, com um cartão registado. Não é a escolha certa se só queres fazer cartões à mão.'],
             ['Anki', 'Flashcards com revisão espaçada: dizes se te lembraste e a app marca a próxima revisão. É grátis no computador e no Android. Muito forte para vocabulário e anatomia. Dá trabalho a preparar.'],
             ['Quizlet', 'Flashcards fáceis de criar e muitos conjuntos já feitos por outras pessoas. Bom para começar depressa. No site, também tem revisão espaçada. Algumas funções são pagas.'],
             ['Gemini Notebook', 'O antigo NotebookLM, da Google. Carregas documentos e fazes perguntas sobre eles, e também cria flashcards e quizzes. Bom para trabalhos com muitas fontes.'],
@@ -343,7 +343,7 @@ const apps = {
   related: ['exames-da-faculdade', 'sebenta-de-200-paginas', 'anatomia', 'economia'],
   faqs: [
     { q: 'Qual é a melhor app para estudar na faculdade?', a: 'Depende da tarefa. Para estudar uma cadeira a partir da tua sebenta ou slides, a MicroGrind. Para decorar com flashcards durante meses, o Anki. Para fazer perguntas sobre documentos, o Gemini Notebook. Para foco, o Forest.' },
-    { q: 'Há apps para estudar grátis?', a: 'Sim. O Anki é grátis no computador e no Android, o Gemini Notebook e o ChatGPT têm versões grátis e a MicroGrind tem um plano Grátis. As versões grátis costumam ter limites de utilização.' },
+    { q: 'Há apps para estudar grátis?', a: 'Sim. O Anki é grátis no computador e no Android, o Gemini Notebook e o ChatGPT têm versões grátis e a MicroGrind tem um mês grátis, com um cartão registado. As versões grátis costumam ter limites de utilização.' },
     { q: 'Que app faz perguntas a partir dos meus apontamentos?', a: 'A MicroGrind cria perguntas, flashcards e lições a partir da sebenta, dos slides ou dos apontamentos que carregas. O Gemini Notebook e o modo de estudo do ChatGPT também fazem perguntas sobre ficheiros carregados.' },
     { q: 'Posso usar mais do que uma app?', a: 'Sim, desde que cada uma tenha a sua função. Uma app para a matéria e outra para o foco costuma chegar. Com mais do que isso, passas mais tempo a gerir apps do que a estudar.' },
   ],

@@ -1,170 +1,170 @@
 {
   "/": {
-    "hash": "d7dc492dd076a9d3",
+    "hash": "9e7480b5077354c2",
     "date": "2026-12-30"
   },
   "/comparar/": {
-    "hash": "01d36bae3c071e8a",
-    "date": "2026-12-29"
+    "hash": "4f3833c3f2c875ff",
+    "date": "2026-12-30"
   },
   "/eliminar-conta/": {
     "hash": "1ef266264b9300b8",
     "date": "2026-12-29"
   },
   "/en/": {
-    "hash": "60e5760603d35644",
-    "date": "2026-12-29"
+    "hash": "706014c7e504abcb",
+    "date": "2026-12-30"
   },
   "/en/about/": {
-    "hash": "a6334b054ff1917b",
-    "date": "2026-12-17"
+    "hash": "6d13a5ffdeb28b34",
+    "date": "2026-12-30"
   },
   "/en/compare/": {
-    "hash": "f75c0231ac16e77a",
-    "date": "2026-12-29"
+    "hash": "1b3254239f7d98da",
+    "date": "2026-12-30"
   },
   "/en/delete-account/": {
     "hash": "9259edd0ffedea3d",
     "date": "2026-12-29"
   },
   "/en/install/": {
-    "hash": "bbabc6f3e54c30f1",
-    "date": "2026-12-24"
+    "hash": "52b405c740be8002",
+    "date": "2026-12-30"
   },
   "/en/pricing/": {
-    "hash": "59ad9da771e29932",
-    "date": "2026-12-29"
+    "hash": "235f46cbabb7d1a7",
+    "date": "2026-12-30"
   },
   "/en/privacy/": {
     "hash": "8510b739bb77f472",
     "date": "2026-12-24"
   },
   "/en/study-from-pdf/": {
-    "hash": "7e32b378632b3609",
-    "date": "2026-12-17"
+    "hash": "1c96187f974573a7",
+    "date": "2026-12-30"
   },
   "/en/study/": {
-    "hash": "a221888649f84f12",
-    "date": "2026-12-17"
+    "hash": "8e2cae73c3044a59",
+    "date": "2026-12-30"
   },
   "/en/study/anatomy/": {
-    "hash": "fdf3c4e4babf73b4",
-    "date": "2026-12-17"
+    "hash": "b2ae49f1b19fb2c4",
+    "date": "2026-12-30"
   },
   "/en/study/biochemistry/": {
-    "hash": "9986a8f7ba5f8e1c",
-    "date": "2026-12-17"
+    "hash": "7bf114b0c65c6dcf",
+    "date": "2026-12-30"
   },
   "/en/study/calculus/": {
-    "hash": "f38bd1c2dfd74c20",
-    "date": "2026-12-17"
+    "hash": "84fe734dc05b809f",
+    "date": "2026-12-30"
   },
   "/en/study/economics/": {
-    "hash": "e670fdb24121a705",
-    "date": "2026-12-17"
+    "hash": "7748098c5b970ab1",
+    "date": "2026-12-30"
   },
   "/en/study/statistics/": {
-    "hash": "5e968c2e3d35a1d6",
-    "date": "2026-12-17"
+    "hash": "6f7a4edd7636cd07",
+    "date": "2026-12-30"
   },
   "/en/subject-map/": {
-    "hash": "59b2543986626ce1",
-    "date": "2026-12-17"
+    "hash": "295d55d54d8d863a",
+    "date": "2026-12-30"
   },
   "/estudar-sebenta/": {
-    "hash": "2e2f3799b2227338",
-    "date": "2026-12-17"
+    "hash": "c0857e9be8f545f2",
+    "date": "2026-12-30"
   },
   "/estudar/": {
-    "hash": "3947a16ec1a6816e",
+    "hash": "aff1db69f96338c0",
     "date": "2026-12-30"
   },
   "/estudar/anatomia/": {
-    "hash": "d462893c481b71a7",
+    "hash": "3741e1da13411fa3",
     "date": "2026-12-30"
   },
   "/estudar/apps-para-estudar/": {
-    "hash": "7a78ab1be1f30614",
+    "hash": "50c6646ad928eeaa",
     "date": "2026-12-30"
   },
   "/estudar/biologia-geologia/": {
-    "hash": "45cdab0bc045ceb0",
+    "hash": "5b1caa4fc31b501c",
     "date": "2026-12-30"
   },
   "/estudar/bioquimica/": {
-    "hash": "deb2f4af74c67984",
+    "hash": "62c4429407ba46b4",
     "date": "2026-12-30"
   },
   "/estudar/calculo/": {
-    "hash": "0b9bf8ad73ce8b91",
+    "hash": "dc3003059d5ccb3b",
     "date": "2026-12-30"
   },
   "/estudar/contabilidade/": {
-    "hash": "36a8ea5253b3c1b4",
+    "hash": "83ec82044de83242",
     "date": "2026-12-30"
   },
   "/estudar/direito-civil/": {
-    "hash": "72f7d2755dd6a643",
+    "hash": "6f86f17b0a5e7549",
     "date": "2026-12-30"
   },
   "/estudar/direito-constitucional/": {
-    "hash": "223a4cce23ddfbbb",
+    "hash": "e70b6b3a896125a3",
     "date": "2026-12-30"
   },
   "/estudar/direito-penal/": {
-    "hash": "27e972a57db6bff8",
+    "hash": "26f0feb29406cae9",
     "date": "2026-12-30"
   },
   "/estudar/economia/": {
-    "hash": "978f8501a8063a80",
+    "hash": "45a4c618026fa95a",
     "date": "2026-12-30"
   },
   "/estudar/estatistica/": {
-    "hash": "d16bf5b502f5e1ec",
+    "hash": "b77093f7b17ccce1",
     "date": "2026-12-30"
   },
   "/estudar/exames-da-faculdade/": {
-    "hash": "364d500f9dc4bb78",
+    "hash": "cb2c8d75af375cc7",
     "date": "2026-12-30"
   },
   "/estudar/fisica-quimica/": {
-    "hash": "3390ad0adc754004",
+    "hash": "f65f41c63279ac84",
     "date": "2026-12-30"
   },
   "/estudar/historia/": {
-    "hash": "59572760c07984ee",
+    "hash": "f83c8678fa7426fb",
     "date": "2026-12-30"
   },
   "/estudar/matematica/": {
-    "hash": "a05abc3e97d03f97",
+    "hash": "1fffd0bd753b41ac",
     "date": "2026-12-30"
   },
   "/estudar/portugues/": {
-    "hash": "74f47f65fa52fe6a",
+    "hash": "cd69c172cac09cf3",
     "date": "2026-12-30"
   },
   "/estudar/sebenta-de-200-paginas/": {
-    "hash": "280530bc48f72dac",
+    "hash": "088398a28bad771e",
     "date": "2026-12-30"
   },
   "/instalar/": {
-    "hash": "aeb53f046524e190",
-    "date": "2026-12-24"
+    "hash": "bf31df1d3fc61e1c",
+    "date": "2026-12-30"
   },
   "/mapa-da-materia/": {
-    "hash": "ccb39429590bea36",
-    "date": "2026-12-17"
+    "hash": "3072bfcbe3a691d2",
+    "date": "2026-12-30"
   },
   "/planos/": {
-    "hash": "6aa40457d65abaad",
-    "date": "2026-12-29"
+    "hash": "f2746a20b63192d9",
+    "date": "2026-12-30"
   },
   "/privacidade/": {
     "hash": "421f9e1b2fba2dbf",
     "date": "2026-12-24"
   },
   "/sobre/": {
-    "hash": "3300c5e44f710897",
-    "date": "2026-12-17"
+    "hash": "3c9970535e546513",
+    "date": "2026-12-30"
   }
 }

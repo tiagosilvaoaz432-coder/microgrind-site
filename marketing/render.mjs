@@ -4,7 +4,7 @@ import { SOCIAL_LINKS, headAssets, renderCookieBanner, renderFooter, renderHeade
 import { RETIRED_VS_SLUGS, comparePair } from './compare.mjs';
 import { CONTACT_EMAIL, DEFINITION, ORIGIN, PAIRS, WEB_APP } from './content.mjs';
 import { closingBand, pageHero, pageKind, relatedCards, tocNav } from './page-layout.mjs';
-import { DEFAULT_PERIOD, FEATURED_PLAN, PERIODS, PLAN_COPY, PLAN_FACTS, PLAN_ORDER, bestValuePeriod, periodSavingsPercent, planCard, pricingPair } from './plans.mjs';
+import { DEFAULT_PERIOD, FEATURED_PLAN, PAID_PLANS, PERIODS, PLAN_COPY, PLAN_FACTS, PLAN_ORDER, bestValuePeriod, periodSavingsPercent, planCard, pricingPair } from './plans.mjs';
 import { renderInstallGuide } from './install.mjs';
 import { pageMotionScript, renderWhoLevels } from './who.mjs';
 import { ogImageTags, ogImageUrl } from './og.mjs';
@@ -243,13 +243,13 @@ export function collectFaqs(page) {
 }
 
 /**
- * Price range of MicroGrind's plans (EUR), one offer per plan on sale at its monthly price: Free up to the dearest
- * monthly plan, from plans.mjs. Passe Época is no longer sold, so it is not an offer.
+ * Price range of MicroGrind's plans (EUR), one offer per plan on sale at its monthly price, from plans.mjs. The free
+ * month is not an offer: it needs a card and one of these plans starts after it. Passe Época is no longer sold, so it is not an offer.
  */
 export const APP_PRICE_RANGE = {
-  low: '0',
-  high: (Math.max(...PLAN_ORDER.map((code) => PLAN_FACTS[code].prices?.month ?? 0)) / 100).toFixed(2),
-  count: PLAN_ORDER.length,
+  low: (Math.min(...PAID_PLANS.map((code) => PLAN_FACTS[code].prices.month)) / 100).toFixed(2),
+  high: (Math.max(...PAID_PLANS.map((code) => PLAN_FACTS[code].prices.month)) / 100).toFixed(2),
+  count: PAID_PLANS.length,
 };
 
 /** What the app does, for search engines and AI answers. Keep in line with the app. */

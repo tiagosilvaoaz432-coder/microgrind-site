@@ -235,9 +235,9 @@ try {
     assert.deepEqual(graph.find((node) => node.sameAs).sameAs, ['https://www.instagram.com/microgrind.app/', 'https://www.tiktok.com/@microgrind.app'], `${rel} official profiles`);
     const app = graph.find((node) => (Array.isArray(node['@type']) ? node['@type'] : [node['@type']]).includes('SoftwareApplication'));
     assert.equal(app.offers['@type'], 'AggregateOffer', `${rel} app offers`);
-    assert.equal(app.offers.lowPrice, '0', `${rel} there is a Free plan`);
+    assert.equal(app.offers.lowPrice, '5.99', `${rel} cheapest monthly plan: the free month needs a card and is not an offer`);
     assert.equal(app.offers.highPrice, '29.99', `${rel} dearest monthly plan (Ultra, 2027 prices)`);
-    assert.equal(app.offers.offerCount, 4, `${rel} Free, Plus, Pro and Ultra: Passe Época is no longer sold`);
+    assert.equal(app.offers.offerCount, 3, `${rel} Plus, Pro and Ultra: Passe Época is no longer sold`);
     assert.equal(app.offers.priceCurrency, 'EUR', rel);
     assert.doesNotMatch(JSON.stringify(app.featureList), /5 a 25|5–25|Battles entre|between students|streaks|Mini-li/, `${rel} feature list matches the app`);
     assert.ok(app.featureList.length >= 8, rel);
@@ -470,16 +470,16 @@ try {
     assert.ok(html.includes(`<summary>${escapeHtml(faq.q)}</summary>`), 'AE question on the page');
   }
   assert.match(AE_FAQ.pt.a, /mês grátis com 2\u202f500 créditos de IA/);
-  assert.match(AE_FAQ.pt.a, /«Avançar sem código» e ficas com o plano Grátis, com 1\u202f000 créditos de IA \(uma vez\)/);
+  assert.match(AE_FAQ.pt.a, /«Não tenho código» e o mês grátis é igual, com 1\u202f000 créditos de IA\.$/);
   assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
   // The free month asks for a card: the site says so everywhere it offers it, and when and how the student pays or cancels.
   assert.match(AE_FAQ.pt.a, /registas um cartão\. Nesse dia não pagas nada: a primeira cobrança é no fim dos 30 dias/);
   assert.match(AE_FAQ.pt.a, /se cancelares antes, em Planos da app, não pagas nada\./);
-  assert.match(AE_FAQ.pt.a, /\(uma vez\), sem cartão\.$/);
+  assert.doesNotMatch(AE_FAQ.pt.a, /sem cartão|uma vez/);
   assert.match(AE_FAQ.en.a, /add a card\. You pay nothing that day: the first charge is at the end of the 30 days/);
   assert.match(AE_FAQ.en.a, /if you cancel before then, on Plans in the app, you pay nothing\./);
-  assert.match(AE_FAQ.en.a, /\(once\), with no card\.$/);
-  assert.match(AE_FAQ.en.a, /the Free plan, with 1,000 AI credits \(once\)/);
+  assert.doesNotMatch(AE_FAQ.en.a, /no card|once/);
+  assert.match(AE_FAQ.en.a, /the free month is the same, with 1,000 AI credits\.$/);
   assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
   assert.match(homeEn, /With the Agenda, sessions fit around your timetable and spread the material over the days left before each test\./);
 
@@ -649,10 +649,10 @@ try {
     // PAG-11 (D23): the amount charged next to the price per month.
     assert.equal(
       prices.at(-1),
-      page.locale === 'pt' ? 'Grátis · pago desde 4,59\u00a0€/mês (55,08\u00a0€ cobrados por ano)' : 'Free · paid from €4.59/month (€55.08 billed yearly)'
+      page.locale === 'pt' ? '1 mês grátis, com cartão · depois desde 4,59\u00a0€/mês (55,08\u00a0€ cobrados por ano)' : '1 month free, with a card · then from €4.59/month (€55.08 billed yearly)'
     );
     assert.doesNotMatch(html, /4 € por mês|€4 a month|5 a 25|5–25/);
-    assert.match(html, page.locale === 'pt' ? /Há um plano Grátis/ : /There is a Free plan/);
+    assert.match(html, page.locale === 'pt' ? /Começas com um mês grátis, com um cartão registado\./ : /You start with a free month, with a card on file\./);
     // The cheapest price per month is Plus yearly; without a commitment, Plus monthly (2027 prices).
     assert.ok(
       html.includes(
@@ -1184,12 +1184,12 @@ try {
   for (const locale of ['pt', 'en']) {
     for (const code of PLAN_ORDER) assert.doesNotMatch(JSON.stringify(planCard(code, locale)), /avançado|advanced|modo Rápido|Fast mode/i, `${locale} ${code}: one tutor mode`);
   }
-  // Free: 1 000 credits once, or 2 500 in the free month a student association's code gives (Tiago, 12 Dec 2026).
+  // The free month of every new account: 1 000 credits, or 2 500 with a student association's code, always with a card.
   assert.equal(AE_TRIAL_CREDITS, 2500);
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
-    '1,000 AI credits (once), for the tutor, exercises, maps and exams',
-    'With your student association’s code: a free month with 2,500 AI credits. You add a card and only pay after the month, unless you cancel before',
+    '1,000 AI credits in the free month (you add a card), for the tutor, exercises, maps and exams',
+    'With your student association’s code: 2,500 AI credits. With or without a code, you only pay after the month, unless you cancel before',
     'Enough for ≈ 220 tutor messages or ≈ 130 map pages',
     'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
@@ -1200,8 +1200,8 @@ try {
   );
   assert.ok(!planCard('plus', 'pt').facts.some((fact) => fact.includes('primeiro documento')), 'only Free has the free index');
   assert.deepEqual(planCard('free', 'pt').facts.slice(1, 3), [
-    '1\u202f000 créditos de IA (uma vez), para o tutor, exercícios, mapas e exames',
-    'Com o código da tua associação de estudantes: um mês grátis com 2\u202f500 créditos de IA. Registas um cartão e só pagas depois do mês, se não cancelares antes',
+    '1\u202f000 créditos de IA no mês grátis (registas um cartão), para o tutor, exercícios, mapas e exames',
+    'Com o código da tua associação de estudantes: 2\u202f500 créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes',
   ]);
   for (const code of PAID_PLANS) assert.equal(planCard(code, 'pt').facts.some((fact) => /associação de estudantes/.test(fact)), false, code);
   assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
@@ -1327,8 +1327,8 @@ try {
     assert.deepEqual(
       rows.find((row) => row[0] === (locale === 'pt' ? 'Créditos de IA' : 'AI credits')),
       locale === 'pt'
-        ? ['Créditos de IA', '1 000 (uma vez), ou 2 500 no mês grátis com o código da tua AE (registas um cartão)', '2 000 por mês', '4 000 por mês', '10 000 por mês']
-        : ['AI credits', '1,000 (once), or 2,500 in the free month with your student association’s code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
+        ? ['Créditos de IA', '1 000 no mês grátis, ou 2 500 com o código da tua AE (registas um cartão)', '2 000 por mês', '4 000 por mês', '10 000 por mês']
+        : ['AI credits', '1,000 in the free month, or 2,500 with your student association’s code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
       `${rel} AI credits row`
     );
     // Meta description, FAQ and structured data state the 2027 prices; Passe Época is not offered anywhere.
@@ -1337,13 +1337,13 @@ try {
     assert.equal(
       textOf(description),
       locale === 'pt'
-        ? 'Planos da MicroGrind: Grátis, Plus (5,99 €/mês), Pro (11,99 €/mês) e Ultra (29,99 €/mês). No anual poupas 23%: desde 4,59 €/mês.'
-        : 'MicroGrind plans: Free, Plus (€5.99/month), Pro (€11.99/month) and Ultra (€29.99/month). Save 23% on yearly billing: from €4.59/month.',
+        ? 'Planos da MicroGrind: mês grátis, Plus (5,99 €/mês), Pro (11,99 €/mês) e Ultra (29,99 €/mês). No anual poupas 23%: desde 4,59 €/mês.'
+        : 'MicroGrind plans: free month, Plus (€5.99/month), Pro (€11.99/month) and Ultra (€29.99/month). Save 23% on yearly billing: from €4.59/month.',
       `${rel} description`
     );
     const graph = jsonLd(html)['@graph'];
     const app = graph.find((node) => [node['@type']].flat().includes('SoftwareApplication'));
-    assert.deepEqual([app.offers.lowPrice, app.offers.highPrice, app.offers.offerCount], ['0', '29.99', 4], `${rel} offers`);
+    assert.deepEqual([app.offers.lowPrice, app.offers.highPrice, app.offers.offerCount], ['5.99', '29.99', 3], `${rel} offers`);
     const howMuch = graph.find((node) => node['@type'] === 'FAQPage').mainEntity[0].acceptedAnswer.text;
     for (const cents of [599, 1199, 2999, 459, 5508, 919, 11028, 2299, 27588]) assert.ok(howMuch.includes(money(cents)), `${rel} FAQ states ${money(cents)}`);
     for (const percent of [16, 23]) assert.ok(howMuch.includes(`${percent}%`), `${rel} FAQ states the ${percent}% saving`);
