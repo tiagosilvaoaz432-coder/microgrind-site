@@ -240,8 +240,8 @@ const PT = {
     w === 'once'
       ? `${c} créditos de IA no mês grátis (registas um cartão), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
-  aeTrial: (c) => `Com o código da tua associação de estudantes: ${c} créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes`,
-  tableFreeCredits: (c, ae) => `${c} no mês grátis, ou ${ae} com o código da tua AE (registas um cartão)`,
+  aeTrial: (c) => `Com um código: ${c} créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes`,
+  tableFreeCredits: (c, ae) => `${c} no mês grátis, ou ${ae} com um código (registas um cartão)`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
@@ -295,8 +295,8 @@ const EN = {
     w === 'once'
       ? `${c} AI credits in the free month (you add a card), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
-  aeTrial: (c) => `With your student association’s code: ${c} AI credits. With or without a code, you only pay after the month, unless you cancel before`,
-  tableFreeCredits: (c, ae) => `${c} in the free month, or ${ae} with your student association’s code (you add a card)`,
+  aeTrial: (c) => `With a code: ${c} AI credits. With or without a code, you only pay after the month, unless you cancel before`,
+  tableFreeCredits: (c, ae) => `${c} in the free month, or ${ae} with a code (you add a card)`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
@@ -498,7 +498,7 @@ export const pricingPages = [
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, semestral ou anual. Os do mês grátis, com ou sem o código da tua associação de estudantes, expiram no fim desse mês.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, semestral ou anual. Os do mês grátis, com ou sem código, expiram no fim desse mês.',
           },
           {
             q: 'Posso cancelar?',
@@ -569,7 +569,7 @@ export const pricingPages = [
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, every 6 months or yearly. Those from the free month, with or without your student association’s code, expire when that month ends.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, every 6 months or yearly. Those from the free month, with or without a code, expire when that month ends.',
           },
           {
             q: 'Can I cancel?',

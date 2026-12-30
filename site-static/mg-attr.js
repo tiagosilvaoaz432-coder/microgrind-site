@@ -209,12 +209,13 @@ if (path === '/mapa-da-materia' || path.startsWith('/mapa-da-materia/')) return 
 if (path === '/en/subject-map' || path.startsWith('/en/subject-map/')) return 'mapa';
 return 'site';
 }
-const PARTNER_PARAM = 'ae';
+const PARTNER_PARAM = 'codigo';
+const PARTNER_PARAMS = [PARTNER_PARAM, 'ae'];
 const PARTNER_CODE = /^[A-Z0-9]{3,24}$/;
 function partnerCodeFromSearch(search) {
 const params = new URLSearchParams(search || '');
 for (const [key, value] of params) {
-if (key.toLowerCase() !== PARTNER_PARAM) continue;
+if (!PARTNER_PARAMS.includes(key.toLowerCase())) continue;
 const code = value.replace(/[\s\u2010-\u2015\u2212._-]+/g, '').toUpperCase();
 return PARTNER_CODE.test(code) ? code : null;
 }
@@ -231,7 +232,7 @@ base = new URL(baseHref);
 return href;
 }
 const own = url.hostname.replace(/^www\./, '') === base.hostname.replace(/^www\./, '');
-if (!own || !/^https?:$/.test(url.protocol) || url.searchParams.has(PARTNER_PARAM)) return href;
+if (!own || !/^https?:$/.test(url.protocol) || PARTNER_PARAMS.some((name) => url.searchParams.has(name))) return href;
 url.searchParams.set(PARTNER_PARAM, code);
 return url.toString();
 }

@@ -10,7 +10,7 @@
  * 2. Forwards utm_* (plus mg_land / mg_ref) to same-host /app links: href, and the install
  *    dialog's data-web and data-ig-copy. A capture-phase click listener catches links that
  *    were added or changed after this ran.
- *    The AE code of the address (?ae=) goes on the same links and on the site's own (lib/partner-code.mjs):
+ *    The code of the address (?codigo=) goes on the same links and on the site's own (lib/partner-code.mjs):
  *    it only travels in the links, nothing is stored.
  * 3. Counts the visit once per document with public.record_web_hit (lib/web-hit.mjs):
  *    no cookies, no identifiers, so it runs without cookie consent. GA4 stays behind
