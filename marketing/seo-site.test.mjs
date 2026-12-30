@@ -460,7 +460,7 @@ try {
   assert.match(homePt, /a Agenda encaixa sessões curtas no teu tempo livre e reorganiza-as quando falhas uma\./);
   assert.match(homeEn, /the Agenda fits short sessions into your free time and re-plans them when you miss one\./);
 
-  // FAQ: the student-association code a new account is asked for, and the Agenda instead of the test plan.
+  // FAQ: the code a new account is asked for, and the Agenda instead of the test plan.
   for (const [html, faq] of [[homePt, AE_FAQ.pt], [homeEn, AE_FAQ.en]]) {
     const items = jsonLd(html)['@graph'].find((node) => node['@type'] === 'FAQPage').mainEntity;
     const ae = items.find((item) => item.name === faq.q);
@@ -470,6 +470,10 @@ try {
     assert.ok(html.includes(`<summary>${escapeHtml(faq.q)}</summary>`), 'AE question on the page');
   }
   assert.match(AE_FAQ.pt.a, /mês grátis com 2\u202f500 créditos de IA/);
+  // Influencers have codes too, so nothing on the page is only for who has a student association.
+  for (const html of [homePt, homeEn]) assert.doesNotMatch(html, /código da tua (?:AE|associação)|student association’s code/);
+  assert.match(AE_FAQ.pt.a, /associação de estudantes ou por um criador de conteúdos/);
+  assert.match(AE_FAQ.en.a, /student association or by a content creator/);
   assert.match(AE_FAQ.pt.a, /«Não tenho código» e o mês grátis é igual, com 1\u202f000 créditos de IA\.$/);
   assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
   // The free month asks for a card: the site says so everywhere it offers it, and when and how the student pays or cancels.
@@ -1189,7 +1193,7 @@ try {
   assert.deepEqual(planCard('free', 'en').facts, [
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits in the free month (you add a card), for the tutor, exercises, maps and exams',
-    'With your student association’s code: 2,500 AI credits. With or without a code, you only pay after the month, unless you cancel before',
+    'With a code: 2,500 AI credits. With or without a code, you only pay after the month, unless you cancel before',
     'Enough for ≈ 220 tutor messages or ≈ 130 map pages',
     'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
     'No AI exam simulations',
@@ -1201,9 +1205,9 @@ try {
   assert.ok(!planCard('plus', 'pt').facts.some((fact) => fact.includes('primeiro documento')), 'only Free has the free index');
   assert.deepEqual(planCard('free', 'pt').facts.slice(1, 3), [
     '1\u202f000 créditos de IA no mês grátis (registas um cartão), para o tutor, exercícios, mapas e exames',
-    'Com o código da tua associação de estudantes: 2\u202f500 créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes',
+    'Com um código: 2\u202f500 créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes',
   ]);
-  for (const code of PAID_PLANS) assert.equal(planCard(code, 'pt').facts.some((fact) => /associação de estudantes/.test(fact)), false, code);
+  for (const code of PAID_PLANS) assert.equal(planCard(code, 'pt').facts.some((fact) => /Com um código/.test(fact)), false, code);
   assert.equal(planCard('free', 'pt').periods, null, 'Free has no billing period');
   assert.ok(PAIRS.some((pair) => pair.pt === pricingPair.pt && pair.en === pricingPair.en));
 
@@ -1327,8 +1331,8 @@ try {
     assert.deepEqual(
       rows.find((row) => row[0] === (locale === 'pt' ? 'Créditos de IA' : 'AI credits')),
       locale === 'pt'
-        ? ['Créditos de IA', '1 000 no mês grátis, ou 2 500 com o código da tua AE (registas um cartão)', '2 000 por mês', '4 000 por mês', '10 000 por mês']
-        : ['AI credits', '1,000 in the free month, or 2,500 with your student association’s code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
+        ? ['Créditos de IA', '1 000 no mês grátis, ou 2 500 com um código (registas um cartão)', '2 000 por mês', '4 000 por mês', '10 000 por mês']
+        : ['AI credits', '1,000 in the free month, or 2,500 with a code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
       `${rel} AI credits row`
     );
     // Meta description, FAQ and structured data state the 2027 prices; Passe Época is not offered anywhere.
