@@ -25,6 +25,7 @@ export const CONTACT_EMAIL = 'ola@microgrind.app';
 export const PAIRS = [
   { pt: '/', en: '/en/' },
   { pt: '/privacidade/', en: '/en/privacy/' },
+  { pt: '/eliminar-conta/', en: '/en/delete-account/' },
   { pt: '/mapa-da-materia/', en: '/en/subject-map/' },
   { pt: '/estudar-sebenta/', en: '/en/study-from-pdf/' },
   { pt: '/sobre/', en: '/en/about/' },

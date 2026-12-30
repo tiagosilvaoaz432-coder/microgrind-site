@@ -38,7 +38,7 @@ export const STUDY_HUB = {
   lede: 'Guias práticos por disciplina: o que estudar e por que ordem, um plano de 4 semanas, os erros mais comuns e um mini-teste para começares já.',
   faqs: [
     { q: 'Os guias são gratuitos?', a: 'Sim. Todos os guias e mini-testes são gratuitos e não precisam de conta.' },
-    { q: 'Posso estudar a matéria exata da minha cadeira?', a: 'Sim. No MicroGrind carregas a tua sebenta, apontamentos ou slides, e a app monta o mapa da matéria e prepara sessões de estudo, flashcards e quizzes a partir desse material.' },
+    { q: 'Posso estudar a matéria exata da minha cadeira?', a: 'Sim. Na MicroGrind carregas a tua sebenta, apontamentos ou slides, e a app monta o mapa da matéria e prepara sessões de estudo, flashcards e quizzes a partir desse material.' },
   ],
 };
 

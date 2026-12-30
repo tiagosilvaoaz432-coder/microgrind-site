@@ -1,7 +1,8 @@
 /**
  * Technical SEO checks: 404 page, _headers (noindex, cache), content-hash asset URLs,
  * per-page sitemap dates, title length, and the CSS minifier. Also what every page has to say about the app: the
- * complaints book and the Terms in the footer, the card of the free month, and no rankings while they are off.
+ * complaints book and the Terms in the footer, the card of the free month, no rankings while they are off, and the
+ * brand in the feminine in Portuguese.
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -87,6 +88,32 @@ test('no page promises rankings while the app has them off', { skip: RANKINGS_ON
   for (const rel of htmlFiles()) assert.doesNotMatch(read(rel), /ranking/i, rel);
 });
 
+test('the brand is feminine on every Portuguese page', () => {
+  // Decision of 29 Dec 2026: «a MicroGrind», «da», «na», «à», «pela», and what agrees with it. «o serviço MicroGrind» is fine.
+  const masculine = /(?<!\p{L})(?:o|do|no|ao|pelo|num|dum|este|deste|neste)\s+[«"]?MicroGrind(?!\p{L})/iu;
+  const agreement = /(?<!\p{L})(?:a|da|na|à|pela)\s+MicroGrind\s+(?:aberto|instalado|fechado|atualizado|ligado|desligado)(?!\p{L})/iu;
+  for (const wrong of ['Experimentar o MicroGrind grátis', 'Sim. No MicroGrind carregas', 'com a MicroGrind aberto no ecrã']) {
+    assert.ok(masculine.test(wrong) || agreement.test(wrong), wrong);
+  }
+  for (const fine of ['Experimentar a MicroGrind grátis', 'que presta o serviço MicroGrind.', 'Eliminar a conta MicroGrind']) {
+    assert.ok(!masculine.test(fine) && !agreement.test(fine), fine);
+  }
+  let feminine = 0;
+  for (const rel of htmlFiles()) {
+    const html = read(rel);
+    if (!/<html[^>]*\slang="pt-PT"/.test(html)) continue;
+    // The page as it is (meta tags, structured data) and its text without tags («o <strong>MicroGrind</strong>»).
+    for (const text of [html, html.replace(/<[^>]*>/g, ' ')].map((t) => t.replaceAll('&nbsp;', ' '))) {
+      for (const rule of [masculine, agreement]) {
+        const found = text.match(rule);
+        assert.ok(!found, `${rel}: «${found && text.slice(Math.max(0, found.index - 40), found.index + 60)}»`);
+      }
+      feminine += (text.match(/(?<!\p{L})(?:a|da|na|à|pela) MicroGrind(?!\p{L})/giu) ?? []).length;
+    }
+  }
+  assert.ok(feminine > 100, `the Portuguese pages name the brand (${feminine})`);
+});
+
 test('_headers keeps the app out of search, noindexes pages.dev and caches versioned files', () => {
   const headers = read('_headers');
   assert.match(headers, /^\/app\/auth\/confirm\*\n  Referrer-Policy: no-referrer$/m);
@@ -162,7 +189,7 @@ test('English study pages are complete, paired with Portuguese and free of Portu
   const { studyPath, studyPair } = await import('./study-page.mjs');
   const sitemap = read('sitemap.xml');
   const deferred = ['exact passage', 'exact excerpt', 'checked against', 'validated', 'concept-by-concept', 'does not invent', 'invent things', 'outside info', 'general knowledge', 'health degree', 'medical school'];
-  const portuguese = /Pergunta \d|Cartão \d|Ver resposta|Resposta certa|Perguntas frequentes|Recomeçar|Experimentar o MicroGrind|>Início<|cadeira|sebenta/;
+  const portuguese = /Pergunta \d|Cartão \d|Ver resposta|Resposta certa|Perguntas frequentes|Recomeçar|Experimentar a MicroGrind|>Início<|cadeira|sebenta/;
   const studyHubEn = read('en/study/index.html');
   assert.equal(studyGuidesEn.length, 5);
   const entries = [

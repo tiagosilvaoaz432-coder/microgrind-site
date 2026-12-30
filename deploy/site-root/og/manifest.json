@@ -4,6 +4,11 @@
     "kicker": "Comparar",
     "title": "Comparar apps de estudo"
   },
+  "eliminar-conta": {
+    "hash": "ee22b579d9b8",
+    "kicker": "Eliminar conta",
+    "title": "Eliminar a conta MicroGrind"
+  },
   "en": {
     "hash": "dc1a88fd24cd",
     "kicker": "Study app",
@@ -18,6 +23,11 @@
     "hash": "4d8acbc988da",
     "kicker": "Compare",
     "title": "Compare study apps"
+  },
+  "en-delete-account": {
+    "hash": "24a473ac7517",
+    "kicker": "Delete account",
+    "title": "Delete your MicroGrind account"
   },
   "en-install": {
     "hash": "47c0765af24d",
