@@ -25,7 +25,7 @@ const T = {
       '/estudar-sebenta/': 'Do PDF ao mapa, e do mapa a sessões curtas.',
       '/sobre/': 'O que é a MicroGrind e para quem é.',
       '/comparar/': 'Seis apps de estudo lado a lado: funcionalidades e preços.',
-      '/planos/': 'Grátis, Plus, Pro e Ultra: preços e limites.',
+      '/planos/': 'Mês grátis, Plus, Pro e Ultra: preços e limites.',
     },
     visual: {
       mapa: { title: 'Microeconomia', chapter: 'Procura e oferta', lessons: ['Elasticidade-preço', 'Excedente do consumidor', 'Equilíbrio de mercado'] },
@@ -46,7 +46,7 @@ const T = {
       '/en/study-from-pdf/': 'From PDF to map, and from map to short sessions.',
       '/en/about/': 'What MicroGrind is and who it is for.',
       '/en/compare/': 'Six study apps side by side: features and prices.',
-      '/en/pricing/': 'Free, Plus, Pro and Ultra: prices and limits.',
+      '/en/pricing/': 'Free month, Plus, Pro and Ultra: prices and limits.',
     },
     visual: {
       mapa: { title: 'Microeconomics', chapter: 'Supply and demand', lessons: ['Price elasticity', 'Consumer surplus', 'Market equilibrium'] },

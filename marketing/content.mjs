@@ -521,7 +521,7 @@ const CHROME_COURSES = {
 export const HOME = {
   pt: {
     description:
-      `App de estudo: monta o mapa da matéria a partir da tua sebenta, manual ou slides. Lições, flashcards, quizzes, exames e tutor IA. Grátis; pago desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
+      `App de estudo: monta o mapa da matéria da tua sebenta, manual ou slides. Lições, flashcards, quizzes, exames e tutor IA. 1 mês grátis, depois desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
     links: [
       { href: '/mapa-da-materia/', label: 'Mapa da matéria' },
       { href: '/estudar-sebenta/', label: 'Estudar a sebenta' },
@@ -534,7 +534,7 @@ export const HOME = {
   },
   en: {
     description:
-      `Study app: builds a Subject Map from your notes, textbook or slides. Lessons, flashcards, quizzes, mock exams and an AI tutor. Free; paid from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
+      `Study app: builds a Subject Map from your notes, textbook or slides. Lessons, flashcards, quizzes, mock exams, AI tutor. 1 month free, then from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
     links: [
       { href: '/en/subject-map/', label: 'Subject Map' },
       { href: '/en/study-from-pdf/', label: 'Study from PDFs' },

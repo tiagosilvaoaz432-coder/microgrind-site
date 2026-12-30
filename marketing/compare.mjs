@@ -78,8 +78,8 @@ const ROWS = [
 ];
 
 const PRICES = {
-  pt: ['≈ 8 €/mês (Plus)', '5,99 €/mês (Lite)', '4,99 €/mês (Google AI Plus)', 'Grátis · iPhone: 29,99 € (pagamento único)', '≈ 24 €/mês (Plus)', `Grátis · pago desde ${FROM_PT}/mês (${BILLED_PT})`],
-  en: ['≈ €8/month (Plus)', '€5.99/month (Lite)', '€4.99/month (Google AI Plus)', 'Free · iPhone: €29.99 (one-off)', '≈ €24/month (Plus)', `Free · paid from ${FROM_EN}/month (${BILLED_EN})`],
+  pt: ['≈ 8 €/mês (Plus)', '5,99 €/mês (Lite)', '4,99 €/mês (Google AI Plus)', 'Grátis · iPhone: 29,99 € (pagamento único)', '≈ 24 €/mês (Plus)', `1 mês grátis, com cartão · depois desde ${FROM_PT}/mês (${BILLED_PT})`],
+  en: ['≈ €8/month (Plus)', '€5.99/month (Lite)', '€4.99/month (Google AI Plus)', 'Free · iPhone: €29.99 (one-off)', '≈ €24/month (Plus)', `1 month free, with a card · then from ${FROM_EN}/month (${BILLED_EN})`],
 };
 
 function mark(value, locale) {
@@ -137,18 +137,18 @@ const COPY = {
       'MicroGrind, Quizlet, Knowunity, Gemini Notebook, Anki e Astra AI lado a lado: o que cada app faz e quanto custa o plano pago mais barato.',
     kicker: 'Comparar',
     h1: 'Comparar apps de estudo',
-    lede: `Seis apps de estudo lado a lado: o que cada uma faz e quanto custa o plano pago mais barato. A MicroGrind junta mapa da matéria, sessões curtas, flashcards, quizzes e simulações de exame. Começa grátis; os planos pagos começam em ${FROM_PT}/mês (${BILLED_PT}).`,
+    lede: `Seis apps de estudo lado a lado: o que cada uma faz e quanto custa o plano pago mais barato. A MicroGrind junta mapa da matéria, sessões curtas, flashcards, quizzes e simulações de exame. Começa com um mês grátis, com um cartão registado; os planos pagos começam em ${FROM_PT}/mês (${BILLED_PT}).`,
     tableTitle: 'Tabela de comparação',
     whyTitle: 'Porque escolher a MicroGrind',
     why: [
       [{ strong: true, text: 'Primeiro o mapa.' }, { text: ' Vês a disciplina inteira, capítulo a capítulo, antes de estudar a primeira página.' }],
       [{ strong: true, text: 'Depois, sessões curtas.' }, { text: ' Escolhes quantos itens queres estudar e trabalhas a matéria organizada no mapa.' }],
       [{ strong: true, text: 'Tudo no mesmo sítio.' }, { text: ' Lições, flashcards, quizzes, repetição espaçada e simulações de exame, a partir do teu material.' }],
-      [{ strong: true, text: 'Grátis para começar.' }, { text: ` Planos pagos desde ${FROM_PT}/mês (${BILLED_PT}), na web e no telemóvel.` }],
+      [{ strong: true, text: 'Um mês grátis para começar.' }, { text: ` Registas um cartão e só pagas depois, se não cancelares antes. Planos pagos desde ${FROM_PT}/mês (${BILLED_PT}), na web e no telemóvel.` }],
     ],
     faqTitle: 'Perguntas frequentes',
     faq: [
-      { q: 'Quanto custa a MicroGrind?', a: `Há um plano Grátis. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}) ou ${PLUS_PT} no mensal. Abre a app em microgrind.app, na web ou no telemóvel.` },
+      { q: 'Quanto custa a MicroGrind?', a: `Começas com um mês grátis, com um cartão registado. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}) ou ${PLUS_PT} no mensal. Abre a app em microgrind.app, na web ou no telemóvel.` },
       {
         q: 'Os preços das outras apps são exatos?',
         a: 'São o plano pago mais barato que encontrámos em fontes públicas a 6 de novembro de 2026. Mudam com o país, a loja e as promoções, por isso confirma sempre no site oficial de cada app.',
@@ -172,18 +172,18 @@ const COPY = {
       'MicroGrind, Quizlet, Knowunity, Gemini Notebook, Anki and Astra AI side by side: what each app does and what its cheapest paid plan costs.',
     kicker: 'Compare',
     h1: 'Compare study apps',
-    lede: `Six study apps side by side: what each one does and what its cheapest paid plan costs. MicroGrind brings together a Subject Map, short sessions, flashcards, quizzes and mock exams. Start for free; paid plans start at ${FROM_EN}/month (${BILLED_EN}).`,
+    lede: `Six study apps side by side: what each one does and what its cheapest paid plan costs. MicroGrind brings together a Subject Map, short sessions, flashcards, quizzes and mock exams. Start with a free month, with a card on file; paid plans start at ${FROM_EN}/month (${BILLED_EN}).`,
     tableTitle: 'Comparison table',
     whyTitle: 'Why MicroGrind',
     why: [
       [{ strong: true, text: 'Map first.' }, { text: ' See the whole subject, chapter by chapter, before you study the first page.' }],
       [{ strong: true, text: 'Then short sessions.' }, { text: ' Choose how many items to study and work through the material organised in your map.' }],
       [{ strong: true, text: 'All in one place.' }, { text: ' Lessons, flashcards, quizzes, spaced repetition and mock exams, built from your own material.' }],
-      [{ strong: true, text: 'Free to start.' }, { text: ` Paid plans from ${FROM_EN}/month (${BILLED_EN}), on the web and on your phone.` }],
+      [{ strong: true, text: 'A free month to start.' }, { text: ` You add a card and only pay afterwards, unless you cancel before. Paid plans from ${FROM_EN}/month (${BILLED_EN}), on the web and on your phone.` }],
     ],
     faqTitle: 'Common questions',
     faq: [
-      { q: 'How much does MicroGrind cost?', a: `There is a Free plan. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}) or ${PLUS_EN} billed monthly. Open the app at microgrind.app, on the web or on your phone.` },
+      { q: 'How much does MicroGrind cost?', a: `You start with a free month, with a card on file. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}) or ${PLUS_EN} billed monthly. Open the app at microgrind.app, on the web or on your phone.` },
       {
         q: 'Are the other apps’ prices exact?',
         a: 'They are the cheapest paid plan we found in public sources on 6 November 2026. They change by country, store and promotion, so always check each app’s official site.',

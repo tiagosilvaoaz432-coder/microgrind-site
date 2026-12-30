@@ -14,9 +14,10 @@
  *   exercises, maps, AI exams, the Agenda's AI (assistant, reading a timetable, «Porque este plano?»), hints, grading
  *   and podcasts (and battles, which the copy leaves out while the app's battles switch is off: D42, ATV-07). The pool comes back every month on Plus, Pro and Ultra, whatever the billing period; Free
  *   gets it once. Planning and re-planning the Agenda never use credits.
- * - A partner student association's code gives a new account a free month (AE_FAQ in partners.mjs); without a code,
- *   the account starts on Free. With a code, the free month has AE_TRIAL_CREDITS AI credits (2 500, PARTNER_TRIAL_CREDITS in
- *   the app) instead of Free's 1 000; the Free card and the table say both (Tiago, 12 Dec 2026).
+ * - Every new account starts with a free month: the student chooses the plan that starts afterwards and adds a card
+ *   (AE_FAQ in partners.mjs; the app's switch signup_card, 25 Dec 2026). It has 1 000 AI credits, or AE_TRIAL_CREDITS
+ *   (2 500, PARTNER_TRIAL_CREDITS in the app) with a partner student association's code; the first card and the table
+ *   say both. The code `free` here is that month: no page may promise a free plan without a card.
  * - «Melhor preço · o mais barato por mês» shows on the Pro card only, on the best-value period (Tiago, 12 Dec 2026).
  *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
  * - "Enough for": ≈ tutor messages (about 4.5 credits each, TUTOR_CREDITS_PER_MESSAGE, rounded
@@ -203,7 +204,7 @@ export function count(value, locale) {
 
 /* Lines marked "app" are the app's own copy (locales/<pt-PT|en>/plans.json, block catalog2026), word for word. */
 const PT = {
-  names: { free: 'Grátis', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
+  names: { free: 'Mês grátis', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
   taglines: {
     free: 'Para experimentar com uma disciplina.',
     plus: 'Para estudar todas as semanas.',
@@ -234,18 +235,18 @@ const PT = {
   }, // app
   creditsMonthly: 'Os créditos de IA renovam todos os meses, não só no fim do período', // app
   free: '0\u00a0€',
-  freeNote: 'Sem pagamento',
+  freeNote: 'Durante 30 dias. Registas um cartão e escolhes o plano que começa depois',
   credits: (c, w) =>
     w === 'once'
-      ? `${c} créditos de IA (uma vez), para o tutor, exercícios, mapas e exames`
+      ? `${c} créditos de IA no mês grátis (registas um cartão), para o tutor, exercícios, mapas e exames`
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
-  aeTrial: (c) => `Com o código da tua associação de estudantes: um mês grátis com ${c} créditos de IA. Registas um cartão e só pagas depois do mês, se não cancelares antes`,
-  tableFreeCredits: (c, ae) => `${c} (uma vez), ou ${ae} no mês grátis com o código da tua AE (registas um cartão)`,
+  aeTrial: (c) => `Com o código da tua associação de estudantes: ${c} créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes`,
+  tableFreeCredits: (c, ae) => `${c} no mês grátis, ou ${ae} com o código da tua AE (registas um cartão)`,
   equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
   freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   base: 'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
-  cta: { free: 'Começar grátis', paid: (n) => `Escolher o ${n}` },
+  cta: { free: 'Começar mês grátis', paid: (n) => `Escolher o ${n}` },
   noScript: 'Mostramos os preços do período anual. Os dos outros períodos estão na tabela «O que inclui cada plano», mais abaixo.',
   note: 'O preço por mês em destaque é o valor cobrado a dividir pelos meses do período, só para comparar. Os preços incluem IVA.',
   seasonEnded: 'O Passe Época deixou de estar à venda. Quem já o tem mantém-no até ao fim.',
@@ -258,7 +259,7 @@ const PT = {
 };
 
 const EN = {
-  names: { free: 'Free', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
+  names: { free: 'Free month', plus: 'Plus', pro: 'Pro', ultra: 'Ultra' },
   taglines: {
     free: 'To try it with one subject.',
     plus: 'To study every week.',
@@ -289,18 +290,18 @@ const EN = {
   }, // app
   creditsMonthly: 'AI credits renew every month, not only at the end of the period', // app
   free: '€0',
-  freeNote: 'No payment',
+  freeNote: 'For 30 days. You add a card and choose the plan that starts afterwards',
   credits: (c, w) =>
     w === 'once'
-      ? `${c} AI credits (once), for the tutor, exercises, maps and exams`
+      ? `${c} AI credits in the free month (you add a card), for the tutor, exercises, maps and exams`
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
-  aeTrial: (c) => `With your student association’s code: a free month with ${c} AI credits. You add a card and only pay after the month, unless you cancel before`,
-  tableFreeCredits: (c, ae) => `${c} (once), or ${ae} in the free month with your student association’s code (you add a card)`,
+  aeTrial: (c) => `With your student association’s code: ${c} AI credits. With or without a code, you only pay after the month, unless you cancel before`,
+  tableFreeCredits: (c, ae) => `${c} in the free month, or ${ae} with your student association’s code (you add a card)`,
   equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
   freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   base: 'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
-  cta: { free: 'Start for free', paid: (n) => `Choose ${n}` },
+  cta: { free: 'Start free month', paid: (n) => `Choose ${n}` },
   noScript: 'Showing yearly prices. The prices for the other periods are in the “What each plan includes” table further down.',
   note: 'The price per month shown is the amount billed divided by the months in the period, for comparison only. Prices include VAT.',
   seasonEnded: 'Passe Época is no longer sold. If you already have one, you keep it until it ends.',
@@ -451,11 +452,11 @@ export const pricingPages = [
     ptPath: pricingPair.pt,
     enPath: pricingPair.en,
     title: 'Planos e preços | MicroGrind',
-    description: `Planos da MicroGrind: Grátis, Plus (${monthlyPrice('plus', 'pt')}/mês), Pro (${monthlyPrice('pro', 'pt')}/mês) e Ultra (${monthlyPrice('ultra', 'pt')}/mês). No anual poupas ${save('year')}%: desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
+    description: `Planos da MicroGrind: mês grátis, Plus (${monthlyPrice('plus', 'pt')}/mês), Pro (${monthlyPrice('pro', 'pt')}/mês) e Ultra (${monthlyPrice('ultra', 'pt')}/mês). No anual poupas ${save('year')}%: desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
     kicker: 'Planos e preços',
     h1: 'Planos e preços',
     lede:
-      'Começa grátis. Quando precisares de mais créditos de IA ou de simulações de exame com IA, escolhes um plano. Os preços e os limites são os mesmos que vês no ecrã Planos da app.',
+      'Começa com um mês grátis: escolhes já o plano que começa depois e registas um cartão. Se cancelares antes do fim, não pagas nada. Os preços e os limites são os mesmos que vês no ecrã Planos da app.',
     blocks: [
       { type: 'plans' },
       { type: 'h2', text: 'O que inclui cada plano' },
@@ -485,7 +486,7 @@ export const pricingPages = [
         items: [
           {
             q: 'Quanto custa a MicroGrind?',
-            a: `Há um plano Grátis. O Plus custa ${monthlyPrice('plus', 'pt')} por mês, o Pro ${monthlyPrice('pro', 'pt')} por mês e o Ultra ${monthlyPrice('ultra', 'pt')} por mês. Nos períodos mais longos pagas menos por mês: face ao mensal, poupas ${save('semester')}% no semestral e ${save('year')}% no anual. No anual, o Plus fica a ${periodEquivalent('plus', 'year', 'pt')} por mês (${periodPrice('plus', 'year', 'pt')} por ano), o Pro a ${periodEquivalent('pro', 'year', 'pt')} por mês (${periodPrice('pro', 'year', 'pt')} por ano) e o Ultra a ${periodEquivalent('ultra', 'year', 'pt')} por mês (${periodPrice('ultra', 'year', 'pt')} por ano).`,
+            a: `Começas com um mês grátis, com um cartão registado. Depois, o Plus custa ${monthlyPrice('plus', 'pt')} por mês, o Pro ${monthlyPrice('pro', 'pt')} por mês e o Ultra ${monthlyPrice('ultra', 'pt')} por mês. Nos períodos mais longos pagas menos por mês: face ao mensal, poupas ${save('semester')}% no semestral e ${save('year')}% no anual. No anual, o Plus fica a ${periodEquivalent('plus', 'year', 'pt')} por mês (${periodPrice('plus', 'year', 'pt')} por ano), o Pro a ${periodEquivalent('pro', 'year', 'pt')} por mês (${periodPrice('pro', 'year', 'pt')} por ano) e o Ultra a ${periodEquivalent('ultra', 'year', 'pt')} por mês (${periodPrice('ultra', 'year', 'pt')} por ano).`,
           },
           {
             q: 'Como funcionam o mensal, o semestral e o anual?',
@@ -493,11 +494,11 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${Math.round(creditsPerMapPage())} (o índice e o capítulo). No Grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${Math.round(creditsPerMapPage())} (o índice e o capítulo). No mês grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
-            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, semestral ou anual. No Grátis, os créditos são para usar uma vez. Os do mês grátis com o código da tua associação de estudantes expiram no fim desse mês.',
+            a: 'Não. No Plus, no Pro e no Ultra, o saldo volta ao total todos os meses, em qualquer período: mensal, semestral ou anual. Os do mês grátis, com ou sem o código da tua associação de estudantes, expiram no fim desse mês.',
           },
           {
             q: 'Posso cancelar?',
@@ -510,7 +511,7 @@ export const pricingPages = [
           AE_FAQ.pt,
         ],
       },
-      { type: 'cta', href: APP, label: 'Começar grátis em microgrind.app' },
+      { type: 'cta', href: APP, label: 'Começar o mês grátis em microgrind.app' },
     ],
   },
   {
@@ -522,11 +523,11 @@ export const pricingPages = [
     ptPath: pricingPair.pt,
     enPath: pricingPair.en,
     title: 'Plans and pricing | MicroGrind',
-    description: `MicroGrind plans: Free, Plus (${monthlyPrice('plus', 'en')}/month), Pro (${monthlyPrice('pro', 'en')}/month) and Ultra (${monthlyPrice('ultra', 'en')}/month). Save ${save('year')}% on yearly billing: from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
+    description: `MicroGrind plans: free month, Plus (${monthlyPrice('plus', 'en')}/month), Pro (${monthlyPrice('pro', 'en')}/month) and Ultra (${monthlyPrice('ultra', 'en')}/month). Save ${save('year')}% on yearly billing: from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
     kicker: 'Plans and pricing',
     h1: 'Plans and pricing',
     lede:
-      'Start for free. When you need more AI credits or AI exam simulations, pick a plan. Prices and limits are the same ones you see on the Plans screen in the app.',
+      'Start with a free month: you choose now the plan that starts afterwards and add a card. If you cancel before it ends, you pay nothing. Prices and limits are the same ones you see on the Plans screen in the app.',
     blocks: [
       { type: 'plans' },
       { type: 'h2', text: 'What each plan includes' },
@@ -556,7 +557,7 @@ export const pricingPages = [
         items: [
           {
             q: 'How much does MicroGrind cost?',
-            a: `There is a Free plan. Plus is ${monthlyPrice('plus', 'en')} a month, Pro ${monthlyPrice('pro', 'en')} a month and Ultra ${monthlyPrice('ultra', 'en')} a month. Longer periods cost less per month: compared with monthly, you save ${save('semester')}% on 6-month and ${save('year')}% on yearly billing. On yearly billing, Plus works out at ${periodEquivalent('plus', 'year', 'en')} a month (${periodPrice('plus', 'year', 'en')} a year), Pro at ${periodEquivalent('pro', 'year', 'en')} a month (${periodPrice('pro', 'year', 'en')} a year) and Ultra at ${periodEquivalent('ultra', 'year', 'en')} a month (${periodPrice('ultra', 'year', 'en')} a year).`,
+            a: `You start with a free month, with a card on file. After that, Plus is ${monthlyPrice('plus', 'en')} a month, Pro ${monthlyPrice('pro', 'en')} a month and Ultra ${monthlyPrice('ultra', 'en')} a month. Longer periods cost less per month: compared with monthly, you save ${save('semester')}% on 6-month and ${save('year')}% on yearly billing. On yearly billing, Plus works out at ${periodEquivalent('plus', 'year', 'en')} a month (${periodPrice('plus', 'year', 'en')} a year), Pro at ${periodEquivalent('pro', 'year', 'en')} a month (${periodPrice('pro', 'year', 'en')} a year) and Ultra at ${periodEquivalent('ultra', 'year', 'en')} a month (${periodPrice('ultra', 'year', 'en')} a year).`,
           },
           {
             q: 'How do monthly, 6-month and yearly billing work?',
@@ -564,11 +565,11 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${Math.round(creditsPerMapPage())} (its index and its chapter). On Free, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${Math.round(creditsPerMapPage())} (its index and its chapter). In the free month, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',
-            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, every 6 months or yearly. On Free, the credits are for one-time use. Those from the free month with your student association’s code expire when that month ends.',
+            a: 'No. On Plus, Pro and Ultra, the balance goes back to the full amount every month, on every period: monthly, every 6 months or yearly. Those from the free month, with or without your student association’s code, expire when that month ends.',
           },
           {
             q: 'Can I cancel?',
@@ -581,7 +582,7 @@ export const pricingPages = [
           AE_FAQ.en,
         ],
       },
-      { type: 'cta', href: APP, label: 'Start for free at microgrind.app' },
+      { type: 'cta', href: APP, label: 'Start your free month at microgrind.app' },
     ],
   },
 ];
