@@ -12,9 +12,10 @@
  * validation, "não inventa", or concept-mastery claims.
  * The comparison page (one table with every app) lives in compare.mjs, and the pages of the AI tutor, the mock exams
  * and the flashcards in feature-pages.mjs.
- * 30 Dec 2026 (Tiago): the message is studying the whole subject, «Da sebenta ao exame.», and no longer «Sessões curtas.
- * Progresso real.», which made people and AI assistants take the app for quick revision only. Short sessions stay as one
- * way to use it (the Agenda, the size of a session), never as what the app is.
+ * 30 Dec 2026 (Tiago): the message is studying the whole subject, and no longer «Sessões curtas. Progresso real.», which
+ * made people and AI assistants take the app for quick revision only. 31 Dec 2026 (Tiago): the slogan is «Do primeiro dia,
+ * ao dia de exame.» («Da sebenta ao exame.» lasted a day), and no page says «sessões curtas» any more, the Agenda included.
+ * On its own the slogan has its comma; inside a sentence it goes without it («… do primeiro dia ao dia de exame»).
  */
 import { PODCAST_MINUTES } from '../lib/app-limits.mjs';
 import { compareLinks, comparePages, comparePair } from './compare.mjs';
@@ -42,8 +43,8 @@ export const PAIRS = [
 
 /** One line under the brand: footer, closing band and structured data. The app's sign-in screen has the same one. */
 export const SLOGAN = {
-  pt: 'Da sebenta ao exame.',
-  en: 'From your notes to the exam.',
+  pt: 'Do primeiro dia, ao dia de exame.',
+  en: 'From day one to exam day.',
 };
 
 export const DEFINITION = {
@@ -370,7 +371,7 @@ export const pages = [
           { q: 'O que é a MicroGrind?', a: DEFINITION.pt },
           {
             q: 'A MicroGrind serve para estudar a fundo ou só para rever?',
-            a: 'Para as duas coisas. Para aprenderes a cadeira tens as lições, o tutor IA e as respostas escritas avaliadas pela IA. Para reveres tens os flashcards, os quizzes e os podcasts. O tamanho de cada sessão és tu que escolhes: dez minutos entre aulas ou uma tarde inteira de estudo.',
+            a: 'Para as duas coisas. Para aprenderes a cadeira tens as lições, o tutor IA e as respostas escritas avaliadas pela IA. Para reveres tens os flashcards, os quizzes e os podcasts. Estudas a cadeira toda, capítulo a capítulo, e em cada sessão escolhes quantos itens queres estudar.',
           },
           {
             q: 'A MicroGrind tem tutor IA?',
@@ -554,7 +555,7 @@ export const pages = [
           { q: 'What is MicroGrind?', a: DEFINITION.en },
           {
             q: 'Is MicroGrind for studying in depth or just for revising?',
-            a: 'Both. To learn the subject you have lessons, the AI tutor and written answers assessed by AI. To revise you have flashcards, quizzes and podcasts. You choose the size of each session: ten minutes between classes or a whole afternoon of study.',
+            a: 'Both. To learn the subject you have lessons, the AI tutor and written answers assessed by AI. To revise you have flashcards, quizzes and podcasts. You study the whole subject, chapter by chapter, and choose how many items to study in each session.',
           },
           {
             q: 'Does MicroGrind have an AI tutor?',
@@ -577,7 +578,7 @@ const CHROME_COURSES = {
 export const HOME = {
   pt: {
     description:
-      `App de estudo com IA, da sebenta ao exame: lições, tutor IA, flashcards, podcasts e simulações de exame. 1 mês grátis, depois desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
+      `App de estudo com IA, do primeiro dia ao dia de exame: lições, tutor IA, flashcards, podcasts e simulações de exame. 1 mês grátis, depois desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
     links: [
       { href: '/mapa-da-materia/', label: 'Mapa da matéria' },
       { href: '/estudar-sebenta/', label: 'Estudar a sebenta' },
@@ -593,7 +594,7 @@ export const HOME = {
   },
   en: {
     description:
-      `AI study app, from your notes to the exam: lessons, AI tutor, flashcards, podcasts and mock exams. 1 month free, then from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
+      `AI study app, from day one to exam day: lessons, AI tutor, flashcards, podcasts and mock exams. 1 month free, then from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
     links: [
       { href: '/en/subject-map/', label: 'Subject Map' },
       { href: '/en/study-from-pdf/', label: 'Study from PDFs' },

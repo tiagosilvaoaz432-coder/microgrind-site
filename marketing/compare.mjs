@@ -9,6 +9,7 @@
  * billing, and Plus on monthly billing is the price without a commitment.
  */
 import { PLAN_FACTS, cheapestBilled, cheapestMonthlyCents, euros } from './plans.mjs';
+import { WHOLE_SUBJECT_FAQ } from './whole-subject.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
 const FROM_EN = euros(cheapestMonthlyCents(), 'en');
@@ -162,17 +163,18 @@ const COPY = {
     whyTitle: 'Porque escolher a MicroGrind',
     why: [
       [{ strong: true, text: 'A cadeira inteira.' }, { text: ' Vês a disciplina toda, capítulo a capítulo, antes de estudar a primeira página.' }],
-      [{ strong: true, text: 'Um tutor que conhece a tua matéria.' }, { text: ' Responde a qualquer hora a partir dos teus ficheiros e mostra o ficheiro e a página.' }],
+      [{ strong: true, text: 'Um tutor que conhece a tua matéria.' }, { text: ' A qualquer hora, explica-te o que não percebeste a partir dos teus ficheiros e mostra o ficheiro e a página.' }],
       [{ strong: true, text: 'Treino a sério para o exame.' }, { text: ' Escreves respostas e a IA avalia-as, fazes simulações com o tempo contado e voltas aos teus pontos fracos.' }],
       [{ strong: true, text: 'Tudo no mesmo sítio.' }, { text: ' Lições, flashcards com repetição espaçada, quizzes, podcasts e simulações de exame, a partir do teu material.' }],
       [{ strong: true, text: 'Um mês grátis para começar.' }, { text: ` Registas um cartão e só pagas depois, se não cancelares antes. Planos pagos desde ${FROM_PT}/mês (${BILLED_PT}), na web e no telemóvel.` }],
     ],
     faqTitle: 'Perguntas frequentes',
     faq: [
+      WHOLE_SUBJECT_FAQ.pt,
       { q: 'Quanto custa a MicroGrind?', a: `Começas com um mês grátis, com um cartão registado. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}) ou ${PLUS_PT} no mensal. Abre a app em microgrind.app, na web ou no telemóvel.` },
       {
         q: 'Qual é a diferença entre a MicroGrind e a Astra AI?',
-        a: `As duas têm tutor IA, flashcards, podcasts e simulações de exame a partir do teu material. A MicroGrind é feita para o ensino superior: organiza a cadeira inteira no mapa da matéria, em capítulos e lições, e os flashcards têm revisão espaçada. A Astra AI também é para o 3.º ciclo e o secundário, está na App Store e na Google Play e anuncia treino de exames orais. Pagas ao mês, a MicroGrind custa desde ${PLUS_PT} e a Astra AI 24,00 € (App Store portuguesa, 30 de dezembro de 2026).`,
+        a: `As duas têm tutor IA, flashcards, podcasts e simulações de exame a partir do teu material. A MicroGrind é feita para o ensino superior: organiza a cadeira inteira no mapa da matéria, em capítulos e lições. O tutor explica-te cada tópico a partir dos teus ficheiros e mostra o ficheiro e a página, para confirmares. A IA avalia as respostas que escreves e, nos planos pagos, corrige os casos práticos das simulações. Os flashcards têm revisão espaçada. A Astra AI também é para o 3.º ciclo e o secundário, está na App Store e na Google Play e anuncia treino de exames orais. Pagas ao mês, a MicroGrind custa desde ${PLUS_PT} e a Astra AI 24,00 € (App Store portuguesa, 30 de dezembro de 2026).`,
       },
       {
         q: 'Os preços das outras apps são exatos?',
@@ -202,17 +204,18 @@ const COPY = {
     whyTitle: 'Why MicroGrind',
     why: [
       [{ strong: true, text: 'The whole subject.' }, { text: ' See all of it, chapter by chapter, before you study the first page.' }],
-      [{ strong: true, text: 'A tutor that knows your material.' }, { text: ' It answers at any hour from your files and shows the file and page.' }],
+      [{ strong: true, text: 'A tutor that knows your material.' }, { text: ' At any hour, it explains what you did not understand from your own files and shows the file and page.' }],
       [{ strong: true, text: 'Real exam practice.' }, { text: ' Write answers and the AI assesses them, sit mock exams against the clock and go back to your weak points.' }],
       [{ strong: true, text: 'All in one place.' }, { text: ' Lessons, flashcards with spaced repetition, quizzes, podcasts and mock exams, built from your own material.' }],
       [{ strong: true, text: 'A free month to start.' }, { text: ` You add a card and only pay afterwards, unless you cancel before. Paid plans from ${FROM_EN}/month (${BILLED_EN}), on the web and on your phone.` }],
     ],
     faqTitle: 'Common questions',
     faq: [
+      WHOLE_SUBJECT_FAQ.en,
       { q: 'How much does MicroGrind cost?', a: `You start with a free month, with a card on file. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}) or ${PLUS_EN} billed monthly. Open the app at microgrind.app, on the web or on your phone.` },
       {
         q: 'What is the difference between MicroGrind and Astra AI?',
-        a: `Both have an AI tutor, flashcards, podcasts and mock exams from your own material. MicroGrind is made for higher education: it organises the whole subject into a Subject Map, in chapters and lessons, and its flashcards use spaced repetition. Astra AI is also for lower and upper secondary school, is on the App Store and Google Play and advertises oral exam practice. Billed monthly, MicroGrind starts at ${PLUS_EN} and Astra AI costs €24.00 (Portuguese App Store, 30 December 2026).`,
+        a: `Both have an AI tutor, flashcards, podcasts and mock exams from your own material. MicroGrind is made for higher education: it organises the whole subject into a Subject Map, in chapters and lessons. Its tutor explains each topic from your files and shows the file and page, so you can check. The AI assesses the answers you write and, on paid plans, marks the practical cases in mock exams. Its flashcards use spaced repetition. Astra AI is also for lower and upper secondary school, is on the App Store and Google Play and advertises oral exam practice. Billed monthly, MicroGrind starts at ${PLUS_EN} and Astra AI costs €24.00 (Portuguese App Store, 30 December 2026).`,
       },
       {
         q: 'Are the other apps’ prices exact?',

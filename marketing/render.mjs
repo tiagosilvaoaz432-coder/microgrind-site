@@ -303,7 +303,8 @@ export function jsonLd({ locale, path, title, description, faqs, breadcrumbs = [
       '@id': `${ORIGIN}/#org`,
       name: 'MicroGrind',
       url: `${ORIGIN}/`,
-      logo: `${ORIGIN}/og.png`,
+      // The square mark, not og.png: until 31 Dec 2026 that image had the old slogan written on it, on every page.
+      logo: `${ORIGIN}/apple-touch-icon.png`,
       email: CONTACT_EMAIL,
       // The official profiles, so search engines and AI assistants tie them to the site.
       sameAs: SOCIAL_LINKS.map(([, href]) => href),

@@ -143,7 +143,7 @@ const exames = {
   related: ['sebenta-de-200-paginas', 'apps-para-estudar', 'estatistica', 'direito-penal'],
   faqs: [
     { q: 'Com quanto tempo de antecedência devo começar a estudar para um exame?', a: 'Três a quatro semanas chegam para a maioria das cadeiras, se estudares um pouco quase todos os dias. Com muita matéria ou matéria em atraso, começa mais cedo.' },
-    { q: 'Quantas horas por dia devo estudar para os exames?', a: 'Não há um número certo. Conta os capítulos que faltam e os dias que tens, e divide. Várias sessões curtas, com perguntas e pausas, rendem mais do que uma tarde inteira a reler.' },
+    { q: 'Quantas horas por dia devo estudar para os exames?', a: 'Não há um número certo. Conta os capítulos que faltam e os dias que tens, e divide. Estudar todos os dias, com perguntas e pausas, rende mais do que passar uma tarde inteira a reler.' },
     { q: 'É possível estudar para um exame numa semana?', a: 'Dá para preparar o essencial, se escolheres os capítulos que mais saem e fizeres pelo menos um exame antigo com o tempo contado. Não dá para aprofundar tudo.' },
     { q: 'Devo fazer resumos?', a: 'Um resumo ajuda se o escreveres de memória e depois o corrigires. Copiar frases do manual ocupa muito tempo e ensina pouco.' },
   ],
