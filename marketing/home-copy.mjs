@@ -13,14 +13,17 @@
  * Also on 12 Dec 2026 the demos moved from school subjects (Biologia, História, Física) to harder university ones —
  * Microeconomia, Direito Penal and Engenharia Aeroespacial — so it is clear at a glance that the app is for higher
  * education and copes with difficult material (Tiago). The subject content in the demos is accurate, not filler.
- * On 30 Dec 2026 the headline moved from «short sessions» to studying the whole subject, «da sebenta ao exame» (Tiago),
- * and the card about places near the faculty gave its place to written answers, the proof of studying in depth.
+ * On 30 Dec 2026 the headline moved from «short sessions» to studying the whole subject (Tiago), and the card about places
+ * near the faculty gave its place to written answers, the proof of studying in depth. On 31 Dec 2026 it took the new slogan,
+ * «do primeiro dia ao dia de exame», and the page lost what was left of the old idea: the Agenda's «sessões curtas», «não
+ * maratonas», the 5 minutes of the streak card and the question about having little time (whole-subject.mjs took its place).
  * Demo data is fictional and every demo is labelled as an illustration.
  * No statistics, testimonials, ratings or grade guarantees. Prices come from plans.mjs.
  */
 import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ, SLOGAN } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
 import { cheapestBilled, cheapestMonthlyCents, euros } from './plans.mjs';
+import { WHOLE_SUBJECT_FAQ } from './whole-subject.mjs';
 import { PODCAST_MINUTES, RANKINGS_ON, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
 
 const FROM_PT = euros(cheapestMonthlyCents(), 'pt');
@@ -34,14 +37,14 @@ export const HOME_COPY = {
     lang: 'pt-PT',
     path: '/',
     otherPath: '/en/',
-    title: 'MicroGrind — App de estudo com IA: da sebenta ao exame',
+    title: 'MicroGrind — App de estudo com IA, do primeiro dia ao exame',
     ogAlt: `MicroGrind. ${SLOGAN.pt}`,
     demoTag: 'Demo ilustrativa',
     demoData: 'Demo · dados fictícios',
     hero: {
       pill: 'App de estudo com IA',
       h1a: 'Estuda a cadeira inteira,',
-      h1b: 'da sebenta ao exame.',
+      h1b: 'do primeiro dia ao dia de exame.',
       lede: DEFINITION.pt,
       primary: 'Começar a estudar',
       secondary: 'Ver como funciona',
@@ -67,7 +70,7 @@ export const HOME_COPY = {
       h2: 'Vês a disciplina inteira antes de estudares a primeira página.',
       body: 'A partir do teu material, a MicroGrind monta o <strong class="ink-mark">mapa da matéria</strong>: a estrutura da disciplina, tópico a tópico. Vês como a matéria está organizada e como os temas se ligam, e fazes as lições pela ordem que quiseres.',
       order: 'Os tópicos seguem a ordem dos teus resumos.',
-      emph: 'O mapa é o meio. As sessões são o hábito. No fim da semana, o que conta é o que já trabalhaste — e não quantos cartões passaste.',
+      emph: 'O mapa mostra-te o caminho. As lições levam-te até ao fim da matéria. O que conta é o que já trabalhaste — e não quantos cartões passaste.',
       tabsLabel: 'Disciplina da demonstração',
       hint: 'Toca numa lição do mapa para ver o estado.',
       concepts: 'Conceitos',
@@ -239,7 +242,7 @@ export const HOME_COPY = {
       id: 'agenda',
       kicker: 'Agenda',
       h2: 'O estudo encaixa no teu horário.',
-      lede: 'Envias um print do horário e as datas dos testes, e a Agenda encaixa sessões curtas no teu tempo livre e reorganiza-as quando falhas uma.',
+      lede: 'Envias um print do horário e as datas dos testes, e a Agenda reparte a matéria pelos dias que faltam, à volta das tuas aulas, e reorganiza-se quando falhas uma sessão.',
       demo: {
         label: 'Exemplo do ecrã Hoje da Agenda, com aulas e sessões de estudo',
         title: 'Hoje',
@@ -265,8 +268,8 @@ export const HOME_COPY = {
       kicker: 'Progresso',
       h2: 'Progresso que se vê.',
       lede: `O Grind Score, de 0 a 100, mede a consistência com que estudaste nos últimos 30 dias. A sequência conta os dias seguidos com pelo menos ${STREAK_DAY_MINUTES} minutos de estudo.`,
-      score: { title: 'Grind Score', note: 'A MicroGrind recompensa consistência, não maratonas.', max: '/100', delta: '+4 esta semana', label: 'Focado' },
-      streak: { title: 'Sequência', unit: 'dias seguidos', note: `${STREAK_DAY_MINUTES} minutos de estudo hoje mantêm a chama acesa.`, days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
+      score: { title: 'Grind Score', note: 'A MicroGrind recompensa consistência, e não o estudo de véspera.', max: '/100', delta: '+4 esta semana', label: 'Focado' },
+      streak: { title: 'Sequência', unit: 'dias seguidos', note: 'Estuda hoje e mantém a chama acesa.', days: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] },
     },
     cta: {
       id: 'para-quem',
@@ -282,8 +285,8 @@ export const HOME_COPY = {
       h2: 'Perguntas frequentes',
       side: 'Ainda tens dúvidas? Escreve-nos.',
       items: [
+        WHOLE_SUBJECT_FAQ.pt,
         { ...MIND_MAP_FAQ.pt, negation: true },
-        { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'Sim. Ao iniciares uma sessão, escolhes quantos itens queres estudar: tanto dá para dez minutos entre aulas como para uma tarde de estudo. Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste.' },
         FILES_FAQ.pt,
 
         { q: 'Quanto custa?', a: `Começas com um mês grátis: registas um cartão e só pagas depois, se não cancelares antes. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}). Vê todos os preços na página Planos e como a MicroGrind se compara com outras apps de estudo na página Comparar.` },
@@ -306,14 +309,14 @@ export const HOME_COPY = {
     lang: 'en',
     path: '/en/',
     otherPath: '/',
-    title: 'MicroGrind — AI study app: from your notes to the exam',
+    title: 'MicroGrind — AI study app, from day one to exam day',
     ogAlt: `MicroGrind. ${SLOGAN.en}`,
     demoTag: 'Illustrative demo',
     demoData: 'Demo · sample data',
     hero: {
       pill: 'AI study app',
       h1a: 'Study the whole subject,',
-      h1b: 'from your notes to the exam.',
+      h1b: 'from day one to exam day.',
       lede: DEFINITION.en,
       primary: 'Start studying',
       secondary: 'See how it works',
@@ -338,7 +341,7 @@ export const HOME_COPY = {
       h2: 'See the whole subject before you study the first page.',
       body: 'From your own material, it builds a <strong class="ink-mark">Subject Map</strong>. You see where to start and how the material fits together, and you take the lessons in any order.',
       order: 'Topics follow the order of your own summaries.',
-      emph: 'The map is the means. The sessions are the habit. What counts by the end of the week is what you have already worked through — not how many cards you flipped.',
+      emph: 'The map shows you the way. The lessons take you to the end of the material. What counts is what you have already worked through — not how many cards you flipped.',
       tabsLabel: 'Demo subject',
       hint: 'Tap a lesson on the map to see its status.',
       concepts: 'Concepts',
@@ -510,7 +513,7 @@ export const HOME_COPY = {
       id: 'agenda',
       kicker: 'Agenda',
       h2: 'Study that fits your timetable.',
-      lede: 'Send a screenshot of your timetable and your test dates, and the Agenda fits short sessions into your free time and re-plans them when you miss one.',
+      lede: 'Send a screenshot of your timetable and your test dates, and the Agenda spreads the material over the days left, around your classes, and re-plans when you miss a session.',
       demo: {
         label: 'Example of the Agenda’s Today screen, with classes and study sessions',
         title: 'Today',
@@ -537,7 +540,7 @@ export const HOME_COPY = {
       h2: 'Progress you can see.',
       lede: `Your Grind Score, from 0 to 100, measures how consistently you have studied over the last 30 days. Your streak counts days in a row with at least ${STREAK_DAY_MINUTES} minutes of study.`,
       score: { title: 'Grind Score', note: 'MicroGrind rewards consistency, not cramming.', max: '/100', delta: '+4 this week', label: 'Locked In' },
-      streak: { title: 'Streak', unit: 'day streak', note: `${STREAK_DAY_MINUTES} minutes of study today keeps the flame going.`, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+      streak: { title: 'Streak', unit: 'day streak', note: 'Study today and keep the flame going.', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
     },
     cta: {
       id: 'who-it-is-for',
@@ -553,8 +556,8 @@ export const HOME_COPY = {
       h2: 'Common questions',
       side: 'Still have questions? Write to us.',
       items: [
+        WHOLE_SUBJECT_FAQ.en,
         { ...MIND_MAP_FAQ.en, negation: true },
-        { q: 'I have little time and several subjects to study. Is this for me?', a: 'Yes. When you start a session, you choose how many items to study: it works for ten minutes between classes and for an afternoon of study. With the Agenda, sessions fit around your timetable and spread the material over the days left before each test.' },
         FILES_FAQ.en,
 
         { q: 'How much does it cost?', a: `You start with a free month: you add a card and only pay afterwards, unless you cancel before. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}). See every price on the Pricing page and how MicroGrind compares with other study apps on the Compare page.` },

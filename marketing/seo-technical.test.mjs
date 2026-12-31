@@ -234,8 +234,11 @@ test('English study pages are complete, paired with Portuguese and free of Portu
 
 test('every page has its own share image, drawn with its current heading', async () => {
   const { renderAllPages } = await import('./build-seo-site.mjs');
-  const { ogFile, ogKey, ogText, ogTextHash, readOgManifest, OG_WIDTH, OG_HEIGHT } = await import('./og.mjs');
-  const manifest = readOgManifest();
+  const { ogFile, ogKey, ogText, ogTextHash, readOgManifest, OG_DEFAULT_FILE, OG_DEFAULT_TEXT, OG_WIDTH, OG_HEIGHT } = await import('./og.mjs');
+  const { default: fallback, ...manifest } = readOgManifest();
+  assert.equal(fallback.hash, ogTextHash(OG_DEFAULT_TEXT), 'the slogan changed since og.png was drawn (run npm run og)');
+  const png = readFileSync(OG_DEFAULT_FILE);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [OG_WIDTH, OG_HEIGHT], 'og.png size');
   const rendered = renderAllPages();
   assert.deepEqual(Object.keys(manifest).sort(), [...rendered.keys()].map(ogKey).sort(), 'og/manifest.json lists exactly the site pages (run npm run og)');
   for (const [path, html] of rendered) {

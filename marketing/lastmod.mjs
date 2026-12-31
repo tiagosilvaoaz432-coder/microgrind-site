@@ -4,7 +4,8 @@
  * marketing/lastmod.json stores, per page, a hash of its <main> content and the date that content
  * last changed. On each build a page keeps its stored date while its <main> is unchanged; when it
  * changes, the page gets the build date (UTC). Header, footer, <head> and asset versions are left
- * out, so a CSS fix does not make every page look "updated".
+ * out, so a CSS fix does not make every page look "updated". The title and description have a hash of their own
+ * (`head`): they do not move the date, but scripts/indexnow.mjs tells Bing when they change, because search results show them.
  *
  * `npm run build` writes the manifest. The test build only reads it, so a page edited without
  * running the build shows up as a stale sitemap.
@@ -21,6 +22,11 @@ export const LASTMOD_TOKEN = '__MG_LASTMOD__';
 export function mainHash(html) {
   const main = html.match(/<main[\s>][\s\S]*<\/main>/);
   return createHash('sha256').update(main ? main[0] : html).digest('hex').slice(0, 16);
+}
+
+export function headHash(html) {
+  const shown = [html.match(/<title>[\s\S]*?<\/title>/), html.match(/<meta name="description"[^>]*>/)].map((found) => found?.[0] ?? '');
+  return createHash('sha256').update(shown.join('\n')).digest('hex').slice(0, 16);
 }
 
 export function todayUtc(now = new Date()) {
@@ -40,7 +46,7 @@ export function resolveLastmod(rendered, stored, today = todayUtc()) {
   for (const path of [...rendered.keys()].sort()) {
     const hash = mainHash(rendered.get(path));
     const prev = stored[path];
-    manifest[path] = prev && prev.hash === hash ? prev : { hash, date: today };
+    manifest[path] = { hash, date: prev && prev.hash === hash ? prev.date : today, head: headHash(rendered.get(path)) };
   }
   const dates = new Map(Object.entries(manifest).map(([path, entry]) => [path, entry.date]));
   return { dates, manifest };

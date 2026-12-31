@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { INDEXNOW_KEY } from './indexnow.mjs';
 import { assemblePagesSite, checkPagesFolder, mergeHeaders, mergeRedirects } from './assemble-pages-site.mjs';
 
 const REPO_ROOT = path.join(import.meta.dirname, '..');
@@ -32,10 +33,11 @@ const tmp = mkdtempSync(path.join(tmpdir(), 'mg-pages-'));
 try {
   const appRoot = path.join(tmp, 'site');
   const dist = path.join(tmp, 'app-dist');
-  for (const rel of ['privacidade/index.html', 'en/privacy/index.html', 'logo-mark.png', 'favicon.ico', 'og.png', '_astro/a.css']) {
+  for (const rel of ['privacidade/index.html', 'en/privacy/index.html', 'logo-mark.png', 'favicon.ico', 'og.png', `${INDEXNOW_KEY}.txt`, '_astro/a.css']) {
     put(path.join(appRoot, 'deploy/site-root'), rel, `root ${rel}`);
   }
   put(path.join(appRoot, 'deploy/site-root'), 'README.md', 'notes');
+  put(path.join(appRoot, 'marketing'), 'lastmod.json', '{"/":{"hash":"a"}}');
   for (const rel of ['index.html', 'en/index.html', 'mapa-da-materia/index.html']) put(path.join(appRoot, 'site-static'), rel, SITE_PAGE);
   for (const rel of ['mg.css', 'mg.js', 'mg-attr.js', 'fonts/geist.woff2']) put(path.join(appRoot, 'site-static'), rel);
   put(path.join(appRoot, 'site-static'), '404.html', 'not found');
@@ -70,6 +72,7 @@ try {
   assert.match(readFileSync(path.join(out, 'index.html'), 'utf8'), /mg\.css/, 'site-static wins over site-root');
   assert.deepEqual(checkPagesFolder(out), []);
   assert.throws(() => readFileSync(path.join(out, 'README.md')));
+  assert.equal(readFileSync(path.join(out, 'lastmod.json'), 'utf8'), '{"/":{"hash":"a"}}', 'the page hashes go out for the next IndexNow notice');
 
   rmSync(path.join(out, 'app/index.html'));
   assert.deepEqual(checkPagesFolder(out), ['missing app/index.html']);

@@ -4,7 +4,8 @@
  * A direct upload replaces the whole deployment, so the folder must hold everything:
  *   1. deploy/site-root/  files that only exist on the live site (icons, og.png, /_astro/)   — this repo
  *   2. site-static/       the marketing site (npm run build)                                — this repo
- *   3. dist/              the web app export (npm run dist in MicroGrind/appfiles): app/, .well-known/, _redirects, _headers
+ *   3. marketing/lastmod.json, as /lastmod.json: scripts/indexnow.mjs compares it with the next publication — this repo
+ *   4. dist/              the web app export (npm run dist in MicroGrind/appfiles): app/, .well-known/, _redirects, _headers
  *
  * _redirects = site-static rules (retired niche URLs) on top, then the app rules.
  * _headers   = the app export's rules, then the site's (site-static/_headers: noindex on /app/* and pages.dev,
@@ -21,6 +22,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync,
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { INDEXNOW_KEY } from './indexnow.mjs';
 import { HIT_MARKER, describeHitResult, injectHitConfigDir } from './inject-web-hit-config.mjs';
 
 const REPO_ROOT = path.join(import.meta.dirname, '..');
@@ -111,6 +113,8 @@ export function checkPagesFolder(out) {
     'logo-mark.png',
     'favicon.ico',
     'og.png',
+    'lastmod.json',
+    `${INDEXNOW_KEY}.txt`,
     'app/index.html',
     'app/plans.html',
     'app/sw.js',
@@ -157,6 +161,7 @@ export function assemblePagesSite({ repoRoot = REPO_ROOT, dist, out, env = proce
 
   copyEntries(siteRoot, out, { skip: new Set(['README.md']) });
   copyEntries(siteStatic, out, { skip: new Set([...CONTROL_FILES, '.well-known', 'app']) });
+  cpSync(path.join(repoRoot, 'marketing', 'lastmod.json'), path.join(out, 'lastmod.json'));
   copyEntries(dist, out, { skip: CONTROL_FILES });
 
   writeFileSync(

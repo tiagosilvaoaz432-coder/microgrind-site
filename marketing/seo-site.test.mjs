@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { GA4_MEASUREMENT_ID_PRODUCTION, ga4MeasurementId } from '../lib/ga4.mjs';
 import { DEFINITION, HOME, MIND_MAP_FAQ, PAIRS, SLOGAN, pages } from './content.mjs';
+import { WHOLE_SUBJECT_FAQ } from './whole-subject.mjs';
 import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './compare.mjs';
 import { buildSeoSite } from './build-seo-site.mjs';
 import { APP_FEATURES, NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
@@ -289,8 +290,8 @@ try {
   assert.ok(homePt.includes(MIND_MAP_FAQ.pt.a));
   assert.ok(homeEn.includes(MIND_MAP_FAQ.en.q));
   assert.ok(homeEn.includes(MIND_MAP_FAQ.en.a));
-  assert.match(homePt, /Estuda a cadeira inteira,<\/span> <span[^>]*>da sebenta ao exame\.<\/span><\/h1>/);
-  assert.match(homeEn, /Study the whole subject,<\/span> <span[^>]*>from your notes to the exam\.<\/span><\/h1>/);
+  assert.match(homePt, /Estuda a cadeira inteira,<\/span> <span[^>]*>do primeiro dia ao dia de exame\.<\/span><\/h1>/);
+  assert.match(homeEn, /Study the whole subject,<\/span> <span[^>]*>from day one to exam day\.<\/span><\/h1>/);
   assert.doesNotMatch(homePt, /A IA não inventa/);
   assert.doesNotMatch(homeEn, /Does the AI invent/);
   assert.doesNotMatch(homePt, /Estar correto não chega/);
@@ -317,10 +318,9 @@ try {
   assert.match(homeEn, /study app/i);
   assert.match(homeEn, /Subject Map/);
   assert.match(homeEn, /Built for any course/);
-  assert.match(homeEn, /short sessions/i);
   assert.doesNotMatch(homeEn, /5–25 minute|between 5 and 25|choose its duration/);
   assert.doesNotMatch(homeEn, /law students/);
-  assert.match(homeEn, /The map is the means/);
+  assert.match(homeEn, /The lessons take you to the end of the material/);
   assert.match(homeEn, /What can I upload\?/);
   assert.match(homeEn, new RegExp(HOME.en.description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   // Higher education, like the app's onboarding (faculty, course, cadeiras; no ensino básico or secundário since 9 Dec 2026).
@@ -461,8 +461,8 @@ try {
     assert.doesNotMatch(agenda, /<button/, 'the Agenda example has no buttons that do nothing');
     assert.equal((agenda.match(/class="ag-row /g) ?? []).length, 5);
   }
-  assert.match(homePt, /a Agenda encaixa sessões curtas no teu tempo livre e reorganiza-as quando falhas uma\./);
-  assert.match(homeEn, /the Agenda fits short sessions into your free time and re-plans them when you miss one\./);
+  assert.match(homePt, /a Agenda reparte a matéria pelos dias que faltam, à volta das tuas aulas, e reorganiza-se quando falhas uma sessão\./);
+  assert.match(homeEn, /the Agenda spreads the material over the days left, around your classes, and re-plans when you miss a session\./);
 
   // FAQ: the code a new account is asked for, and the Agenda instead of the test plan.
   for (const [html, faq] of [[homePt, AE_FAQ.pt], [homeEn, AE_FAQ.en]]) {
@@ -488,8 +488,8 @@ try {
   assert.match(AE_FAQ.en.a, /if you cancel before then, on Plans in the app, you pay nothing, but you can no longer use the credits\./);
   assert.doesNotMatch(AE_FAQ.en.a, /no card|once/);
   assert.match(AE_FAQ.en.a, /the free month is the same, with 1,000 AI credits\.$/);
-  assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
-  assert.match(homeEn, /With the Agenda, sessions fit around your timetable and spread the material over the days left before each test\./);
+  assert.match(homePt, /a Agenda encaixa o estudo de todas no teu horário e reparte a matéria pelos dias que faltam até cada teste\./);
+  assert.match(homeEn, /the Agenda fits them all around your timetable and spreads the material over the days left before each test\./);
 
   // Progress: a day counts for the streak with 5 minutes of study, like the server since 5 Dec 2026.
   assert.equal(STREAK_DAY_MINUTES, 5);
@@ -678,20 +678,26 @@ try {
     );
     assert.match(html, /https:\/\/apps\.apple\.com\/pt\/app\/quizlet-flashcards\/id546473125/);
     assert.doesNotMatch(html, /Studingo|N\/D|N\/A/);
-    assert.equal((html.match(/<summary>/g) ?? []).length, 6, page.path);
+    assert.equal((html.match(/<summary>/g) ?? []).length, 7, page.path);
   }
 
   // The message is studying the whole subject, not quick sessions (Tiago, 30 Dec 2026): no page keeps the old slogan, the
   // pages people and AI assistants read first name the tutor in their own text, and each tool has its page.
   for (const page of [...pages, { path: '/' }, { path: '/en/' }]) {
     const html = read(`${page.path.slice(1)}index.html`);
-    assert.doesNotMatch(html, /Progresso real|Real progress|Depois, sessões curtas|Then,? short sessions/, `${page.path} keeps the old message`);
+    assert.doesNotMatch(html, /Progresso real|Real progress|da sebenta ao exame|from your notes to the exam|sessões curtas|short sessions|maratonas|entre aulas|between classes/i, `${page.path} keeps the old message`);
+    const logo = jsonLd(html)['@graph'].find((node) => node['@type'] === 'Organization').logo;
+    assert.equal(logo, 'https://microgrind.app/apple-touch-icon.png', `${page.path}: the logo is the mark, with no slogan written on it`);
+  }
+  // The question the assistants got wrong opens the FAQ of the pages they read first, on the page and in its data.
+  for (const [rel, faq] of [['index.html', WHOLE_SUBJECT_FAQ.pt], ['comparar/index.html', WHOLE_SUBJECT_FAQ.pt], ['en/index.html', WHOLE_SUBJECT_FAQ.en], ['en/compare/index.html', WHOLE_SUBJECT_FAQ.en]]) {
+    const first = jsonLd(read(rel))['@graph'].find((node) => node['@type'] === 'FAQPage').mainEntity[0];
+    assert.deepEqual([first.name, first.acceptedAnswer.text], [faq.q, faq.a], `${rel} opens with the whole subject`);
   }
   for (const rel of ['index.html', 'en/index.html', 'sobre/index.html', 'en/about/index.html', 'comparar/index.html', 'en/compare/index.html', 'estudar-sebenta/index.html', 'en/study-from-pdf/index.html']) {
     const html = read(rel);
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     assert.match(main, /tutor/i, `${rel} names the tutor outside the menu and the footer`);
-    assert.ok((main.match(/sessões curtas|short sessions/gi) ?? []).length <= 1, `${rel} says «short sessions» once at most`);
   }
   assert.equal(FEATURE_PAIRS.length, 3);
   for (const pair of FEATURE_PAIRS) {

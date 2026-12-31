@@ -4,15 +4,20 @@
     "kicker": "Comparar",
     "title": "Comparar apps de estudo"
   },
+  "default": {
+    "hash": "f70b7021b813",
+    "kicker": "App de estudo com IA",
+    "title": "Do primeiro dia, ao dia de exame."
+  },
   "eliminar-conta": {
     "hash": "64b19d581da0",
     "kicker": "Eliminar conta",
     "title": "Eliminar a conta MicroGrind"
   },
   "en": {
-    "hash": "ecd48ec22b27",
+    "hash": "aece95295770",
     "kicker": "AI study app",
-    "title": "Study the whole subject, from your notes to the exam."
+    "title": "Study the whole subject, from day one to exam day."
   },
   "en-about": {
     "hash": "7a38a1e3fd96",
@@ -200,9 +205,9 @@
     "title": "Flashcards que saem da tua sebenta"
   },
   "home": {
-    "hash": "a6fd36e28d0c",
+    "hash": "43357a7f843d",
     "kicker": "App de estudo com IA",
-    "title": "Estuda a cadeira inteira, da sebenta ao exame."
+    "title": "Estuda a cadeira inteira, do primeiro dia ao dia de exame."
   },
   "instalar": {
     "hash": "21799f9bb9ef",

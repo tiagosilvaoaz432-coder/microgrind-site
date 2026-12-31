@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Draws one share image per page into deploy/site-root/og/<key>.jpg (1200×630) and records the
- * text it used in og/manifest.json. Run it after adding a page or changing a heading:
+ * Draws one share image per page into deploy/site-root/og/<key>.jpg (1200×630), and the site-wide og.png with the
+ * slogan, and records the text it used in og/manifest.json. Run it after adding a page or changing a heading:
  *   npm run og            only pages whose text changed or that have no image
  *   npm run og -- --all   every page
  * Needs Playwright with Chromium (not part of the build or the tests, which only read the files).
@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { renderAllPages } from '../marketing/build-seo-site.mjs';
-import { OG_DIR, OG_FOOT, OG_HEIGHT, OG_MANIFEST, OG_WIDTH, ogFile, ogText, ogTextHash, readOgManifest } from '../marketing/og.mjs';
+import { OG_DEFAULT_FILE, OG_DEFAULT_TEXT, OG_DIR, OG_FOOT, OG_HEIGHT, OG_MANIFEST, OG_WIDTH, ogFile, ogText, ogTextHash, readOgManifest } from '../marketing/og.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Fonts as data URLs: a page loaded with setContent cannot read file:// URLs.
@@ -71,16 +71,17 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: OG_WIDTH, height: OG_HEIGHT }, deviceScaleFactor: 1 });
   let drawn = 0;
-  for (const [path, html] of renderAllPages()) {
-    const text = ogText(path, html);
+  const images = [...renderAllPages()].map(([path, html]) => ({ text: ogText(path, html), file: ogFile(path) }));
+  images.push({ text: OG_DEFAULT_TEXT, file: OG_DEFAULT_FILE });
+  for (const { text, file } of images) {
     const hash = ogTextHash(text);
     next[text.key] = { hash, kicker: text.kicker, title: text.title };
-    if (!all && manifest[text.key]?.hash === hash && existsSync(ogFile(path))) continue;
+    if (!all && manifest[text.key]?.hash === hash && existsSync(file)) continue;
     await page.setContent(ogHtml(text), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: ogFile(path), type: 'jpeg', quality: 82 });
+    await page.screenshot(file.endsWith('.png') ? { path: file, type: 'png' } : { path: file, type: 'jpeg', quality: 82 });
     drawn += 1;
-    console.log(`drew og/${text.key}.jpg`);
+    console.log(`drew ${text.key}`);
   }
   await browser.close();
   const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));

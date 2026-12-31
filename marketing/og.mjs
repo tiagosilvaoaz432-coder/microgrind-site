@@ -5,16 +5,19 @@
  * assembled) and are made by `npm run og` (scripts/og-images.mjs, needs Playwright), which draws
  * each page's section and heading on the site's dark background. og/manifest.json stores the
  * text each image was drawn with, so the test can tell when a heading changed and the image is
- * out of date. A page without an image falls back to /og.png.
+ * out of date. A page without an image falls back to /og.png, drawn by the same command with the slogan.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { ORIGIN } from './content.mjs';
+import { ORIGIN, SLOGAN } from './content.mjs';
 
 export const OG_DIR = fileURLToPath(new URL('../deploy/site-root/og/', import.meta.url));
 export const OG_MANIFEST = `${OG_DIR}manifest.json`;
+/** The site-wide image, for pages without one of their own. */
+export const OG_DEFAULT_FILE = fileURLToPath(new URL('../deploy/site-root/og.png', import.meta.url));
+export const OG_DEFAULT_TEXT = { key: 'default', locale: 'pt', kicker: 'App de estudo com IA', title: SLOGAN.pt };
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
