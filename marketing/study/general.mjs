@@ -136,7 +136,7 @@ const exames = {
       id: 'microgrind',
       h2: 'Como a MicroGrind ajuda',
       blocks: [
-        { p: 'A MicroGrind é a app de estudo que faz este site. Carregas a tua sebenta, os slides ou os apontamentos e ela monta o [mapa da matéria](/mapa-da-materia/), com capítulos e lições, e prepara perguntas e flashcards a partir desse material. A Agenda encaixa sessões curtas no teu horário, à volta das aulas e dos testes. As simulações de exame com IA fazem parte dos [planos pagos](/planos/).' },
+        { p: 'A MicroGrind é a app de estudo que faz este site. Carregas a tua sebenta, os slides ou os apontamentos e ela monta o [mapa da matéria](/mapa-da-materia/), com capítulos e lições, e prepara perguntas e flashcards a partir desse material. O [tutor IA](/tutor-ia/) explica-te o que não percebeste e a Agenda encaixa o estudo no teu horário, à volta das aulas e dos testes. As simulações de exame com IA fazem parte dos [planos pagos](/planos/).' },
       ],
     },
   ],
@@ -232,7 +232,7 @@ const sebenta = {
       id: 'microgrind',
       h2: 'Fazer isto com a MicroGrind',
       blocks: [
-        { p: 'A MicroGrind é a app de estudo que faz este site, e parte deste trabalho é o que ela faz por ti. Carregas a sebenta em PDF ou Word e ela monta o [mapa da matéria](/mapa-da-materia/): a sebenta inteira em capítulos e lições. Depois estudas lição a lição ou em sessões curtas, com perguntas e flashcards tirados do teu documento. [Vê como funciona com a sebenta](/estudar-sebenta/).' },
+        { p: 'A MicroGrind é a app de estudo que faz este site, e parte deste trabalho é o que ela faz por ti. Carregas a sebenta em PDF ou Word e ela monta o [mapa da matéria](/mapa-da-materia/): a sebenta inteira em capítulos e lições. Depois estudas lição a lição, com perguntas e flashcards tirados do teu documento, e tiras dúvidas com o [tutor IA](/tutor-ia/). [Vê como funciona com a sebenta](/estudar-sebenta/).' },
         { p: `Quanto gasta: os capítulos geram-se um a um, quando lá chegas, por isso não precisas de gastar tudo no início. O mapa completo de 200 páginas usa cerca de ${MAP_200} créditos de IA. O mês grátis (registas um cartão) tem ${credits(PLAN_FACTS.free.credits)} créditos: o índice do primeiro documento não gasta créditos até cerca de ${freeIndexPages()} páginas, e os créditos dão para cerca de ${planMapPages('free')} páginas de mapa. O Plus tem ${credits(PLAN_FACTS.plus.credits)} por mês. [Ver os planos](/planos/).` },
       ],
     },
@@ -293,7 +293,7 @@ const apps = {
       blocks: [
         {
           steps: [
-            ['MicroGrind', 'Carregas a sebenta, o manual ou os slides e a app monta o mapa da matéria: capítulos, lições, conceitos e como se ligam. Depois estudas em sessões curtas, com perguntas, flashcards e revisão espaçada. Está em português de Portugal e tem um mês grátis, com um cartão registado. Não é a escolha certa se só queres fazer cartões à mão.'],
+            ['MicroGrind', 'Carregas a sebenta, o manual ou os slides e a app monta o mapa da matéria: capítulos, lições, conceitos e como se ligam. Depois estudas a cadeira inteira com lições, um [tutor IA](/tutor-ia/) que responde a partir do teu material, flashcards com revisão espaçada e [simulações de exame](/simulacao-de-exame/). Está em português de Portugal e tem um mês grátis, com um cartão registado. Não é a escolha certa se só queres fazer cartões à mão.'],
             ['Anki', 'Flashcards com revisão espaçada: dizes se te lembraste e a app marca a próxima revisão. É grátis no computador e no Android. Muito forte para vocabulário e anatomia. Dá trabalho a preparar.'],
             ['Quizlet', 'Flashcards fáceis de criar e muitos conjuntos já feitos por outras pessoas. Bom para começar depressa. No site, também tem revisão espaçada. Algumas funções são pagas.'],
             ['Gemini Notebook', 'O antigo NotebookLM, da Google. Carregas documentos e fazes perguntas sobre eles, e também cria flashcards e quizzes. Bom para trabalhos com muitas fontes.'],

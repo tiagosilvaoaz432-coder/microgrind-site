@@ -2,7 +2,7 @@ import { RANKINGS_ON } from '../lib/app-limits.mjs';
 import { ga4HeadSnippet } from '../lib/ga4.mjs';
 import { SOCIAL_LINKS, headAssets, renderCookieBanner, renderFooter, renderHeader, renderInstallDialog } from './chrome.mjs';
 import { RETIRED_VS_SLUGS, comparePair } from './compare.mjs';
-import { CONTACT_EMAIL, DEFINITION, ORIGIN, PAIRS, WEB_APP } from './content.mjs';
+import { CONTACT_EMAIL, DEFINITION, ORIGIN, PAIRS, SLOGAN, WEB_APP } from './content.mjs';
 import { closingBand, pageHero, pageKind, relatedCards, tocNav } from './page-layout.mjs';
 import { DEFAULT_PERIOD, FEATURED_PLAN, PAID_PLANS, PERIODS, PLAN_COPY, PLAN_FACTS, PLAN_ORDER, bestValuePeriod, periodSavingsPercent, planCard, pricingPair } from './plans.mjs';
 import { renderInstallGuide } from './install.mjs';
@@ -48,7 +48,7 @@ function renderInline(parts) {
 function renderCell(cell) {
   if (cell && typeof cell === 'object' && cell.kind === 'price') return `<span class="adv-price">${escapeHtml(cell.text)}</span>`;
   if (cell && typeof cell === 'object' && cell.kind === 'mark') {
-    const glyph = cell.value === 'yes' ? '\u2713' : '\u2717';
+    const glyph = { yes: '\u2713', no: '\u2717', unknown: '\u2013' }[cell.value];
     return `<span class="adv-glyph" aria-hidden="true">${glyph}</span><span class="visually-hidden">${escapeHtml(cell.label)}</span>`;
   }
   return Array.isArray(cell) ? renderInline(cell) : escapeHtml(cell);
@@ -77,8 +77,7 @@ function renderTable(block) {
           if (index === 0) return `<th scope="row">${renderCell(cell)}</th>`;
           if (cell && typeof cell === 'object' && cell.kind === 'price') return `<td class="adv adv-price-cell">${renderCell(cell)}</td>`;
           if (cell && typeof cell === 'object' && cell.kind === 'mark') {
-            const tone = cell.value === 'yes' ? 'adv-yes' : 'adv-no';
-            return `<td class="adv ${tone}">${renderCell(cell)}</td>`;
+            return `<td class="adv adv-${cell.value}">${renderCell(cell)}</td>`;
           }
           return `<td>${renderCell(cell)}</td>`;
         })
@@ -258,12 +257,15 @@ export const APP_FEATURES = {
     'Mapa da matéria a partir dos teus apontamentos, sebenta, manual ou slides (PDF, Word, texto, fotos)',
     'Capítulos e lições na ordem dos teus resumos, gerados quando quiseres; lições pela ordem que quiseres',
     'Ajustar mapa: pedir alterações por escrito, com pré-visualização e desfazer',
-    'Podcast de cada capítulo, a duas vozes, com transcrição',
-    'Sessões curtas: escolhes quantos itens queres estudar',
+    'Tutor IA em cada disciplina, a qualquer hora, que responde a partir dos teus ficheiros e mostra o ficheiro e a página',
     'Lições, flashcards com revisão espaçada, quizzes e respostas escritas avaliadas pela IA',
-    'Simulações de exame (modo exame), em PDF e corrigidas em papel a partir de fotos, e pontos fracos',
-    'Agenda: sessões curtas encaixadas no teu horário, à volta dos testes e trabalhos',
-    'Tutor IA por disciplina e notas em cada disciplina',
+    'Simulações de exame com tempo contado; com IA, perguntas de desenvolvimento e casos práticos corrigidos',
+    'Simulações em PDF, resolvidas em papel e corrigidas a partir de fotos',
+    'Pontos fracos: o que mais falhas, com perguntas para o treinares',
+    'Podcast de cada capítulo, a duas vozes, com transcrição',
+    'Agenda: o estudo encaixado no teu horário, à volta dos testes e trabalhos',
+    'Sessões do tamanho que quiseres: escolhes quantos itens queres estudar',
+    'Notas em cada disciplina',
     'Faculdade e curso das listas oficiais; materiais partilhados por colegas, por cadeira',
     RANKINGS_ON ? 'Rankings do curso e da faculdade e locais perto da faculdade' : 'Locais perto da faculdade',
     'Grind Score (0 a 100) e sequência de dias',
@@ -274,12 +276,15 @@ export const APP_FEATURES = {
     'Subject Map from your notes, course pack, textbook or slides (PDF, Word, text, photos)',
     'Chapters and lessons in the order of your own summaries, generated when you want them; lessons in any order',
     'Adjust map: ask for changes in writing, with a preview and undo',
-    'A podcast for each chapter, with two voices and a transcript',
-    'Short sessions: you choose how many items to study',
+    'AI Tutor for each subject, at any hour, answering from your files and showing the file and page',
     'Lessons, flashcards with spaced repetition, quizzes and AI-graded written answers',
-    'Mock exams (exam mode), as PDF and marked on paper from photos, and weak points',
-    'Agenda: short sessions fitted into your timetable, around your tests and assignments',
-    'AI Tutor and notes for each subject',
+    'Mock exams against the clock; with AI, written questions and practical cases are marked',
+    'Mock exams as PDF, answered on paper and marked from photos',
+    'Weak points: what you miss most, with questions to practise it',
+    'A podcast for each chapter, with two voices and a transcript',
+    'Agenda: study fitted into your timetable, around your tests and assignments',
+    'Sessions of any size: you choose how many items to study',
+    'Notes for each subject',
     'Faculty and course from the official lists; materials shared by classmates, by course unit',
     RANKINGS_ON ? 'Course and faculty rankings, and places near your faculty' : 'Places near your faculty',
     'Grind Score (0 to 100) and day streak',
@@ -319,7 +324,7 @@ export function jsonLd({ locale, path, title, description, faqs, breadcrumbs = [
       operatingSystem: 'Web',
       url: WEB_APP,
       description: DEFINITION[locale === 'en' ? 'en' : 'pt'],
-      slogan: locale === 'en' ? 'Short sessions. Real progress.' : 'Sessões curtas. Progresso real.',
+      slogan: SLOGAN[locale === 'en' ? 'en' : 'pt'],
       inLanguage: ['pt-PT', 'en'],
       featureList: APP_FEATURES[locale === 'en' ? 'en' : 'pt'],
       offers: {

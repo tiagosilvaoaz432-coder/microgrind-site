@@ -5,7 +5,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { GA4_MEASUREMENT_ID_PRODUCTION, ga4MeasurementId } from '../lib/ga4.mjs';
-import { DEFINITION, HOME, MIND_MAP_FAQ, PAIRS, pages } from './content.mjs';
+import { DEFINITION, HOME, MIND_MAP_FAQ, PAIRS, SLOGAN, pages } from './content.mjs';
 import { COMPARE_COLUMNS, RETIRED_VS_SLUGS, comparePages, comparePair } from './compare.mjs';
 import { buildSeoSite } from './build-seo-site.mjs';
 import { APP_FEATURES, NICHE_REDIRECT_RULES, RETIRED_PRACTICE, VS_REDIRECT_RULES, escapeHtml, renderRedirects, withGa4Head } from './render.mjs';
@@ -22,6 +22,7 @@ import {
   TUTOR_CREDITS_PER_MESSAGE,
 } from '../lib/app-limits.mjs';
 import { FEATURE_ANCHORS } from './anchors.mjs';
+import { FEATURE_PAIRS } from './feature-pages.mjs';
 import {
   BEST_VALUE_PLAN,
   DEFAULT_PERIOD,
@@ -195,6 +196,7 @@ try {
     ['en/about/index.html', '/en/about/'],
     ['instalar/index.html', '/instalar/'],
     ['en/install/index.html', '/en/install/'],
+    ...FEATURE_PAIRS.flatMap(({ pt, en }) => [pt, en].map((path) => [`${path.slice(1)}index.html`, path])),
   ]);
 
   const measurementId = ga4MeasurementId();
@@ -249,7 +251,9 @@ try {
     assert.match(app.description, /Subject Map|mapa da matéria/);
     assert.match(app.description, /qualquer curso|any course/);
     assert.equal(app.audience, undefined, `${rel} must not set a law-only audience`);
-    assert.match(app.slogan, /Sessões curtas\. Progresso real\.|Short sessions\. Real progress\./);
+    assert.equal(app.slogan, SLOGAN[path.startsWith('/en') ? 'en' : 'pt'], `${rel} slogan`);
+    assert.match(app.description, /tutor/i, `${rel} the description of the app names the tutor`);
+    assert.match(app.description, /simulações de exame|mock exams/, `${rel} the description of the app names the mock exams`);
     const visible = stripSeoNegation(body(html));
     assert.doesNotMatch(visible, /mapa mental|mind map/i, `${rel} uses the phrase outside a rejection block`);
     const footerStart = html.indexOf('<footer');
@@ -285,8 +289,8 @@ try {
   assert.ok(homePt.includes(MIND_MAP_FAQ.pt.a));
   assert.ok(homeEn.includes(MIND_MAP_FAQ.en.q));
   assert.ok(homeEn.includes(MIND_MAP_FAQ.en.a));
-  assert.match(homePt, /Primeiro, o mapa da tua matéria/);
-  assert.match(homeEn, /First, a map of your course material/);
+  assert.match(homePt, /Estuda a cadeira inteira,<\/span> <span[^>]*>da sebenta ao exame\.<\/span><\/h1>/);
+  assert.match(homeEn, /Study the whole subject,<\/span> <span[^>]*>from your notes to the exam\.<\/span><\/h1>/);
   assert.doesNotMatch(homePt, /A IA não inventa/);
   assert.doesNotMatch(homeEn, /Does the AI invent/);
   assert.doesNotMatch(homePt, /Estar correto não chega/);
@@ -343,7 +347,7 @@ try {
   assert.doesNotMatch(homeEn, /primary school|primary, secondary/);
   assert.match(homeEn, /Upload your material/);
   assert.match(homeEn, /See your Subject Map/);
-  assert.match(homeEn, /Study in short sessions/);
+  assert.match(homeEn, /Study right up to the exam/);
   assert.match(homeEn, /When you start a session, you choose how many items to study: 5, 10, 20 or your own number/);
   assert.match(homeEn, /several subjects to study/);
   assert.doesNotMatch(homeEn, /For university students/);
@@ -370,8 +374,8 @@ try {
   assert.match(homePt, /Slides em PDF/);
   assert.match(homeEn, /Slides as PDF/);
   for (const [html, id, h3s] of [
-    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', RANKINGS_ON ? 'Rankings do curso e da faculdade' : 'Pontos fracos', 'Locais perto da faculdade', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
-    [homeEn, 'more-features', ['Your faculty’s materials', RANKINGS_ON ? 'Course and faculty rankings' : 'Weak points', 'Places near your faculty', 'Mark my paper', 'Notes', 'Adjust map']],
+    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', RANKINGS_ON ? 'Rankings do curso e da faculdade' : 'Pontos fracos', 'Respostas escritas', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
+    [homeEn, 'more-features', ['Your faculty’s materials', RANKINGS_ON ? 'Course and faculty rankings' : 'Weak points', 'Written answers', 'Mark my paper', 'Notes', 'Adjust map']],
   ]) {
     assert.deepEqual([...homeSection(html, id).matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), h3s.map(escapeHtml), `${id} cards`);
   }
@@ -478,10 +482,10 @@ try {
   assert.match(AE_FAQ.en.a, /free month with 2,500 AI credits/);
   // The free month asks for a card: the site says so everywhere it offers it, and when and how the student pays or cancels.
   assert.match(AE_FAQ.pt.a, /registas um cartão\. Nesse dia não pagas nada: a primeira cobrança é no fim dos 30 dias/);
-  assert.match(AE_FAQ.pt.a, /se cancelares antes, em Planos da app, não pagas nada\./);
+  assert.match(AE_FAQ.pt.a, /se cancelares antes, em Planos da app, não pagas nada, mas ficas logo sem os créditos\./);
   assert.doesNotMatch(AE_FAQ.pt.a, /sem cartão|uma vez/);
   assert.match(AE_FAQ.en.a, /add a card\. You pay nothing that day: the first charge is at the end of the 30 days/);
-  assert.match(AE_FAQ.en.a, /if you cancel before then, on Plans in the app, you pay nothing\./);
+  assert.match(AE_FAQ.en.a, /if you cancel before then, on Plans in the app, you pay nothing, but you can no longer use the credits\./);
   assert.doesNotMatch(AE_FAQ.en.a, /no card|once/);
   assert.match(AE_FAQ.en.a, /the free month is the same, with 1,000 AI credits\.$/);
   assert.match(homePt, /Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste\./);
@@ -548,7 +552,8 @@ try {
 
   const sebenta = read('estudar-sebenta/index.html');
   assert.match(sebenta, /em qualquer curso/);
-  assert.match(sebenta, /Ou fazes uma sessão curta: escolhes quantos itens queres estudar/);
+  assert.match(sebenta, /Treinas com perguntas e flashcards: escolhes quantos itens queres estudar/);
+  assert.match(sebenta, /Tiras dúvidas com o tutor IA, que responde a partir do teu documento/);
   assert.doesNotMatch(sebenta, /5 a 25|escolhes a duração/);
   assert.match(sebenta, /Estudas a matéria organizada no mapa, lição a lição/);
   assert.doesNotMatch(sebenta, /href="\/direito\/?"/);
@@ -558,7 +563,8 @@ try {
   const pdf = read('en/study-from-pdf/index.html');
   assert.match(pdf, /doesn&#39;t just turn a PDF into flashcards|doesn't just turn a PDF into flashcards/);
   assert.match(pdf, /for any course/);
-  assert.match(pdf, /Or do a short session: choose how many items to study/);
+  assert.match(pdf, /Practise with questions and flashcards: choose how many items to study/);
+  assert.match(pdf, /Ask the AI tutor, which answers from your document/);
   assert.doesNotMatch(pdf, /5–25|between 5 and 25|choose a duration/);
   assert.match(pdf, /See your Subject Map/);
   assert.doesNotMatch(pdf, /href="\/en\/law\/?"/);
@@ -573,14 +579,14 @@ try {
   assert.match(sobre, /Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso\./);
   assert.doesNotMatch(sobre, /ensino básico|secundário ou superior/);
   assert.match(sobre, /Com a Agenda, as sessões encaixam no teu horário, à volta das aulas e dos testes\./);
-  assert.match(sobre, /Estudas a matéria organizada no mapa, lição a lição ou em sessões curtas em que escolhes quantos itens queres estudar/);
+  assert.match(sobre, /Estudas a matéria organizada no mapa, lição a lição ou em sessões em que escolhes quantos itens queres estudar/);
   assert.doesNotMatch(sobre, /5 a 25|escolhes a duração/);
   assert.doesNotMatch(sobre, /Para universitários/);
   assert.doesNotMatch(sobre, /foco de lançamento/);
   assert.match(about, /For students in higher education, from short-cycle courses to doctorates, whatever you study\./);
   assert.doesNotMatch(about, /primary, secondary|primary school/);
   assert.match(about, /With the Agenda, sessions fit around your timetable, your classes and your tests\./);
-  assert.match(about, /Study the material organised in your Subject Map, lesson by lesson or in short sessions where you choose how many items to study/);
+  assert.match(about, /Study the material organised in your Subject Map, lesson by lesson or in sessions where you choose how many items to study/);
   assert.doesNotMatch(about, /5–25|between 5 and 25|choose a duration/);
   assert.match(about, /Built for any course/);
   assert.doesNotMatch(about, /For university students/);
@@ -641,20 +647,24 @@ try {
     assert.deepEqual(headerText, [page.locale === 'pt' ? 'Funcionalidade' : 'Feature', ...COMPARE_COLUMNS]);
     assert.equal(COMPARE_COLUMNS.at(-1), 'MicroGrind');
     const rows = table.match(/<tbody>[\s\S]*<\/tbody>/)[0].match(/<tr>[\s\S]*?<\/tr>/g);
-    assert.equal(rows.length, 10, page.path);
+    assert.equal(rows.length, 12, page.path);
     assert.doesNotMatch(table, /comunitária|community library/i, 'community-library row was dropped');
-    for (const row of rows.slice(0, -1)) {
-      const marks = [...row.matchAll(/class="adv adv-(yes|no)"/g)].map((m) => m[1]);
+    for (const row of rows.slice(0, -2)) {
+      const marks = [...row.matchAll(/class="adv adv-(yes|no|unknown)"/g)].map((m) => m[1]);
       assert.equal(marks.length, COMPARE_COLUMNS.length, page.path);
       assert.equal(marks.at(-1), 'yes', `${page.path}: MicroGrind is ✓ on every feature row`);
     }
-    const prices = [...rows.at(-1).matchAll(/<span class="adv-price">([\s\S]*?)<\/span>/g)].map((m) => decode(m[1]));
-    assert.equal(prices.length, COMPARE_COLUMNS.length, page.path);
-    // PAG-11 (D23): the amount charged next to the price per month.
-    assert.equal(
-      prices.at(-1),
-      page.locale === 'pt' ? '1 mês grátis, com cartão · depois desde 4,59\u00a0€/mês (55,08\u00a0€ cobrados por ano)' : '1 month free, with a card · then from €4.59/month (€55.08 billed yearly)'
-    );
+    // Fair comparison: one row with every app paid by the month, another with every app paid by the year. Our yearly price
+    // per month never sits next to somebody else's monthly price.
+    const [monthly, yearly] = rows.slice(-2).map((row) => [...row.matchAll(/<span class="adv-price">([\s\S]*?)<\/span>/g)].map((m) => decode(m[1])));
+    for (const prices of [monthly, yearly]) assert.equal(prices.length, COMPARE_COLUMNS.length, page.path);
+    assert.equal(monthly.at(-1), page.locale === 'pt' ? '5,99\u00a0€ (Plus) · 1.º mês grátis, com cartão' : '€5.99 (Plus) · first month free, with a card');
+    for (const price of monthly) assert.doesNotMatch(price, /por ano|a year|yearly/, `${page.path}: a yearly price in the monthly row`);
+    // PAG-11 (D23): the amount charged next to the price per month, for every app with a yearly plan.
+    assert.equal(yearly.at(-1), page.locale === 'pt' ? '4,59\u00a0€ (55,08\u00a0€ cobrados por ano)' : '€4.59 (€55.08 billed yearly)');
+    for (const price of yearly) assert.match(price, /^–$|por ano\)$|a year\)$|billed yearly\)$/, `${page.path}: ${price}`);
+    assert.match(table, page.locale === 'pt' ? /Tutor IA que responde sobre o teu material/ : /AI tutor that answers questions about your own material/);
+    assert.match(html, page.locale === 'pt' ? /«–» quer dizer que não encontrámos/ : /“–” means we did not find it/);
     assert.doesNotMatch(html, /4 € por mês|€4 a month|5 a 25|5–25/);
     assert.match(html, page.locale === 'pt' ? /Começas com um mês grátis, com um cartão registado\./ : /You start with a free month, with a card on file\./);
     // The cheapest price per month is Plus yearly; without a commitment, Plus monthly (2027 prices).
@@ -666,9 +676,42 @@ try {
       ),
       `${page.path} names the 2027 Plus prices`
     );
-    assert.match(html, /https:\/\/quizlet\.com\/upgrade/);
+    assert.match(html, /https:\/\/apps\.apple\.com\/pt\/app\/quizlet-flashcards\/id546473125/);
     assert.doesNotMatch(html, /Studingo|N\/D|N\/A/);
-    assert.equal((html.match(/<summary>/g) ?? []).length, 5, page.path);
+    assert.equal((html.match(/<summary>/g) ?? []).length, 6, page.path);
+  }
+
+  // The message is studying the whole subject, not quick sessions (Tiago, 30 Dec 2026): no page keeps the old slogan, the
+  // pages people and AI assistants read first name the tutor in their own text, and each tool has its page.
+  for (const page of [...pages, { path: '/' }, { path: '/en/' }]) {
+    const html = read(`${page.path.slice(1)}index.html`);
+    assert.doesNotMatch(html, /Progresso real|Real progress|Depois, sessões curtas|Then,? short sessions/, `${page.path} keeps the old message`);
+  }
+  for (const rel of ['index.html', 'en/index.html', 'sobre/index.html', 'en/about/index.html', 'comparar/index.html', 'en/compare/index.html', 'estudar-sebenta/index.html', 'en/study-from-pdf/index.html']) {
+    const html = read(rel);
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.match(main, /tutor/i, `${rel} names the tutor outside the menu and the footer`);
+    assert.ok((main.match(/sessões curtas|short sessions/gi) ?? []).length <= 1, `${rel} says «short sessions» once at most`);
+  }
+  assert.equal(FEATURE_PAIRS.length, 3);
+  for (const pair of FEATURE_PAIRS) {
+    assert.ok(PAIRS.includes(pair), `${pair.pt} is in the sitemap`);
+    for (const path of [pair.pt, pair.en]) {
+      const home = path.startsWith('/en/') ? homeEn : homePt;
+      assert.ok(home.slice(home.indexOf('<footer')).includes(`href="${path}"`), `the footer links ${path}`);
+    }
+  }
+  // What the feature pages may promise, as the app is today: AI mock exams only on paid plans, no teaching-style choice
+  // (Socratic), no oral exams, no import of cards.
+  const examPage = read('simulacao-de-exame/index.html');
+  assert.ok(examPage.includes(`Plus (${EXAM_SIMULATIONS.plus} por mês), Pro (${EXAM_SIMULATIONS.pro}) e Ultra (${EXAM_SIMULATIONS.ultra})`));
+  assert.match(examPage, /As simulações com IA, que corrigem respostas escritas, fazem parte do Plus, do Pro e do Ultra\./);
+  assert.match(read('en/mock-exams/index.html'), /AI mock exams, which mark written answers, are part of Plus, Pro and Ultra\./);
+  for (const path of FEATURE_PAIRS.flatMap(({ pt, en }) => [pt, en])) {
+    const html = read(`${path.slice(1)}index.html`);
+    const related = html.slice(html.indexOf('class="pg-related"'), html.indexOf('</main>'));
+    assert.equal(FEATURE_PAIRS.filter((pair) => related.includes(`href="${pair.pt}"`) || related.includes(`href="${pair.en}"`)).length, 2, `${path} links the other two tools`);
+    assert.doesNotMatch(html, /socr[aá]tic|exames? ora(l|is)|oral exam|simulado|Conhecimento externo|External knowledge/i, `${path} promises something the app does not do`);
   }
 
   const sitemap = read('sitemap.xml');

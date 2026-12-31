@@ -6,6 +6,7 @@
 import { esc } from './chrome.mjs';
 import { CHROME, WEB_APP } from './content.mjs';
 import { COMPARE_COLUMNS, comparePair } from './compare.mjs';
+import { FEATURE_PAIRS } from './feature-pages.mjs';
 import { HOME_COPY } from './home-copy.mjs';
 import { chapterCard, progressRing } from './learning-path.mjs';
 
@@ -22,7 +23,10 @@ const T = {
     demo: 'Demo ilustrativa',
     blurbs: {
       '/mapa-da-materia/': 'Como a MicroGrind organiza a disciplina em capítulos e lições.',
-      '/estudar-sebenta/': 'Do PDF ao mapa, e do mapa a sessões curtas.',
+      '/estudar-sebenta/': 'Do PDF ao mapa, e do mapa às lições e às perguntas.',
+      '/tutor-ia/': 'Responde a partir dos teus ficheiros, com o ficheiro e a página.',
+      '/simulacao-de-exame/': 'Com tempo contado, na app ou em papel.',
+      '/flashcards/': 'Criados a partir da tua matéria, com revisão espaçada.',
       '/sobre/': 'O que é a MicroGrind e para quem é.',
       '/comparar/': 'Seis apps de estudo lado a lado: funcionalidades e preços.',
       '/planos/': 'Mês grátis, Plus, Pro e Ultra: preços e limites.',
@@ -43,7 +47,10 @@ const T = {
     demo: 'Illustrative demo',
     blurbs: {
       '/en/subject-map/': 'How MicroGrind organises your subject into chapters and lessons.',
-      '/en/study-from-pdf/': 'From PDF to map, and from map to short sessions.',
+      '/en/study-from-pdf/': 'From PDF to map, and from map to lessons and questions.',
+      '/en/ai-tutor/': 'Answers from your own files, with the file and page.',
+      '/en/mock-exams/': 'Against the clock, in the app or on paper.',
+      '/en/flashcards/': 'Made from your material, with spaced repetition.',
       '/en/about/': 'What MicroGrind is and who it is for.',
       '/en/compare/': 'Six study apps side by side: features and prices.',
       '/en/pricing/': 'Free month, Plus, Pro and Ultra: prices and limits.',
@@ -141,11 +148,14 @@ export function tocNav(locale) {
   return `<nav class="pg-toc" data-toc aria-label="${esc(T[locale].toc)}" hidden><p class="footer-label">${esc(T[locale].toc)}</p><ol></ol></nav>`;
 }
 
-/** Up to three other pages of the same language. */
+const isFeature = (path) => FEATURE_PAIRS.some((pair) => pair.pt === path || pair.en === path);
+
+/** Up to three other pages of the same language. A study tool's page (feature-pages.mjs) lists the other tools first. */
 export function relatedCards(page, allPages) {
   const t = T[page.locale];
   const same = allPages.filter((p) => p.locale === page.locale && p.path !== page.path && !MIND.test(p.h1));
-  const picks = same.filter((p) => ['guide', 'hub'].includes(pageKind(p))).slice(0, 3);
+  const linked = same.filter((p) => ['guide', 'hub'].includes(pageKind(p)));
+  const picks = (isFeature(page.path) ? [...linked.filter((p) => isFeature(p.path)), ...linked.filter((p) => !isFeature(p.path))] : linked).slice(0, 3);
   const cards = picks
     .filter(Boolean)
     .slice(0, 3)

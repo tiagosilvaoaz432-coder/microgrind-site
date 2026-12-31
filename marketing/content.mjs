@@ -10,10 +10,15 @@
  * Niche pages /direito and /en/law are retired (redirect, do not link).
  * Lines marked [após OK Duarte] are not included: no exact-excerpt,
  * validation, "não inventa", or concept-mastery claims.
- * The comparison page (one table with every app) lives in compare.mjs.
+ * The comparison page (one table with every app) lives in compare.mjs, and the pages of the AI tutor, the mock exams
+ * and the flashcards in feature-pages.mjs.
+ * 30 Dec 2026 (Tiago): the message is studying the whole subject, «Da sebenta ao exame.», and no longer «Sessões curtas.
+ * Progresso real.», which made people and AI assistants take the app for quick revision only. Short sessions stay as one
+ * way to use it (the Agenda, the size of a session), never as what the app is.
  */
 import { PODCAST_MINUTES } from '../lib/app-limits.mjs';
 import { compareLinks, comparePages, comparePair } from './compare.mjs';
+import { FEATURE_PAIRS, featurePages } from './feature-pages.mjs';
 import { cheapestMonthlyCents, euros, pricingPages, pricingPair } from './plans.mjs';
 
 export const ORIGIN = 'https://microgrind.app';
@@ -28,25 +33,32 @@ export const PAIRS = [
   { pt: '/eliminar-conta/', en: '/en/delete-account/' },
   { pt: '/mapa-da-materia/', en: '/en/subject-map/' },
   { pt: '/estudar-sebenta/', en: '/en/study-from-pdf/' },
+  ...FEATURE_PAIRS,
   { pt: '/sobre/', en: '/en/about/' },
   { pt: '/instalar/', en: '/en/install/' },
   pricingPair,
   comparePair,
 ];
 
+/** One line under the brand: footer, closing band and structured data. The app's sign-in screen has the same one. */
+export const SLOGAN = {
+  pt: 'Da sebenta ao exame.',
+  en: 'From your notes to the exam.',
+};
+
 export const DEFINITION = {
-  pt: 'A MicroGrind é uma app de estudo que monta o mapa da matéria — tópicos, conceitos, definições e relações — a partir da tua sebenta, manual ou slides, e depois põe-te a estudar capítulo a capítulo, em sessões de poucos minutos. Serve para qualquer curso. Sessões curtas. Progresso real.',
-  en: 'MicroGrind is a study app that builds a Subject Map — topics, concepts, definitions and how they connect — from your own notes, textbook or slides, then has you study it chapter by chapter, in sessions of a few minutes. Built for any course. Short sessions. Real progress.',
+  pt: 'A MicroGrind é uma app de estudo com IA. Carregas a sebenta, o manual ou os slides e ela organiza a cadeira inteira no mapa da matéria, em capítulos e lições. Tiras dúvidas a qualquer hora com o tutor IA, revês com flashcards e podcasts, treinas com quizzes e testas-te com simulações de exame. Serve para qualquer curso do ensino superior.',
+  en: 'MicroGrind is an AI study app. Upload your notes, textbook or slides and it organises the whole subject into a Subject Map, in chapters and lessons. Ask the AI tutor at any hour, review with flashcards and podcasts, practise with quizzes and test yourself with mock exams. Built for any course in higher education.',
 };
 
 export const MIND_MAP_FAQ = {
   pt: {
     q: 'É um mapa mental?',
-    a: 'Não. Um mapa mental é um diagrama visual livre. O mapa da matéria organiza a tua disciplina em tópicos, conceitos, definições e relações, a partir do teu material. A MicroGrind usa essa estrutura para preparar sessões curtas de estudo.',
+    a: 'Não. Um mapa mental é um diagrama visual livre. O mapa da matéria organiza a tua disciplina em tópicos, conceitos, definições e relações, a partir do teu material. A MicroGrind usa essa estrutura para preparar as lições, os flashcards e as perguntas.',
   },
   en: {
     q: 'Is it a mind map?',
-    a: 'No. A mind map is a free-form visual diagram. A Subject Map organises your subject into topics, concepts, definitions and how they connect, using your own material. MicroGrind uses that structure to prepare short study sessions.',
+    a: 'No. A mind map is a free-form visual diagram. A Subject Map organises your subject into topics, concepts, definitions and how they connect, using your own material. MicroGrind uses that structure to prepare your lessons, flashcards and questions.',
   },
 };
 
@@ -88,7 +100,7 @@ const PT_TABLE = {
   rows: [
     ['Origem', 'Ideias livres', 'O teu documento (sebenta, manual, slides)'],
     ['Forma', 'Diagrama visual', 'Estrutura: tópicos → conceitos → definições → relações'],
-    ['Para quê', 'Brainstorm, resumo visual', 'Gerar lições e organizar sessões de estudo curtas'],
+    ['Para quê', 'Brainstorm, resumo visual', 'Gerar lições, flashcards e perguntas'],
   ],
 };
 
@@ -98,7 +110,7 @@ const EN_TABLE = {
   rows: [
     ['Source', 'Free ideas', 'Your document (notes, textbook, slides)'],
     ['Shape', 'Visual diagram', 'Structure: topics → concepts → definitions → relations'],
-    ['Purpose', 'Brainstorming, visual summary', 'Building lessons and short study sessions'],
+    ['Purpose', 'Brainstorming, visual summary', 'Building lessons, flashcards and questions'],
   ],
 };
 
@@ -207,7 +219,7 @@ export const pages = [
     enPath: '/en/subject-map/',
     title: 'Mapa da matéria — estrutura da disciplina | MicroGrind',
     description:
-      'O mapa da matéria da MicroGrind organiza a tua sebenta em capítulos, tópicos e conceitos. Não é um mapa mental. Estuda em sessões curtas. Para qualquer curso.',
+      'O mapa da matéria da MicroGrind organiza a tua sebenta em capítulos, lições e conceitos, para estudares a cadeira inteira. Não é um mapa mental.',
     kicker: 'Mapa da matéria',
     h1: 'O mapa da matéria',
     lede: DEFINITION.pt,
@@ -238,7 +250,7 @@ export const pages = [
         items: [
           'Carregas os apontamentos, o manual, a sebenta ou os slides.',
           'A app monta o mapa da matéria: tópicos, conceitos, definições e relações.',
-          'Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo, ou em sessões curtas em que escolhes quantos itens queres estudar.',
+          'Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo, ou em sessões em que escolhes quantos itens queres estudar.',
         ],
       },
       { type: 'h2', text: 'Capítulos quando quiseres e ajustes ao mapa' },
@@ -263,11 +275,11 @@ export const pages = [
     enPath: '/en/study-from-pdf/',
     title: 'Estudar a partir da sebenta e do PDF | MicroGrind',
     description:
-      'Carrega a sebenta, o PDF ou os slides. A MicroGrind monta primeiro o mapa da matéria e só depois as lições e as sessões curtas. Não é só PDF→flashcards.',
+      'Carrega a sebenta, o PDF ou os slides. A MicroGrind monta primeiro o mapa da matéria e, a partir dele, lições, flashcards e perguntas. Não é só PDF→flashcards.',
     kicker: 'Sebenta e PDF',
     h1: 'Estudar a partir do PDF — primeiro o mapa, depois o estudo.',
     lede:
-      'A MicroGrind não transforma apenas um PDF em cartões. Primeiro monta o mapa da matéria do documento e, a partir dele, cria lições e sessões de estudo curtas.',
+      'A MicroGrind não transforma apenas um PDF em cartões. Primeiro monta o mapa da matéria do documento e, a partir dele, cria as lições, os flashcards e as perguntas com que estudas a cadeira inteira.',
     blocks: [
       { type: 'h2', text: 'Porque saltar do PDF para as perguntas corre mal' },
       {
@@ -281,7 +293,9 @@ export const pages = [
           'Carregas o ficheiro: PDF, Word, texto ou uma fotografia dos apontamentos.',
           'Vês o mapa da matéria.',
           'Estudas a matéria organizada no mapa, lição a lição.',
-          'Ou fazes uma sessão curta: escolhes quantos itens queres estudar.',
+          'Tiras dúvidas com o tutor IA, que responde a partir do teu documento.',
+          'Treinas com perguntas e flashcards: escolhes quantos itens queres estudar.',
+          'Testas-te com uma simulação de exame.',
         ],
       },
       { type: 'h2', text: 'A partir do teu material' },
@@ -301,7 +315,7 @@ export const pages = [
     enPath: '/en/about/',
     title: 'Sobre a MicroGrind | MicroGrind',
     description:
-      'A MicroGrind é uma app de estudo que monta o mapa da matéria a partir da tua sebenta e organiza o estudo em lições e sessões curtas. Para qualquer curso.',
+      'A MicroGrind é uma app de estudo com IA para o ensino superior: organiza a cadeira em lições, com tutor IA, flashcards, podcasts e simulações de exame.',
     kicker: 'Sobre',
     h1: 'Sobre a MicroGrind',
     lede: DEFINITION.pt,
@@ -309,7 +323,19 @@ export const pages = [
       { type: 'h2', text: 'O que é' },
       {
         type: 'p',
-        text: 'A MicroGrind monta o mapa da matéria a partir dos materiais que já usas para estudar e organiza o trabalho em sessões curtas. Sessões curtas. Progresso real.',
+        text: 'A MicroGrind acompanha-te até ao exame, a partir do material que já usas para estudar. Organiza a cadeira em capítulos e lições, explica-te o que não percebeste, faz-te perguntas e mostra-te onde ainda falhas.',
+      },
+      { type: 'h2', text: 'Para estudar a fundo, e não só para rever' },
+      {
+        type: 'list',
+        ordered: false,
+        items: [
+          [{ href: '/tutor-ia/', text: 'Tutor IA' }, { text: ': responde a partir dos teus ficheiros e mostra as referências, com o ficheiro e a página.' }],
+          [{ strong: true, text: 'Respostas escritas' }, { text: ': a IA avalia o que escreves, e não só a escolha múltipla.' }],
+          [{ href: '/flashcards/', text: 'Flashcards com revisão espaçada' }, { text: ': os cartões difíceis voltam mais cedo e os fáceis mais tarde.' }],
+          [{ strong: true, text: 'Pontos fracos' }, { text: ': o que mais falhas fica num só sítio, com perguntas para o treinares.' }],
+          [{ href: '/simulacao-de-exame/', text: 'Simulações de exame' }, { text: ': com tempo contado e resultados por capítulo. Nos planos pagos, a IA também corrige perguntas de desenvolvimento.' }],
+        ],
       },
       { type: 'h2', text: 'Para quem' },
       {
@@ -323,7 +349,7 @@ export const pages = [
         items: [
           'Carregas a matéria: PDF, Word, texto ou fotos dos apontamentos, da sebenta, do manual ou dos slides.',
           'Vês o mapa da matéria, com tópicos, conceitos, definições e relações.',
-          'Estudas a matéria organizada no mapa, lição a lição ou em sessões curtas em que escolhes quantos itens queres estudar.',
+          'Estudas a matéria organizada no mapa, lição a lição ou em sessões em que escolhes quantos itens queres estudar.',
           'Com a Agenda, as sessões encaixam no teu horário, à volta das aulas e dos testes.',
         ],
       },
@@ -342,6 +368,14 @@ export const pages = [
         title: 'Perguntas frequentes',
         items: [
           { q: 'O que é a MicroGrind?', a: DEFINITION.pt },
+          {
+            q: 'A MicroGrind serve para estudar a fundo ou só para rever?',
+            a: 'Para as duas coisas. Para aprenderes a cadeira tens as lições, o tutor IA e as respostas escritas avaliadas pela IA. Para reveres tens os flashcards, os quizzes e os podcasts. O tamanho de cada sessão és tu que escolhes: dez minutos entre aulas ou uma tarde inteira de estudo.',
+          },
+          {
+            q: 'A MicroGrind tem tutor IA?',
+            a: 'Sim. Cada disciplina tem um tutor que responde a qualquer hora, a partir dos ficheiros que carregaste, e mostra o ficheiro e a página. Cada mensagem gasta créditos de IA.',
+          },
           WEB_FAQ.pt,
         ],
       },
@@ -356,7 +390,7 @@ export const pages = [
     enPath: '/en/subject-map/',
     title: 'Subject Map vs mind map: the difference | MicroGrind',
     description:
-      'MicroGrind\'s Subject Map turns your own document into chapters, topics and concepts. Not a mind map. Study it in short sessions. For any course.',
+      'MicroGrind\'s Subject Map turns your own document into chapters, lessons and concepts, so you study the whole subject. Not a mind map. For any course.',
     kicker: 'Subject Map',
     h1: 'Subject Map vs mind map',
     h1Negation: true,
@@ -388,7 +422,7 @@ export const pages = [
       { type: 'h2', text: 'Why structure beats a diagram for studying' },
       {
         type: 'p',
-        text: 'The Subject Map organises your material into topics and concepts for study. You work through it lesson by lesson, in any order, with a checkpoint for each chapter, or in short sessions where you choose how many items to study.',
+        text: 'The Subject Map organises your material into topics and concepts for study. You work through it lesson by lesson, in any order, with a checkpoint for each chapter, or in sessions where you choose how many items to study.',
       },
       { type: 'h2', text: 'Chapters when you want them, and changes to the map' },
       {
@@ -425,11 +459,11 @@ export const pages = [
     enPath: '/en/study-from-pdf/',
     title: 'Study from PDFs and notes — Subject Map first | MicroGrind',
     description:
-      'Upload your PDFs, notes or slides. MicroGrind builds a Subject Map first, then lessons and short study sessions. Not just PDF-to-flashcards. For any course.',
+      'Upload your PDFs, notes or slides. MicroGrind builds a Subject Map first, then lessons, flashcards and questions. Not just PDF-to-flashcards. For any course.',
     kicker: 'PDFs and notes',
     h1: 'Study from your PDFs — map first, then study.',
     lede:
-      'MicroGrind doesn\'t just turn a PDF into flashcards. It first builds a Subject Map of the document, then creates lessons and short study sessions from that map.',
+      'MicroGrind doesn\'t just turn a PDF into flashcards. It first builds a Subject Map of the document, then creates the lessons, flashcards and questions you study the whole subject with.',
     blocks: [
       { type: 'h2', text: 'Why jumping from a PDF to questions falls short' },
       {
@@ -443,7 +477,9 @@ export const pages = [
           'Upload a PDF, a Word file, text or a photo of your notes.',
           'See your Subject Map.',
           'Study the material organised in your Subject Map, lesson by lesson.',
-          'Or do a short session: choose how many items to study.',
+          'Ask the AI tutor, which answers from your document.',
+          'Practise with questions and flashcards: choose how many items to study.',
+          'Test yourself with a mock exam.',
         ],
       },
       { type: 'h2', text: 'Built from your document' },
@@ -463,7 +499,7 @@ export const pages = [
     enPath: '/en/about/',
     title: 'About MicroGrind | MicroGrind',
     description:
-      'MicroGrind is a study app that builds a Subject Map from your notes, textbook or slides and turns it into lessons and short sessions. For any course.',
+      'MicroGrind is an AI study app for higher education: it organises your subject into lessons, with an AI tutor, flashcards, podcasts and mock exams.',
     kicker: 'About',
     h1: 'About MicroGrind',
     lede: DEFINITION.en,
@@ -471,7 +507,19 @@ export const pages = [
       { type: 'h2', text: 'What it is' },
       {
         type: 'p',
-        text: 'MicroGrind builds a Subject Map from the materials you already study with, then organises the work into short sessions. Short sessions. Real progress.',
+        text: 'MicroGrind takes you all the way to the exam, from the materials you already study with. It organises the subject into chapters and lessons, explains what didn’t click, asks you questions and shows you where you still slip up.',
+      },
+      { type: 'h2', text: 'For studying in depth, not just revising' },
+      {
+        type: 'list',
+        ordered: false,
+        items: [
+          [{ href: '/en/ai-tutor/', text: 'AI Tutor' }, { text: ': answers from your own files and shows its references, with the file and page.' }],
+          [{ strong: true, text: 'Written answers' }, { text: ': the AI assesses what you write, not just multiple choice.' }],
+          [{ href: '/en/flashcards/', text: 'Flashcards with spaced repetition' }, { text: ': hard cards come back sooner and easy ones later.' }],
+          [{ strong: true, text: 'Weak points' }, { text: ': what you miss most is kept in one place, with questions to practise it.' }],
+          [{ href: '/en/mock-exams/', text: 'Mock exams' }, { text: ': against the clock, with results by chapter. On paid plans, the AI also marks written questions.' }],
+        ],
       },
       { type: 'h2', text: 'Who it is for' },
       {
@@ -485,7 +533,7 @@ export const pages = [
         items: [
           'Upload the material: PDF, Word, text or photos of your notes, course pack, textbook or slides.',
           'See the Subject Map: topics, concepts, definitions and relations.',
-          'Study the material organised in your Subject Map, lesson by lesson or in short sessions where you choose how many items to study.',
+          'Study the material organised in your Subject Map, lesson by lesson or in sessions where you choose how many items to study.',
           'With the Agenda, sessions fit around your timetable, your classes and your tests.',
         ],
       },
@@ -504,13 +552,21 @@ export const pages = [
         title: 'Common questions',
         items: [
           { q: 'What is MicroGrind?', a: DEFINITION.en },
+          {
+            q: 'Is MicroGrind for studying in depth or just for revising?',
+            a: 'Both. To learn the subject you have lessons, the AI tutor and written answers assessed by AI. To revise you have flashcards, quizzes and podcasts. You choose the size of each session: ten minutes between classes or a whole afternoon of study.',
+          },
+          {
+            q: 'Does MicroGrind have an AI tutor?',
+            a: 'Yes. Each subject has a tutor that answers at any hour, from the files you uploaded, and shows the file and page. Each message uses AI credits.',
+          },
           WEB_FAQ.en,
         ],
       },
       { type: 'cta', href: WEB_APP, label: 'Start at microgrind.app' },
     ],
   },
-].concat(installPages, pricingPages, comparePages);
+].concat(featurePages({ webApp: WEB_APP, filesFaq: FILES_FAQ }), installPages, pricingPages, comparePages);
 
 const CHROME_COURSES = {
   pt: 'Do CTeSP ao doutoramento, em qualquer curso.',
@@ -521,10 +577,13 @@ const CHROME_COURSES = {
 export const HOME = {
   pt: {
     description:
-      `App de estudo: monta o mapa da matéria da tua sebenta, manual ou slides. Lições, flashcards, quizzes, exames e tutor IA. 1 mês grátis, depois desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
+      `App de estudo com IA, da sebenta ao exame: lições, tutor IA, flashcards, podcasts e simulações de exame. 1 mês grátis, depois desde ${euros(cheapestMonthlyCents(), 'pt')}/mês.`,
     links: [
       { href: '/mapa-da-materia/', label: 'Mapa da matéria' },
       { href: '/estudar-sebenta/', label: 'Estudar a sebenta' },
+      { href: '/tutor-ia/', label: 'Tutor IA para a faculdade' },
+      { href: '/simulacao-de-exame/', label: 'Simulações de exame' },
+      { href: '/flashcards/', label: 'Flashcards da sebenta' },
       { href: '/sobre/', label: 'Sobre' },
       { href: '/planos/', label: 'Planos e preços' },
       { href: '/instalar/', label: 'Instalar a app' },
@@ -534,10 +593,13 @@ export const HOME = {
   },
   en: {
     description:
-      `Study app: builds a Subject Map from your notes, textbook or slides. Lessons, flashcards, quizzes, mock exams, AI tutor. 1 month free, then from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
+      `AI study app, from your notes to the exam: lessons, AI tutor, flashcards, podcasts and mock exams. 1 month free, then from ${euros(cheapestMonthlyCents(), 'en')}/month.`,
     links: [
       { href: '/en/subject-map/', label: 'Subject Map' },
       { href: '/en/study-from-pdf/', label: 'Study from PDFs' },
+      { href: '/en/ai-tutor/', label: 'AI tutor for university' },
+      { href: '/en/mock-exams/', label: 'Mock exams from your PDF' },
+      { href: '/en/flashcards/', label: 'Flashcards from your notes' },
       { href: '/en/about/', label: 'About' },
       { href: '/en/pricing/', label: 'Plans and pricing' },
       { href: '/en/install/', label: 'Install the app' },
@@ -555,8 +617,8 @@ export const CHROME = {
     langHreflang: 'en',
     langLang: 'en',
     open: 'Abrir na web',
-    slogan: 'Sessões curtas. Progresso real.',
-    blurb: 'App de estudo para qualquer curso.',
+    slogan: SLOGAN.pt,
+    blurb: 'App de estudo com IA para qualquer curso.',
     courses: CHROME_COURSES.pt,
     contact: 'Contacto',
     privacyHref: '/privacidade/',
@@ -573,8 +635,8 @@ export const CHROME = {
     langHreflang: 'pt-PT',
     langLang: 'pt-PT',
     open: 'Open on the web',
-    slogan: 'Short sessions. Real progress.',
-    blurb: 'Built for any course.',
+    slogan: SLOGAN.en,
+    blurb: 'AI study app for any course.',
     courses: CHROME_COURSES.en,
     contact: 'Contact',
     privacyHref: '/en/privacy/',

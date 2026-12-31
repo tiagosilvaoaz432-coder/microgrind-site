@@ -52,6 +52,7 @@ export const penal = {
   faqs: [
     { q: 'Quanto tempo preciso para estudar Direito Penal?', a: 'Para a parte geral, conta com cerca de 4 semanas de estudo regular, com hipóteses práticas desde o início. Se a cadeira incluir a parte especial (crimes em espécie), acrescenta 1 a 2 semanas.' },
     { q: 'Como resolver uma hipótese prática de Direito Penal?', a: 'Identifica cada agente e cada facto, e para cada um percorre os degraus por ordem: ação, tipicidade (objetiva e subjetiva), ilicitude, culpa e punibilidade. Em cada degrau, cita o artigo e aplica os requisitos aos factos.' },
+    { q: 'A MicroGrind cria casos práticos de Direito Penal?', a: 'Sim, nas simulações de exame com IA dos planos pagos. Carregas a sebenta, pedes casos práticos e a app cria hipóteses com perguntas de desenvolvimento, a partir do teu material. A IA corrige o que escreves, com pontos por cada elemento e a explicação do que faltou. Se carregares um exame do professor, em PDF ou Word, a simulação segue os grupos e as cotações dele. Confirma sempre os artigos no Código.' },
     { q: 'Que livros devo usar?', a: 'Os manuais indicados pelo regente da tua cadeira. Usa-os em conjunto com o Código Penal anotado e com os exames dos anos anteriores da tua faculdade.' },
   ],
 };
@@ -104,6 +105,7 @@ export const constitucional = {
   faqs: [
     { q: 'Por onde começo a estudar Direito Constitucional?', a: 'Pelos princípios fundamentais e pelos direitos fundamentais (arts. 1.º a 23.º da CRP). Dão o vocabulário e a lógica que depois usas na organização do poder político e na fiscalização.' },
     { q: 'É preciso decorar a Constituição?', a: 'Não toda. Mas deves saber localizar rapidamente os artigos centrais (18.º, 19.º, 164.º, 165.º, 277.º a 283.º) e conhecer as palavras exatas das normas que mais caem.' },
+    { q: 'A MicroGrind cria casos práticos de Direito Constitucional?', a: 'Sim, nas simulações de exame com IA dos planos pagos. Carregas a sebenta, pedes casos práticos e a app cria hipóteses com perguntas de desenvolvimento, a partir do teu material. A IA corrige o que escreves, com pontos por cada elemento e a explicação do que faltou. Se carregares um exame do professor, em PDF ou Word, a simulação segue os grupos e as cotações dele. Confirma sempre os artigos na Constituição.' },
     { q: 'Como estudar a fiscalização da constitucionalidade?', a: 'Com uma tabela por tipo de fiscalização: quem pede, sobre que atos, em que prazo, quem decide e com que efeitos. Depois treina com casos práticos.' },
   ],
 };
@@ -157,6 +159,7 @@ export const civil = {
   faqs: [
     { q: 'Teoria Geral do Direito Civil é difícil?', a: 'É uma cadeira extensa e muito conceptual, mas lógica. Com tabelas comparativas e treino de hipóteses desde cedo, torna-se muito mais previsível.' },
     { q: 'Que artigos do Código Civil devo dominar?', a: 'Os da personalidade e capacidade (66.º e seguintes, 122.º e seguintes), do negócio jurídico (217.º a 294.º) e da prescrição e caducidade (296.º a 333.º).' },
+    { q: 'A MicroGrind cria casos práticos de Direito Civil?', a: 'Sim, nas simulações de exame com IA dos planos pagos. Carregas a sebenta, pedes casos práticos e a app cria hipóteses com perguntas de desenvolvimento, a partir do teu material. A IA corrige o que escreves, com pontos por cada elemento e a explicação do que faltou. Se carregares um exame do professor, em PDF ou Word, a simulação segue os grupos e as cotações dele. Confirma sempre os artigos no Código.' },
     { q: 'Como estudar os vícios da vontade?', a: 'Para cada vício, fixa a definição, os requisitos e a consequência. Depois resolve casos em que tens de escolher entre vícios parecidos.' },
   ],
 };

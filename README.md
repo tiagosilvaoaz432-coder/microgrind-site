@@ -6,6 +6,7 @@ Fontes das páginas públicas de https://microgrind.app (PT-PT e inglês). Não 
 
 - `marketing/` — gerador do site (Node.js, sem dependências): conteúdo, render, CSS/JS e o teste.
   - `marketing/study/` — guias gratuitos **Como estudar X** (`/estudar/…`), cada um com o seu mini-teste (`quiz`: perguntas ou flashcards; `marketing/quiz.mjs` coloca a resposta certa).
+  - `marketing/feature-pages.mjs` — uma página por ferramenta que os alunos procuram: `/tutor-ia/`, `/simulacao-de-exame/` e `/flashcards/` (e `/en/ai-tutor/`, `/en/mock-exams/`, `/en/flashcards/`). O cabeçalho do ficheiro diz o que a app faz hoje e o que não se pode prometer.
   - `marketing/study/general.mjs` — guias gerais em português (`/estudar/exames-da-faculdade/`, `/estudar/sebenta-de-200-paginas/`, `/estudar/apps-para-estudar/`), para as perguntas que os alunos fazem ao Google e aos assistentes de IA. Abrem com a resposta curta e não têm mini-teste; `marketing/general-page.mjs` desenha-os. Os números da app vêm de `plans.mjs`; o que dizem das outras apps foi lido nas páginas oficiais a 29/12/2026.
   - `marketing/study-en/` — versões em inglês (`/en/study/…`) dos guias que não são específicos de Portugal. Cada uma tem `ptSlug`, que a liga ao guia português (hreflang e botão de língua).
   - As páginas **Praticar** (`/praticar/…`, `/en/practice/…`) foram retiradas a 12/12/2026: os mini-testes passaram para os guias e os endereços antigos redirecionam (301) para o guia da mesma disciplina ou para `/estudar/` (`RETIRED_PRACTICE` em `marketing/render.mjs`).
