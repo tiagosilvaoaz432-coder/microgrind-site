@@ -17,7 +17,7 @@
  * ao dia de exame.» («Da sebenta ao exame.» lasted a day), and no page says «sessões curtas» any more, the Agenda included.
  * On its own the slogan has its comma; inside a sentence it goes without it («… do primeiro dia ao dia de exame»).
  */
-import { PODCAST_MINUTES } from '../lib/app-limits.mjs';
+import { PLAN_CREDITS, PODCAST_MINUTES } from '../lib/app-limits.mjs';
 import { compareLinks, comparePages, comparePair } from './compare.mjs';
 import { FEATURE_PAIRS, featurePages } from './feature-pages.mjs';
 import { cheapestMonthlyCents, euros, pricingPages, pricingPair } from './plans.mjs';
@@ -211,6 +211,25 @@ const installPages = [
   },
 ];
 
+const thousands = (n, sep) => String(n).replace(/(\d)(\d{3})$/, `$1${sep}$2`);
+
+/**
+ * Hero of the page the ads open: its first button opens the app (most visitors come to try it, not to install it),
+ * and the line under it says what is asked and when. Since 31/12/2026 the account needs no card; the AI does.
+ * `compact`: the button has to be above the cookie banner on a phone and on a computer, so no kicker and a short lede.
+ */
+const START = {
+  pt: {
+    compact: true,
+    primary: 'Começar com a minha sebenta',
+    note: `Crias conta sem cartão. Para usar a IA, começas o mês grátis, com ${thousands(PLAN_CREDITS.free, '\u202f')} créditos: escolhes um plano, registas um cartão e só pagas se não cancelares antes do fim.`,
+  },
+  en: {
+    primary: 'Start with my notes',
+    note: `Create an account without a card. To use the AI, start the free month, with ${thousands(PLAN_CREDITS.free, ',')} credits: you choose a plan, add a card and only pay if you do not cancel before it ends.`,
+  },
+};
+
 export const pages = [
   {
     id: 'mapa',
@@ -223,9 +242,11 @@ export const pages = [
       'O mapa da matéria da MicroGrind organiza a tua sebenta em capítulos, lições e conceitos, para estudares a cadeira inteira. Não é um mapa mental.',
     kicker: 'Mapa da matéria',
     h1: 'O mapa da matéria',
-    lede: DEFINITION.pt,
+    lede: 'Carrega a tua sebenta e estuda a cadeira inteira, em capítulos e lições.',
+    start: START.pt,
     blocks: [
       { type: 'h2', text: 'O que é' },
+      { type: 'p', text: DEFINITION.pt },
       {
         type: 'p',
         text: 'O mapa da matéria é a estrutura da tua disciplina: tópicos, conceitos, definições e relações, organizada a partir dos teus apontamentos, do manual, da sebenta ou dos slides. O mapa organiza a matéria em capítulos e lições. Quando inicias uma sessão de estudo, escolhes quantos itens queres estudar.',
@@ -398,6 +419,7 @@ export const pages = [
     lede:
       'A Subject Map is a structured representation of a course — topics, concepts, definitions and relations — built from your document. A mind map is a free-form visual diagram. MicroGrind builds Subject Maps, not mind maps.',
     ledeNegation: true,
+    start: START.en,
     blocks: [
       { type: 'h2', text: 'What is a Subject Map?' },
       {

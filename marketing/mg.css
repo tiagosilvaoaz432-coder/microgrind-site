@@ -764,6 +764,11 @@ body:not(.mg-home) main { position: relative; }
 .ph .lede { margin-top: 22px; max-width: 40em; color: var(--ink-2); font-size: 1.1rem; line-height: 1.62; }
 .ph .updated { margin-top: 16px; color: var(--ink-3); font-family: var(--mono); font-size: 0.8rem; }
 .ph .hero-actions { margin-top: 30px; }
+.ph-note { margin-top: 16px; max-width: 40em; color: var(--ink-3); font-size: 0.92rem; line-height: 1.55; }
+.ph.is-compact .ph-grid { align-items: start; }
+.ph.is-compact .lede { margin-top: 16px; }
+.ph.is-compact .hero-actions { margin-top: 22px; }
+@media (min-width: 981px) { .ph.is-compact .ph-copy { padding-top: 32px; } }
 .ph-visual { display: grid; justify-items: center; }
 .ph-app { width: min(100%, 340px); }
 .ph-app-screen { padding: 18px 14px 6px; border-radius: 32px; background: #0b0f17; border: 8px solid #1b2230; box-shadow: 0 50px 100px -40px rgba(15, 50, 140, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); transform: rotate(-2deg); }
@@ -840,6 +845,22 @@ body:not(.mg-home) main { position: relative; }
 .mg-cookie-choice:has(input:checked) { border-color: var(--blue); background: rgba(59, 130, 246, 0.15); }
 .mg-cookie-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
 .mg-cookies-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+/* On a phone or a short window the banner stays low, so the page's first button is not under it. The three answers keep
+   the same size and stay on one line. */
+@media (max-width: 560px), (max-height: 800px) {
+  .mg-cookies { gap: 10px; padding: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .mg-cookies p { font-size: 0.8rem; line-height: 1.4; }
+  .mg-cookie-choice { font-size: 0.82rem; }
+  .mg-cookies-actions { gap: 6px; }
+  .mg-cookies-actions .btn { flex: 1 1 auto; width: auto; min-height: 40px; padding: 0 8px; font-size: 0.82rem; white-space: nowrap; }
+}
+@media (max-width: 560px) { .mg-cookies { left: 10px; width: calc(100% - 20px); } }
+/* A small laptop: a low, wide strip, with the text on the left and the choices and answers on the right. */
+@media (min-width: 900px) and (max-height: 800px) {
+  .mg-cookies { grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 20px; width: min(860px, calc(100% - 32px)); }
+  .mg-cookies p { grid-row: 1 / 3; align-self: center; }
+  .mg-cookies-choices { justify-content: flex-end; }
+}
 .mg-link-button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .pg-body .legal-wide .legal-inner { max-width: 1040px; }
 .compare-hub table { min-width: 48rem; }
@@ -869,6 +890,16 @@ body:not(.mg-home) main { position: relative; }
 .pg-body:has(> .pg-toc[hidden]) .legal-inner { max-width: 1040px; margin-inline: auto; }
 
 /* ---------- Responsive ---------- */
+
+/* First visit: the cookie banner takes the bottom of the screen, so the home page's first button has to end above it. */
+.mg-hero .hero-actions { margin-top: 26px; }
+.mg-hero-modes { margin-top: 24px; }
+.mg-hero .lede { margin-top: 16px; }
+@media (max-width: 1080px), (max-height: 860px) {
+  .mg-hero-copy .mg-pill { display: none; }
+  .mg-hero { padding-top: calc(var(--header) + 40px); }
+}
+@media (min-width: 1081px) { .mg-hero-grid { align-items: start; } }
 
 @media (max-width: 1080px) {
   .mg-nav { display: none; }
@@ -911,7 +942,9 @@ body:not(.mg-home) main { position: relative; }
   .mg-header-inner { padding-left: 10px; }
   .mg-actions .btn-sm { padding: 0 14px; }
   .mg-actions .lang { display: none; }
-  .mg-hero { padding-top: calc(var(--header) + 40px); }
+  .mg-hero { padding-top: calc(var(--header) + 14px); }
+  .mg-hero .hero-actions { margin-top: 18px; }
+  .h1-brand { margin-bottom: 12px; }
   .mg-h1 { font-size: clamp(2.5rem, 11.5vw, 3.4rem); }
   .h1-b { white-space: normal; }
   .hero-actions .btn { width: 100%; }

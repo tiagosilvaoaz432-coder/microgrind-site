@@ -515,8 +515,8 @@ try {
   assert.doesNotMatch(homePt, /Battles|[a-z ]battle[ !.]|>Streak<|Locked In|Mini-lição/);
   // Price: Free to start, paid from Plus on yearly billing.
   assert.doesNotMatch(`${homePt}${homeEn}`, /Tudo por 4 €|4 € por mês|All for €4|€4 a month/);
-  assert.match(homePt, /os planos pagos começam em 4,59\u00a0€\/mês/);
-  assert.match(homeEn, /paid plans start at €4\.59\/month/);
+  assert.match(homePt, /Os planos pagos começam em 4,59\u00a0€\/mês/);
+  assert.match(homeEn, /Paid plans start at €4\.59\/month/);
 
   assert.equal(existsSync(join(out, 'direito', 'index.html')), false);
   assert.equal(existsSync(join(out, 'en', 'law', 'index.html')), false);
@@ -526,6 +526,27 @@ try {
   assert.match(subject, /syllabus/);
   assert.match(subject, /<table>/);
   assert.match(subject, /What is a mind map\?/);
+
+  // The page the ads open: the first button of the hero opens the app, and what the free month asks is said under it.
+  for (const [rel, primary, asks] of [
+    ['mapa-da-materia/index.html', 'Começar com a minha sebenta', /Crias conta sem cartão\. Para usar a IA, começas o mês grátis, com 1\u202f000 créditos: escolhes um plano, registas um cartão/],
+    ['en/subject-map/index.html', 'Start with my notes', /Create an account without a card\. To use the AI, start the free month, with 1,000 credits: you choose a plan, add a card/],
+  ]) {
+    const hero = read(rel).match(/<header class="ph[\s\S]*?<\/header>/)[0];
+    const firstAction = hero.match(/<div class="hero-actions"[^>]*><(?:a|button)[\s\S]*?<\/(?:a|button)>/)[0];
+    assert.match(firstAction, /<a class="btn" href="https:\/\/microgrind\.app\/app\/"/, rel);
+    assert.ok(firstAction.includes(primary), rel);
+    assert.doesNotMatch(hero, /js-install/, rel);
+    assert.match(hero, asks, rel);
+  }
+  assert.match(read('sobre/index.html').match(/<header class="ph[\s\S]*?<\/header>/)[0], /js-install/, 'the other pages keep their button');
+
+  // Home: the first button comes right after the heading, before the text (the cookie banner covered it under the text).
+  for (const html of [homePt, homeEn]) {
+    const copy = html.slice(html.indexOf('<div class="mg-hero-copy">'), html.indexOf('<div class="mg-hero-visual"'));
+    assert.match(copy, /<\/h1>\s*<div class="hero-actions"[^>]*>\s*<a class="btn btn-lg btn-shine" href="https:\/\/microgrind\.app\/app\/"/);
+    assert.ok(copy.indexOf('class="hero-actions"') < copy.indexOf('class="lede"'));
+  }
 
   const mapa = read('mapa-da-materia/index.html');
   assert.match(mapa, /O mapa da matéria não é um mapa mental/);
