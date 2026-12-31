@@ -209,35 +209,36 @@ export const COOKIES = {
   pt: {
     footer: 'Cookies',
     label: 'Cookies',
-    text: 'Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres.',
+    text: 'Usamos cookies para estatísticas (Google) e para medir os nossos anúncios no ChatGPT. Só se aceitares.',
     policy: 'Política de privacidade',
     analytics: 'Estatística',
     ads: 'Publicidade',
-    accept: 'Aceitar tudo',
+    accept: 'Aceitar',
     save: 'Guardar',
-    decline: 'Recusar tudo',
+    decline: 'Recusar',
   },
   en: {
     footer: 'Cookies',
     label: 'Cookies',
-    text: 'We use Google Analytics to understand how the site and the app are used (“Statistics”) and the ChatGPT ads pixel to measure our ads (“Advertising”). They are only turned on if you choose them. You can change your choice at any time.',
+    text: 'We use cookies for statistics (Google) and to measure our ads in ChatGPT. Only if you accept.',
     policy: 'Privacy policy',
     analytics: 'Statistics',
     ads: 'Advertising',
-    accept: 'Accept all',
+    accept: 'Accept',
     save: 'Save',
-    decline: 'Decline all',
+    decline: 'Decline',
   },
 };
 
 /**
  * Cookie consent banner. mg.js shows it while either choice is missing and the footer button reopens it.
- * The two boxes start unticked; mg.js ticks the ones already allowed when it reopens.
+ * A first visit sees only Recusar and Aceitar, for both (the owner, 31/12/2026). From the footer it opens with one box
+ * for each choice and Guardar instead of Aceitar; mg.js ticks the ones already allowed.
  */
 export function renderCookieBanner(locale) {
   const t = COOKIES[locale];
   const policy = CHROME[locale].privacyHref;
   const box = (category, label) =>
     `<label class="mg-cookie-choice"><input type="checkbox" data-cookie-category="${category}"><span>${esc(label)}</span></label>`;
-  return `<section class="mg-cookies" data-cookies role="region" aria-label="${esc(t.label)}" hidden><p>${esc(t.text)} <a href="${policy}">${esc(t.policy)}</a></p><div class="mg-cookies-choices">${box('analytics', t.analytics)}${box('ads', t.ads)}</div><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">${esc(t.decline)}</button><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="save">${esc(t.save)}</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">${esc(t.accept)}</button></div></section>`;
+  return `<section class="mg-cookies" data-cookies role="region" aria-label="${esc(t.label)}" hidden><p>${esc(t.text)} <a href="${policy}">${esc(t.policy)}</a></p><div class="mg-cookies-choices" data-cookie-preferences hidden>${box('analytics', t.analytics)}${box('ads', t.ads)}</div><div class="mg-cookies-actions"><button type="button" class="btn btn-sm btn-ghost" data-cookie-choice="denied">${esc(t.decline)}</button><button type="button" class="btn btn-sm" data-cookie-choice="save" data-cookie-preferences hidden>${esc(t.save)}</button><button type="button" class="btn btn-sm" data-cookie-choice="granted">${esc(t.accept)}</button></div></section>`;
 }
