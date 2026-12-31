@@ -16,8 +16,8 @@
  * Keep this text in line with what the site actually does.
  */
 const UPDATED = {
-  pt: '<p class="updated">Atualizado a <time datetime="2026-12-24">24 de dezembro de 2026</time>.</p>',
-  en: '<p class="updated">Last updated <time datetime="2026-12-24">24 December 2026</time>.</p>',
+  pt: '<p class="updated">Atualizado a <time datetime="2026-12-31">31 de dezembro de 2026</time>.</p>',
+  en: '<p class="updated">Last updated <time datetime="2026-12-31">31 December 2026</time>.</p>',
 };
 
 const mail = { href: 'mailto:ola@microgrind.app', text: 'ola@microgrind.app' };
@@ -57,7 +57,7 @@ export const legalPages = [
       { type: 'p', parts: [{ text: 'O que a app guarda depois de criares conta (conta, materiais, Agenda, tutor, pagamentos e o resto) está na ' }, appPrivacy.pt, { text: '.' }] },
       {
         type: 'p',
-        text: 'O aviso de cookies tem duas escolhas separadas, «Estatística» e «Publicidade». Nenhuma vem marcada: só as ativamos se as escolheres.',
+        text: 'O aviso de cookies tem «Aceitar» e «Recusar». «Aceitar» ativa as duas escolhas, «Estatística» e «Publicidade»; «Recusar» não ativa nenhuma. Também podes permitir só uma delas, em «Cookies», no rodapé do site.',
       },
       {
         type: 'p',
@@ -89,7 +89,7 @@ export const legalPages = [
       },
       { type: 'p', text: 'Podes mudar as tuas escolhas a qualquer momento em «Cookies», no rodapé do site, ou em Definições → Preferências de cookies, na app web. Se retirares «Estatística», apagamos os cookies de análise que existam e a origem da visita guardada no separador. Se retirares «Publicidade», apagamos os cookies do pixel. Se retirares uma escolha cujo script já estava a funcionar, a página volta a carregar para o parar.' },
       { type: 'h2', text: 'Base legal, Google e OpenAI' },
-      { type: 'p', text: 'Usamos o Google Analytics e o pixel de anúncios com base no teu consentimento, dado em separado para cada um (artigo 6.º, n.º 1, alínea a) do RGPD). Podes retirá-lo quando quiseres, sem afetar o que foi feito antes.' },
+      { type: 'p', text: 'Usamos o Google Analytics e o pixel de anúncios com base no teu consentimento (artigo 6.º, n.º 1, alínea a) do RGPD), que podes dar só para um deles. Podes retirá-lo quando quiseres, sem afetar o que foi feito antes.' },
       {
         type: 'p',
         parts: [
@@ -141,7 +141,7 @@ export const legalPages = [
       { type: 'p', parts: [{ text: 'What the app keeps once you create an account (account, materials, Agenda, tutor, payments and the rest) is in the ' }, appPrivacy.en, { text: '.' }] },
       {
         type: 'p',
-        text: 'The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.',
+        text: 'The cookie notice has “Accept” and “Decline”. “Accept” turns on both choices, “Statistics” and “Advertising”; “Decline” turns on neither. You can also allow only one of them, under “Cookies” in the site footer.',
       },
       {
         type: 'p',
@@ -173,7 +173,7 @@ export const legalPages = [
       },
       { type: 'p', text: 'You can change your choices at any time under “Cookies” in the site footer, or in Settings → Cookie preferences in the web app. If you withdraw “Statistics”, we delete any analytics cookies already set and the visit source kept in the tab. If you withdraw “Advertising”, we delete the pixel’s cookies. If you withdraw a choice whose script was already running, the page reloads to stop it.' },
       { type: 'h2', text: 'Legal basis, Google and OpenAI' },
-      { type: 'p', text: 'We use Google Analytics and the ad pixel based on your consent, given separately for each (Article 6(1)(a) GDPR). You can withdraw it whenever you like, without affecting what happened before.' },
+      { type: 'p', text: 'We use Google Analytics and the ad pixel based on your consent (Article 6(1)(a) GDPR), which you can give for only one of them. You can withdraw it whenever you like, without affecting what happened before.' },
       {
         type: 'p',
         parts: [

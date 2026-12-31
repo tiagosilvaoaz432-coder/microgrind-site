@@ -960,7 +960,7 @@ try {
       'pt-PT',
       // Auditoria da app LEG-03 (decisão D36): «Estatística» and «Publicidade» are separate choices.
       [
-        'O aviso de cookies tem duas escolhas separadas, «Estatística» e «Publicidade». Nenhuma vem marcada: só as ativamos se as escolheres.',
+        'O aviso de cookies tem «Aceitar» e «Recusar». «Aceitar» ativa as duas escolhas, «Estatística» e «Publicidade»; «Recusar» não ativa nenhuma. Também podes permitir só uma delas, em «Cookies», no rodapé do site.',
         'Os cookies _ga e _ga_* só são criados depois de escolheres «Estatística».',
         '<strong>Necessários.</strong> Guardamos no teu browser as tuas escolhas sobre cookies (mg-consent e mg-consent-ads) e se fechaste o aviso para instalar a app. Contamos visitas por dia e por origem (por exemplo chatgpt), sem cookies, sem identificadores e sem o endereço IP; para não contar a mesma página duas vezes, o separador guarda a hora a que ela abriu. Nada disto te identifica e não precisa de consentimento.',
         'Com a mesma escolha, guardamos no separador a origem da visita',
@@ -970,18 +970,18 @@ try {
         'Cria dois cookies: __oppref,',
         'Se retirares «Publicidade», apagamos os cookies do pixel.',
         'ou em Definições → Preferências de cookies, na app web.',
-        'dado em separado para cada um',
+        'que podes dar só para um deles',
         // LEG-02: the controller by name; the tax number and the address are one click away, in the app's Terms.
         'O responsável pelo tratamento dos dados deste site é Tiago Berthault Silva, que presta o serviço MicroGrind.',
         'O NIF e a morada estão nos <a href="/app/legal/terms">Termos da app</a>.',
-        '<time datetime="2026-12-24">24 de dezembro de 2026</time>',
+        '<time datetime="2026-12-31">31 de dezembro de 2026</time>',
       ],
     ],
     [
       'en/privacy/index.html',
       'en',
       [
-        'The cookie notice has two separate choices, “Statistics” and “Advertising”. Neither is ticked for you: we only turn them on if you choose them.',
+        'The cookie notice has “Accept” and “Decline”. “Accept” turns on both choices, “Statistics” and “Advertising”; “Decline” turns on neither. You can also allow only one of them, under “Cookies” in the site footer.',
         'The _ga and _ga_* cookies are only set after you choose “Statistics”.',
         '<strong>Necessary.</strong> We store your cookie choices (mg-consent and mg-consent-ads) and whether you closed the install prompt in your browser. We count visits per day and per source (for example chatgpt), with no cookies, no identifiers and no IP address; so the same page is not counted twice, the tab keeps the time it opened. None of this identifies you and it needs no consent.',
         'With the same choice, the tab keeps where the visit came from',
@@ -990,10 +990,10 @@ try {
         'It sets two cookies: __oppref,',
         'If you withdraw “Advertising”, we delete the pixel’s cookies.',
         'or in Settings → Cookie preferences in the web app.',
-        'given separately for each',
+        'which you can give for only one of them',
         'The controller for the data processed on this website is Tiago Berthault Silva, who provides the MicroGrind service.',
         'The tax number and the address are in the <a href="/app/legal/terms">app’s Terms</a>.',
-        '<time datetime="2026-12-24">24 December 2026</time>',
+        '<time datetime="2026-12-31">31 December 2026</time>',
       ],
     ],
   ]) {
@@ -1029,7 +1029,10 @@ try {
     assert.match(html, /data-cookies[^>]*hidden/);
     assert.match(html, /data-cookie-choice="granted"/);
     assert.match(html, /data-cookie-choice="denied"/);
-    assert.match(html, /data-cookie-choice="save"/);
+    // A first visit sees only Recusar and Aceitar; the boxes and Guardar come from «Cookies» in the footer.
+    assert.match(html, /data-cookie-choice="save" data-cookie-preferences hidden>/);
+    assert.match(html, /<div class="mg-cookies-choices" data-cookie-preferences hidden>/);
+    assert.equal((html.match(/data-cookie-choice="[a-z]+">/g) ?? []).length, 2, 'only two buttons on a first visit');
     assert.match(html, /<input type="checkbox" data-cookie-category="analytics">/, 'the «Estatística» box starts unticked');
     assert.match(html, /<input type="checkbox" data-cookie-category="ads">/, 'the «Publicidade» box starts unticked');
     assert.doesNotMatch(html, /data-cookie-category="[^"]*" checked/, 'nothing is ticked for the visitor');
@@ -1047,8 +1050,8 @@ try {
   assert.match(runtime, /if \(!ads\) clearCookies\(ADS_COOKIES\)/, 'refusing «Publicidade» deletes the pixel cookies');
 
   // Cookie banner: GA4 («Estatística») and the ChatGPT ads pixel («Publicidade»), each only when chosen.
-  assert.equal(COOKIES.pt.text, 'Usamos o Google Analytics para perceber como o site e a app são usados («Estatística») e o pixel dos anúncios no ChatGPT para medir os nossos anúncios («Publicidade»). Só os ativamos se os escolheres. Podes mudar a escolha quando quiseres.');
-  assert.equal(COOKIES.en.text, 'We use Google Analytics to understand how the site and the app are used (“Statistics”) and the ChatGPT ads pixel to measure our ads (“Advertising”). They are only turned on if you choose them. You can change your choice at any time.');
+  assert.equal(COOKIES.pt.text, 'Usamos cookies para estatísticas (Google) e para medir os nossos anúncios no ChatGPT. Só se aceitares.');
+  assert.equal(COOKIES.en.text, 'We use cookies for statistics (Google) and to measure our ads in ChatGPT. Only if you accept.');
   for (const [html, locale] of [[homePt, 'pt'], [homeEn, 'en'], [read('mapa-da-materia/index.html'), 'pt'], [read('en/subject-map/index.html'), 'en']]) {
     assert.ok(html.includes(`<p>${COOKIES[locale].text} <a href=`), `${locale} cookie banner text`);
     for (const field of ['analytics', 'ads', 'accept', 'save', 'decline']) {

@@ -805,8 +805,11 @@
   function tickedCookieBox(category) {
     return cookieBoxes().some(function (input) { return input.getAttribute('data-cookie-category') === category && input.checked; });
   }
-  function showCookies(open) {
+  // preferences: opened from the footer, with a box for each choice and Guardar instead of Aceitar.
+  function showCookies(open, preferences) {
     if (!cookieBox) return;
+    $$('[data-cookie-preferences]', cookieBox).forEach(function (part) { part.hidden = !preferences; });
+    $$('[data-cookie-choice="granted"]', cookieBox).forEach(function (button) { button.hidden = !!preferences; });
     cookieBox.hidden = !open;
     if (open) window.requestAnimationFrame(function () { cookieBox.classList.add('is-up'); });
     else cookieBox.classList.remove('is-up');
@@ -840,10 +843,10 @@
       });
     });
     $$('[data-cookie-open]').forEach(function (b) {
-      b.addEventListener('click', function () { tickCookieBoxes(readConsent()); showCookies(true); });
+      b.addEventListener('click', function () { tickCookieBoxes(readConsent()); showCookies(true, true); });
     });
     var consentNow = readConsent();
-    if (!consentNow.analytics || !consentNow.ads) { tickCookieBoxes(consentNow); showCookies(true); }
+    if (!consentNow.analytics || !consentNow.ads) showCookies(true);
   }
 
   /* ---------- Install guide, dialog and install bar ----------
