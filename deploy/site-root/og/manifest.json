@@ -1,212 +1,242 @@
 {
   "comparar": {
-    "hash": "d5c289a8da29",
+    "hash": "c51c05ffe26f",
     "kicker": "Comparar",
     "title": "Comparar apps de estudo"
   },
   "eliminar-conta": {
-    "hash": "ee22b579d9b8",
+    "hash": "64b19d581da0",
     "kicker": "Eliminar conta",
     "title": "Eliminar a conta MicroGrind"
   },
   "en": {
-    "hash": "dc1a88fd24cd",
-    "kicker": "Study app",
-    "title": "First, a map of your course material. Then, short sessions."
+    "hash": "ecd48ec22b27",
+    "kicker": "AI study app",
+    "title": "Study the whole subject, from your notes to the exam."
   },
   "en-about": {
-    "hash": "17e3541e72a3",
+    "hash": "7a38a1e3fd96",
     "kicker": "About",
     "title": "About MicroGrind"
   },
+  "en-ai-tutor": {
+    "hash": "5649204c6e81",
+    "kicker": "AI Tutor",
+    "title": "An AI tutor that knows your material"
+  },
   "en-compare": {
-    "hash": "4d8acbc988da",
+    "hash": "5d6135e11b42",
     "kicker": "Compare",
     "title": "Compare study apps"
   },
   "en-delete-account": {
-    "hash": "24a473ac7517",
+    "hash": "f95d594585e8",
     "kicker": "Delete account",
     "title": "Delete your MicroGrind account"
   },
+  "en-flashcards": {
+    "hash": "1c1b10e84447",
+    "kicker": "Flashcards",
+    "title": "Flashcards that come from your own notes"
+  },
   "en-install": {
-    "hash": "47c0765af24d",
+    "hash": "5e06a6914c2f",
     "kicker": "Install the app",
     "title": "Install MicroGrind on your phone"
   },
+  "en-mock-exams": {
+    "hash": "0ed7095dd115",
+    "kicker": "Mock exams",
+    "title": "Sit the exam before the exam"
+  },
   "en-pricing": {
-    "hash": "cee7cbf876d2",
+    "hash": "e06477c69581",
     "kicker": "Plans and pricing",
     "title": "Plans and pricing"
   },
   "en-privacy": {
-    "hash": "d1e487e71cc8",
+    "hash": "3ec9cecda314",
     "kicker": "Privacy",
     "title": "Privacy and cookie policy"
   },
   "en-study": {
-    "hash": "b27894253676",
+    "hash": "9f65280339d6",
     "kicker": "How to study",
     "title": "How to study your subject"
   },
   "en-study-anatomy": {
-    "hash": "5cbc57559bb7",
+    "hash": "7ee2be239933",
     "kicker": "How to study",
     "title": "How to study Anatomy"
   },
   "en-study-biochemistry": {
-    "hash": "f49ced8761a0",
+    "hash": "7367b6622035",
     "kicker": "How to study",
     "title": "How to study Biochemistry"
   },
   "en-study-calculus": {
-    "hash": "ea119b64385f",
+    "hash": "236c762e2218",
     "kicker": "How to study",
     "title": "How to study Calculus"
   },
   "en-study-economics": {
-    "hash": "3639fdedb661",
+    "hash": "98e2863c18bc",
     "kicker": "How to study",
     "title": "How to study Economics"
   },
   "en-study-from-pdf": {
-    "hash": "5d08a80addc4",
+    "hash": "316857a97ac8",
     "kicker": "PDFs and notes",
     "title": "Study from your PDFs — map first, then study."
   },
   "en-study-statistics": {
-    "hash": "cc24ee625f27",
+    "hash": "65fcef568b4b",
     "kicker": "How to study",
     "title": "How to study Statistics"
   },
   "en-subject-map": {
-    "hash": "c6fe46013fd6",
+    "hash": "cbef29ea88a0",
     "kicker": "Subject Map",
     "title": "Subject Map vs mind map"
   },
   "estudar": {
-    "hash": "d502e5f87ae7",
+    "hash": "86376e846784",
     "kicker": "Como estudar",
     "title": "Como estudar a tua disciplina"
   },
   "estudar-anatomia": {
-    "hash": "96503716234f",
+    "hash": "88b20918f8be",
     "kicker": "Como estudar",
     "title": "Como estudar Anatomia"
   },
   "estudar-apps-para-estudar": {
-    "hash": "f566eb8caaf2",
+    "hash": "bd1ff76e5e65",
     "kicker": "Como estudar",
     "title": "Apps para estudar na faculdade"
   },
   "estudar-biologia-geologia": {
-    "hash": "fb96cd132552",
+    "hash": "3196eb15f645",
     "kicker": "Como estudar",
     "title": "Como estudar Biologia e Geologia"
   },
   "estudar-bioquimica": {
-    "hash": "66b59a084ae9",
+    "hash": "3eff8511ecd9",
     "kicker": "Como estudar",
     "title": "Como estudar Bioquímica"
   },
   "estudar-calculo": {
-    "hash": "7b200d6eb0be",
+    "hash": "b43a02324c9a",
     "kicker": "Como estudar",
     "title": "Como estudar Cálculo"
   },
   "estudar-contabilidade": {
-    "hash": "b9a8055849dd",
+    "hash": "d0fc3f6b3fb0",
     "kicker": "Como estudar",
     "title": "Como estudar Contabilidade"
   },
   "estudar-direito-civil": {
-    "hash": "82b658b0abcd",
+    "hash": "ee13be720fc2",
     "kicker": "Como estudar",
     "title": "Como estudar Direito Civil"
   },
   "estudar-direito-constitucional": {
-    "hash": "9353345536cf",
+    "hash": "5a630b5f1f0f",
     "kicker": "Como estudar",
     "title": "Como estudar Direito Constitucional"
   },
   "estudar-direito-penal": {
-    "hash": "fee04e507704",
+    "hash": "8ca9215a8e18",
     "kicker": "Como estudar",
     "title": "Como estudar Direito Penal"
   },
   "estudar-economia": {
-    "hash": "1e6367ed794e",
+    "hash": "ed2bcc15af72",
     "kicker": "Como estudar",
     "title": "Como estudar Economia"
   },
   "estudar-estatistica": {
-    "hash": "536fa8e72486",
+    "hash": "d654c7327fd5",
     "kicker": "Como estudar",
     "title": "Como estudar Estatística"
   },
   "estudar-exames-da-faculdade": {
-    "hash": "3d8122f58c1e",
+    "hash": "147fba77f7b1",
     "kicker": "Como estudar",
     "title": "Como estudar para os exames da faculdade"
   },
   "estudar-fisica-quimica": {
-    "hash": "8c4658a4a044",
+    "hash": "e8f8935b713b",
     "kicker": "Como estudar",
     "title": "Como estudar Física e Química"
   },
   "estudar-historia": {
-    "hash": "a555c60d0fb4",
+    "hash": "5b650e15c9b9",
     "kicker": "Como estudar",
     "title": "Como estudar História"
   },
   "estudar-matematica": {
-    "hash": "3954c7376f2e",
+    "hash": "ae183011a25c",
     "kicker": "Como estudar",
     "title": "Como estudar Matemática"
   },
   "estudar-portugues": {
-    "hash": "47f16592685e",
+    "hash": "3a810df49b28",
     "kicker": "Como estudar",
     "title": "Como estudar Português"
   },
   "estudar-sebenta": {
-    "hash": "fe1b0ebb31fb",
+    "hash": "0144c25d3e20",
     "kicker": "Sebenta e PDF",
     "title": "Estudar a partir do PDF — primeiro o mapa, depois o estudo."
   },
   "estudar-sebenta-de-200-paginas": {
-    "hash": "67575de42974",
+    "hash": "cb56197a6e7d",
     "kicker": "Como estudar",
     "title": "Como estudar uma sebenta de 200 páginas"
   },
+  "flashcards": {
+    "hash": "2066193ef16f",
+    "kicker": "Flashcards",
+    "title": "Flashcards que saem da tua sebenta"
+  },
   "home": {
-    "hash": "f81926d66a72",
-    "kicker": "App de estudo",
-    "title": "Primeiro, o mapa da tua matéria. Depois, sessões curtas."
+    "hash": "a6fd36e28d0c",
+    "kicker": "App de estudo com IA",
+    "title": "Estuda a cadeira inteira, da sebenta ao exame."
   },
   "instalar": {
-    "hash": "5284a8b25a3e",
+    "hash": "21799f9bb9ef",
     "kicker": "Instalar a app",
     "title": "Instala a MicroGrind no telemóvel"
   },
   "mapa-da-materia": {
-    "hash": "21cedf5a2d8c",
+    "hash": "d94be19acd3e",
     "kicker": "Mapa da matéria",
     "title": "O mapa da matéria"
   },
   "planos": {
-    "hash": "be7b38a88999",
+    "hash": "0dfc2fd417db",
     "kicker": "Planos e preços",
     "title": "Planos e preços"
   },
   "privacidade": {
-    "hash": "3b574fa9dfa3",
+    "hash": "ce319825ce4a",
     "kicker": "Privacidade",
     "title": "Política de privacidade e cookies"
   },
+  "simulacao-de-exame": {
+    "hash": "eff1d664e36b",
+    "kicker": "Simulação de exame",
+    "title": "Faz o exame antes do exame"
+  },
   "sobre": {
-    "hash": "8d9c5fa449ca",
+    "hash": "e0262db30c06",
     "kicker": "Sobre",
     "title": "Sobre a MicroGrind"
+  },
+  "tutor-ia": {
+    "hash": "9f5ee76b2eb0",
+    "kicker": "Tutor IA",
+    "title": "Um tutor IA que conhece a tua matéria"
   }
 }

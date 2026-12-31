@@ -13,17 +13,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { renderAllPages } from '../marketing/build-seo-site.mjs';
-import { OG_DIR, OG_HEIGHT, OG_MANIFEST, OG_WIDTH, ogFile, ogText, ogTextHash, readOgManifest } from '../marketing/og.mjs';
+import { OG_DIR, OG_FOOT, OG_HEIGHT, OG_MANIFEST, OG_WIDTH, ogFile, ogText, ogTextHash, readOgManifest } from '../marketing/og.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Fonts as data URLs: a page loaded with setContent cannot read file:// URLs.
 const fontUrl = (name) => `data:font/woff2;base64,${readFileSync(join(ROOT, 'marketing', 'fonts', name)).toString('base64')}`;
 const logo = `data:image/png;base64,${readFileSync(join(ROOT, 'deploy', 'site-root', 'logo-mark.png')).toString('base64')}`;
-
-const FOOT = {
-  pt: 'Sessões curtas. Progresso real.',
-  en: 'Short sessions. Real progress.',
-};
 
 function esc(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -55,7 +50,7 @@ h1 { margin-top: 18px; max-width: 980px; font-family: 'Bricolage Grotesque', san
 <div class="brand"><img src="${logo}" alt="">MicroGrind</div>
 <p class="kicker">${esc(text.kicker)}</p>
 <h1>${esc(text.title)}</h1>
-<div class="foot"><span>${esc(FOOT[text.locale] ?? FOOT.pt)}</span><b>microgrind.app</b></div>
+<div class="foot"><span>${esc(OG_FOOT[text.locale])}</span><b>microgrind.app</b></div>
 </div>
 </body></html>`;
 }

@@ -456,7 +456,7 @@ export const pricingPages = [
     kicker: 'Planos e preços',
     h1: 'Planos e preços',
     lede:
-      'Começa com um mês grátis: escolhes já o plano que começa depois e registas um cartão. Se cancelares antes do fim, não pagas nada. Os preços e os limites são os mesmos que vês no ecrã Planos da app.',
+      'Começa com um mês grátis: escolhes já o plano que começa depois e registas um cartão. Se cancelares antes do fim, não pagas nada, mas ficas logo sem os créditos. Os preços e os limites são os mesmos que vês no ecrã Planos da app.',
     blocks: [
       { type: 'plans' },
       { type: 'h2', text: 'O que inclui cada plano' },
@@ -471,13 +471,13 @@ export const pricingPages = [
         ordered: false,
         items: [
           [{ href: featureHref('pt', 'map'), text: 'Mapa da matéria' }, { text: ': a tua disciplina em capítulos e lições, a partir do teu material.' }],
-          [{ href: featureHref('pt', 'lessons'), text: 'Lições' }, { text: ': lições curtas, pela ordem que quiseres, com um checkpoint em cada capítulo.' }],
+          [{ href: featureHref('pt', 'lessons'), text: 'Lições' }, { text: ': a matéria explicada, pela ordem que quiseres, com um checkpoint em cada capítulo.' }],
           [{ href: featureHref('pt', 'podcast'), text: 'Podcast' }, { text: ': cada capítulo explicado a duas vozes, com transcrição.' }],
           [{ href: featureHref('pt', 'flashcards'), text: 'Flashcards' }, { text: ': cartões gerados a partir dos teus tópicos.' }],
           [{ href: featureHref('pt', 'quiz'), text: 'Quizzes' }, { text: ': perguntas sobre o teu documento, com explicação.' }],
           [{ href: featureHref('pt', 'exam'), text: 'Simulação de exame' }, { text: ': com tempo, como no dia do teste, na app ou em papel.' }],
-          [{ href: featureHref('pt', 'tutor'), text: 'Tutor IA' }, { text: ': pergunta o que não percebeste, sobre a tua matéria.' }],
-          [{ href: featureHref('pt', 'agenda'), text: 'Agenda' }, { text: ': sessões curtas encaixadas no teu horário, à volta dos testes.' }],
+          [{ href: featureHref('pt', 'tutor'), text: 'Tutor IA' }, { text: ': pergunta a qualquer hora o que não percebeste, sobre a tua matéria.' }],
+          [{ href: featureHref('pt', 'agenda'), text: 'Agenda' }, { text: ': o estudo encaixado no teu horário, à volta dos testes.' }],
         ],
       },
       {
@@ -527,7 +527,7 @@ export const pricingPages = [
     kicker: 'Plans and pricing',
     h1: 'Plans and pricing',
     lede:
-      'Start with a free month: you choose now the plan that starts afterwards and add a card. If you cancel before it ends, you pay nothing. Prices and limits are the same ones you see on the Plans screen in the app.',
+      'Start with a free month: you choose now the plan that starts afterwards and add a card. If you cancel before it ends, you pay nothing, but you can no longer use the credits. Prices and limits are the same ones you see on the Plans screen in the app.',
     blocks: [
       { type: 'plans' },
       { type: 'h2', text: 'What each plan includes' },
@@ -542,13 +542,13 @@ export const pricingPages = [
         ordered: false,
         items: [
           [{ href: featureHref('en', 'map'), text: 'Subject Map' }, { text: ': your subject in chapters and lessons, from your own material.' }],
-          [{ href: featureHref('en', 'lessons'), text: 'Lessons' }, { text: ': short lessons, in any order, with a checkpoint for each chapter.' }],
+          [{ href: featureHref('en', 'lessons'), text: 'Lessons' }, { text: ': the material explained, in any order, with a checkpoint for each chapter.' }],
           [{ href: featureHref('en', 'podcast'), text: 'Podcast' }, { text: ': each chapter talked through by two voices, with a transcript.' }],
           [{ href: featureHref('en', 'flashcards'), text: 'Flashcards' }, { text: ': cards built from your topics.' }],
           [{ href: featureHref('en', 'quiz'), text: 'Quizzes' }, { text: ': questions about your document, with explanations.' }],
           [{ href: featureHref('en', 'exam'), text: 'Mock exams' }, { text: ': against the clock, like on test day, in the app or on paper.' }],
-          [{ href: featureHref('en', 'tutor'), text: 'AI Tutor' }, { text: ': ask about whatever didn’t click, on your material.' }],
-          [{ href: featureHref('en', 'agenda'), text: 'Agenda' }, { text: ': short sessions fitted into your timetable, around your tests.' }],
+          [{ href: featureHref('en', 'tutor'), text: 'AI Tutor' }, { text: ': ask at any hour about whatever didn’t click, on your material.' }],
+          [{ href: featureHref('en', 'agenda'), text: 'Agenda' }, { text: ': study fitted into your timetable, around your tests.' }],
         ],
       },
       {

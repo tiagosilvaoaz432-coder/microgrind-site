@@ -13,10 +13,12 @@
  * Also on 12 Dec 2026 the demos moved from school subjects (Biologia, História, Física) to harder university ones —
  * Microeconomia, Direito Penal and Engenharia Aeroespacial — so it is clear at a glance that the app is for higher
  * education and copes with difficult material (Tiago). The subject content in the demos is accurate, not filler.
+ * On 30 Dec 2026 the headline moved from «short sessions» to studying the whole subject, «da sebenta ao exame» (Tiago),
+ * and the card about places near the faculty gave its place to written answers, the proof of studying in depth.
  * Demo data is fictional and every demo is labelled as an illustration.
  * No statistics, testimonials, ratings or grade guarantees. Prices come from plans.mjs.
  */
-import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ } from './content.mjs';
+import { DEFINITION, FILES_FAQ, MIND_MAP_FAQ, SLOGAN } from './content.mjs';
 import { AE_FAQ } from './partners.mjs';
 import { cheapestBilled, cheapestMonthlyCents, euros } from './plans.mjs';
 import { PODCAST_MINUTES, RANKINGS_ON, STREAK_DAY_MINUTES } from '../lib/app-limits.mjs';
@@ -32,23 +34,23 @@ export const HOME_COPY = {
     lang: 'pt-PT',
     path: '/',
     otherPath: '/en/',
-    title: 'MicroGrind — App de estudo: mapa da matéria e sessões curtas',
-    ogAlt: 'MicroGrind. Sessões curtas. Progresso real.',
+    title: 'MicroGrind — App de estudo com IA: da sebenta ao exame',
+    ogAlt: `MicroGrind. ${SLOGAN.pt}`,
     demoTag: 'Demo ilustrativa',
     demoData: 'Demo · dados fictícios',
     hero: {
-      slogan: 'Sessões curtas. Progresso real.',
-      h1a: 'Primeiro, o mapa da tua matéria.',
-      h1b: 'Depois, sessões curtas.',
+      pill: 'App de estudo com IA',
+      h1a: 'Estuda a cadeira inteira,',
+      h1b: 'da sebenta ao exame.',
       lede: DEFINITION.pt,
       primary: 'Começar a estudar',
       secondary: 'Ver como funciona',
       // On the first screen of a phone, everything there is to study with (auditoria da app UX-215).
-      modes: 'Exercícios · podcasts · exames · tutor · Agenda',
+      modes: 'Tutor IA · lições · flashcards · podcasts · exames',
       support: 'Para qualquer curso do ensino superior: CTeSP, licenciatura, mestrado ou doutoramento.',
       formats: ['PDF', 'Word', 'Slides em PDF', 'Fotos dos apontamentos'],
       formatsLabel: 'Formatos que podes carregar',
-      deviceLabel: 'Demonstração animada da app: carregar a matéria, ver o mapa e estudar numa sessão curta.',
+      deviceLabel: 'Demonstração animada da app: carregar a matéria, ver o mapa e estudar.',
       stages: ['Carregar', 'Mapa', 'Sessão'],
       stagesLabel: 'Passos da demonstração',
       upload: { title: 'Nova disciplina', file: 'Micro_cap4.pdf', pages: '48 páginas', status: 'A montar o mapa…' },
@@ -126,7 +128,7 @@ export const HOME_COPY = {
       steps: [
         { h3: 'Carregas a matéria', p: 'Apontamentos, manual, sebenta ou slides das tuas cadeiras. O que já usas para estudar.' },
         { h3: 'Vês o mapa', p: 'A app organiza a tua matéria em capítulos, tópicos e conceitos para veres como os temas se ligam.' },
-        { h3: 'Estudas em sessões curtas', p: 'Estudas o mapa lição a lição ou numa sessão curta. Ao iniciares uma sessão, escolhes quantos itens queres estudar: 5, 10, 20 ou os que quiseres. Cabe no teu dia.' },
+        { h3: 'Estudas até ao exame', p: 'Lição a lição, com o tutor para as dúvidas e simulações para te testares. Ao iniciares uma sessão, escolhes quantos itens queres estudar: 5, 10, 20 ou os que quiseres.' },
       ],
     },
     features: {
@@ -136,12 +138,12 @@ export const HOME_COPY = {
       lede: 'Tudo parte do mapa da matéria. Experimenta aqui cada modo — são demos com matéria de exemplo.',
       tabsLabel: 'Modos de estudo',
       tabs: [
-        { id: 'licoes', label: 'Lições', blurb: 'Lições curtas do mapa, pela ordem que quiseres.' },
+        { id: 'licoes', label: 'Lições', blurb: 'A matéria explicada, pela ordem que quiseres.' },
         { id: 'podcast', label: 'Podcast', blurb: 'Cada capítulo explicado a duas vozes.' },
         { id: 'flashcards', label: 'Flashcards', blurb: 'Cartões gerados a partir dos teus tópicos.' },
         { id: 'quiz', label: 'Quizzes', blurb: 'Perguntas sobre o teu documento, com explicação.' },
         { id: 'exame', label: 'Simulação de exame', blurb: 'Com tempo, na app ou em papel.' },
-        { id: 'tutor', label: 'Tutor IA', blurb: 'Pergunta o que não percebeste, sobre a tua matéria.' },
+        { id: 'tutor', label: 'Tutor IA', blurb: 'Pergunta a qualquer hora o que não percebeste.' },
       ],
       lesson: {
         topic: 'Engenharia Aeroespacial · Aerodinâmica',
@@ -227,7 +229,7 @@ export const HOME_COPY = {
         RANKINGS_ON
           ? { icon: 'trophy', h3: 'Rankings do curso e da faculdade', p: 'Pontos pelo estudo de cada dia; apareces com o nome e a inicial do apelido, ou anónimo.' }
           : { icon: 'refresh', h3: 'Pontos fracos', p: 'O que mais falhas nas sessões, nos exames e nos flashcards, com perguntas para o treinares.' },
-        { icon: 'pin', h3: 'Locais perto da faculdade', p: 'Bibliotecas, cafés e reprografias à volta da faculdade, com horário e percurso.' },
+        { icon: 'quiz', h3: 'Respostas escritas', p: 'Escreves a resposta por palavras tuas e a IA avalia-a e explica o que faltou.' },
         { icon: 'camera', h3: 'Corrigir em papel', p: 'Resolves a simulação de exame em papel e fotografas as folhas para a correção.' },
         { icon: 'note', h3: 'Notas', p: 'Os teus resumos de cada disciplina, à vista no mapa, na lição e no podcast.' },
         { icon: 'edit', h3: 'Ajustar mapa', p: 'Pedes por escrito uma lição mais simples, mais exemplos ou outra ordem, e podes desfazer durante 7 dias.' },
@@ -269,7 +271,7 @@ export const HOME_COPY = {
     cta: {
       id: 'para-quem',
       kicker: 'Começa hoje',
-      h2: 'Sessões curtas. Progresso real.',
+      h2: SLOGAN.pt,
       who: 'Para quem está no ensino superior — CTeSP, licenciatura, mestrado ou doutoramento —, em qualquer curso.',
       p: `Abre a MicroGrind na web ou instala-a no telemóvel. Começa com um mês grátis, com um cartão registado; os planos pagos começam em ${FROM_PT}/mês (${BILLED_PT}).`,
       primary: 'Começar a estudar',
@@ -281,7 +283,7 @@ export const HOME_COPY = {
       side: 'Ainda tens dúvidas? Escreve-nos.',
       items: [
         { ...MIND_MAP_FAQ.pt, negation: true },
-        { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'As sessões são curtas e cabem entre aulas: ao iniciares uma sessão, escolhes quantos itens queres estudar. Uma sessão de 5 minutos já conta. Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste.' },
+        { q: 'Tenho pouco tempo e muitas disciplinas. Serve para mim?', a: 'Sim. Ao iniciares uma sessão, escolhes quantos itens queres estudar: tanto dá para dez minutos entre aulas como para uma tarde de estudo. Com a Agenda, as sessões encaixam no teu horário e repartem a matéria pelos dias que faltam até cada teste.' },
         FILES_FAQ.pt,
 
         { q: 'Quanto custa?', a: `Começas com um mês grátis: registas um cartão e só pagas depois, se não cancelares antes. Os planos pagos começam em ${FROM_PT}/mês (Plus, no anual: ${BILLED_PT}). Vê todos os preços na página Planos e como a MicroGrind se compara com outras apps de estudo na página Comparar.` },
@@ -304,22 +306,22 @@ export const HOME_COPY = {
     lang: 'en',
     path: '/en/',
     otherPath: '/',
-    title: 'MicroGrind — Study app: Subject Map and short study sessions',
-    ogAlt: 'MicroGrind. Short sessions. Real progress.',
+    title: 'MicroGrind — AI study app: from your notes to the exam',
+    ogAlt: `MicroGrind. ${SLOGAN.en}`,
     demoTag: 'Illustrative demo',
     demoData: 'Demo · sample data',
     hero: {
-      slogan: 'Short sessions. Real progress.',
-      h1a: 'First, a map of your course material.',
-      h1b: 'Then, short sessions.',
+      pill: 'AI study app',
+      h1a: 'Study the whole subject,',
+      h1b: 'from your notes to the exam.',
       lede: DEFINITION.en,
       primary: 'Start studying',
       secondary: 'See how it works',
-      modes: 'Exercises · podcasts · mock exams · tutor · Agenda',
+      modes: 'AI tutor · lessons · flashcards · podcasts · exams',
       support: 'For any course in higher education, from bachelor’s to doctorate.',
       formats: ['PDF', 'Word', 'Slides as PDF', 'Photos of your notes'],
       formatsLabel: 'Formats you can upload',
-      deviceLabel: 'Animated demo of the app: upload your material, see the map and study in a short session.',
+      deviceLabel: 'Animated demo of the app: upload your material, see the map and study.',
       stages: ['Upload', 'Map', 'Session'],
       stagesLabel: 'Demo steps',
       upload: { title: 'New subject', file: 'Micro_ch4.pdf', pages: '48 pages', status: 'Building your map…' },
@@ -397,7 +399,7 @@ export const HOME_COPY = {
       steps: [
         { h3: 'Upload your material', p: 'Notes, textbook or slides from your course units. What you already use to study.' },
         { h3: 'See your Subject Map', p: 'The app organises your material into chapters, topics and concepts so you can see how they connect.' },
-        { h3: 'Study in short sessions', p: 'Work through your map lesson by lesson, or in a short session. When you start a session, you choose how many items to study: 5, 10, 20 or your own number. It fits your day.' },
+        { h3: 'Study right up to the exam', p: 'Lesson by lesson, with the tutor for your doubts and mock exams to test yourself. When you start a session, you choose how many items to study: 5, 10, 20 or your own number.' },
       ],
     },
     features: {
@@ -407,12 +409,12 @@ export const HOME_COPY = {
       lede: 'Everything starts from your Subject Map. Try each mode here — these are demos with sample material.',
       tabsLabel: 'Study modes',
       tabs: [
-        { id: 'licoes', label: 'Lessons', blurb: 'Short map lessons, in any order.' },
+        { id: 'licoes', label: 'Lessons', blurb: 'The material explained, in any order.' },
         { id: 'podcast', label: 'Podcast', blurb: 'Each chapter talked through by two voices.' },
         { id: 'flashcards', label: 'Flashcards', blurb: 'Cards built from your topics.' },
         { id: 'quiz', label: 'Quizzes', blurb: 'Questions about your document, with explanations.' },
         { id: 'exame', label: 'Mock exams', blurb: 'Against the clock, in the app or on paper.' },
-        { id: 'tutor', label: 'AI Tutor', blurb: 'Ask about whatever didn’t click, on your material.' },
+        { id: 'tutor', label: 'AI Tutor', blurb: 'Ask at any hour about whatever didn’t click.' },
       ],
       lesson: {
         topic: 'Aerospace Engineering · Aerodynamics',
@@ -498,7 +500,7 @@ export const HOME_COPY = {
         RANKINGS_ON
           ? { icon: 'trophy', h3: 'Course and faculty rankings', p: 'Points for each day’s study; you appear with your first name and last initial, or anonymously.' }
           : { icon: 'refresh', h3: 'Weak points', p: 'What you miss most in your sessions, exams and flashcards, with questions to practise it.' },
-        { icon: 'pin', h3: 'Places near your faculty', p: 'Libraries, cafés and copy shops around your faculty, with opening hours and directions.' },
+        { icon: 'quiz', h3: 'Written answers', p: 'Write the answer in your own words and the AI assesses it and explains what was missing.' },
         { icon: 'camera', h3: 'Mark my paper', p: 'Answer a mock exam on paper and photograph your sheets to get it marked.' },
         { icon: 'note', h3: 'Notes', p: 'Your own summaries for each subject, at hand on the map, in lessons and in the podcast.' },
         { icon: 'edit', h3: 'Adjust map', p: 'Ask in writing for a simpler lesson, more examples or a different order, and undo for 7 days.' },
@@ -540,7 +542,7 @@ export const HOME_COPY = {
     cta: {
       id: 'who-it-is-for',
       kicker: 'Start today',
-      h2: 'Short sessions. Real progress.',
+      h2: SLOGAN.en,
       who: 'For students in higher education, from short-cycle courses to doctorates, whatever you study.',
       p: `Open MicroGrind on the web or install it on your phone. Start with a free month, with a card on file; paid plans start at ${FROM_EN}/month (${BILLED_EN}).`,
       primary: 'Start studying',
@@ -552,7 +554,7 @@ export const HOME_COPY = {
       side: 'Still have questions? Write to us.',
       items: [
         { ...MIND_MAP_FAQ.en, negation: true },
-        { q: 'I have little time and several subjects to study. Is this for me?', a: 'Sessions are short and fit between classes: when you start a session, you choose how many items to study. A 5-minute session already counts. With the Agenda, sessions fit around your timetable and spread the material over the days left before each test.' },
+        { q: 'I have little time and several subjects to study. Is this for me?', a: 'Yes. When you start a session, you choose how many items to study: it works for ten minutes between classes and for an afternoon of study. With the Agenda, sessions fit around your timetable and spread the material over the days left before each test.' },
         FILES_FAQ.en,
 
         { q: 'How much does it cost?', a: `You start with a free month: you add a card and only pay afterwards, unless you cancel before. Paid plans start at ${FROM_EN}/month (Plus: ${BILLED_EN}). See every price on the Pricing page and how MicroGrind compares with other study apps on the Compare page.` },

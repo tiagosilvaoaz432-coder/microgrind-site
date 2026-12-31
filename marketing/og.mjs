@@ -45,13 +45,19 @@ function decode(text) {
     .trim();
 }
 
+/** The line at the foot of every image. */
+export const OG_FOOT = {
+  pt: 'Lições, tutor IA, flashcards e simulações de exame.',
+  en: 'Lessons, AI tutor, flashcards and mock exams.',
+};
+
 /** What a page's image shows: section (first kicker), heading (h1) and language. */
 export function ogText(path, html) {
   // The homepage h1 starts with the brand (span.h1-brand), which the image already shows.
   const h1 = html.replace(/<span class="(?:h1-brand|visually-hidden)">[\s\S]*?<\/span>/g, '').match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   const kicker = html.match(/<p class="kicker">([\s\S]*?)<\/p>/);
   const locale = /<html lang="en"/.test(html) ? 'en' : 'pt';
-  const home = locale === 'en' ? 'Study app' : 'App de estudo';
+  const home = locale === 'en' ? 'AI study app' : 'App de estudo com IA';
   return {
     key: ogKey(path),
     locale,
@@ -61,7 +67,7 @@ export function ogText(path, html) {
 }
 
 export function ogTextHash(text) {
-  return createHash('sha256').update(JSON.stringify([text.locale, text.kicker, text.title])).digest('hex').slice(0, 12);
+  return createHash('sha256').update(JSON.stringify([text.locale, text.kicker, text.title, OG_FOOT[text.locale]])).digest('hex').slice(0, 12);
 }
 
 export function readOgManifest() {
