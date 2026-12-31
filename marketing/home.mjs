@@ -111,6 +111,7 @@ ${deviceChapter}
 </div>`;
 }
 
+/** The buttons come right after the heading: under the text, the cookie banner covered them on a first visit (31/12/2026). */
 function hero(c) {
   const h = c.hero;
   const formats = h.formats.map((f) => `<li>${esc(f)}</li>`).join('');
@@ -127,12 +128,12 @@ function hero(c) {
 <div class="mg-hero-copy">
 <p class="slogan mg-pill" data-reveal="rise"><span class="mg-pulse" aria-hidden="true"></span>${esc(h.pill)}</p>
 <h1 class="mg-h1"><span class="h1-brand">MicroGrind</span> <span class="h1-a" data-reveal="line" style="--d:80ms">${esc(h.h1a)}</span> <span class="h1-b" data-reveal="line" style="--d:220ms">${esc(h.h1b)}</span></h1>
-<p class="mg-hero-modes" data-reveal="rise" style="--d:300ms">${esc(h.modes)}</p>
-<p class="lede" data-reveal="rise" style="--d:360ms">${esc(h.lede)}</p>
-<div class="hero-actions" data-reveal="rise" style="--d:480ms">
+<div class="hero-actions" data-reveal="rise" style="--d:300ms">
 <a class="btn btn-lg btn-shine" href="${WEB_APP}" data-magnetic>${esc(h.primary)}${I.arrow}</a>
 <a class="btn btn-lg btn-ghost" href="#${c.how.id}">${esc(h.secondary)}${I.down}</a>
 </div>
+<p class="mg-hero-modes" data-reveal="rise" style="--d:380ms">${esc(h.modes)}</p>
+<p class="lede" data-reveal="rise" style="--d:440ms">${esc(h.lede)}</p>
 <p class="support" data-reveal="rise" style="--d:560ms">${esc(h.support)}</p>
 <ul class="mg-formats" aria-label="${esc(h.formatsLabel)}" data-reveal="rise" style="--d:640ms">${formats}</ul>
 </div>

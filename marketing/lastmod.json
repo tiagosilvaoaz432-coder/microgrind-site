@@ -1,11 +1,11 @@
 {
   "/": {
-    "hash": "fd7779681c4f237c",
+    "hash": "d9a5158e60fd7274",
     "date": "2026-12-31",
     "head": "5c69f034e4804222"
   },
   "/comparar/": {
-    "hash": "8d1c9f491e522db5",
+    "hash": "e7ae41ca5864ba63",
     "date": "2026-12-31",
     "head": "8f3bb5a33e5fe315"
   },
@@ -15,22 +15,22 @@
     "head": "2c5f622a481b5f5c"
   },
   "/en/": {
-    "hash": "07d1c8441300d8c9",
+    "hash": "b3a6294492baedc0",
     "date": "2026-12-31",
     "head": "f0e627831b4dda6d"
   },
   "/en/about/": {
-    "hash": "c671d681959ac2b5",
+    "hash": "68325656a225e792",
     "date": "2026-12-31",
     "head": "d88c20aa46160b5d"
   },
   "/en/ai-tutor/": {
-    "hash": "55078b9eb0bd3df4",
+    "hash": "7bea175eefb25087",
     "date": "2026-12-31",
     "head": "8099843880449d44"
   },
   "/en/compare/": {
-    "hash": "c1ef2c3e4cd37834",
+    "hash": "af8c574673f39136",
     "date": "2026-12-31",
     "head": "1e90bca1ab8b4700"
   },
@@ -40,22 +40,22 @@
     "head": "14309bfc4d14496b"
   },
   "/en/flashcards/": {
-    "hash": "f842054a588c06a2",
+    "hash": "6e179d3177540c3a",
     "date": "2026-12-31",
     "head": "6f82fb6761726b8f"
   },
   "/en/install/": {
-    "hash": "1a68228aa90b6e11",
+    "hash": "bee9be10310a2c8e",
     "date": "2026-12-31",
     "head": "ff396798f4173c61"
   },
   "/en/mock-exams/": {
-    "hash": "fad48f75760e57e3",
+    "hash": "4333f6ba86206d66",
     "date": "2026-12-31",
     "head": "3b7cdb41eb052ea7"
   },
   "/en/pricing/": {
-    "hash": "3c5f08f58c7c6368",
+    "hash": "7daabcd01dbe421a",
     "date": "2026-12-31",
     "head": "cff391c2d08fbd63"
   },
@@ -65,157 +65,157 @@
     "head": "9a03191afa42152f"
   },
   "/en/study-from-pdf/": {
-    "hash": "3a1ed283318b69af",
+    "hash": "e21296c854cba2ec",
     "date": "2026-12-31",
     "head": "daf90fa509a02c06"
   },
   "/en/study/": {
-    "hash": "d125ab164aa08917",
+    "hash": "767ff0a997480979",
     "date": "2026-12-31",
     "head": "c2dcf4c40e64b9c7"
   },
   "/en/study/anatomy/": {
-    "hash": "4387ea8c4db87863",
+    "hash": "72a78db1915cce33",
     "date": "2026-12-31",
     "head": "7a598b25e458bf86"
   },
   "/en/study/biochemistry/": {
-    "hash": "0affc50253f8aea3",
+    "hash": "5337547a65ac4bde",
     "date": "2026-12-31",
     "head": "33e045a443ca82be"
   },
   "/en/study/calculus/": {
-    "hash": "fcc1eb5c7461af46",
+    "hash": "cf89d9393e02adc7",
     "date": "2026-12-31",
     "head": "93873882a480b318"
   },
   "/en/study/economics/": {
-    "hash": "c9211e2bbccce34a",
+    "hash": "958736c4f5510770",
     "date": "2026-12-31",
     "head": "019faf109022df60"
   },
   "/en/study/statistics/": {
-    "hash": "82458f12d02ef1cc",
+    "hash": "b87beec83289943d",
     "date": "2026-12-31",
     "head": "d3717a857fcac37f"
   },
   "/en/subject-map/": {
-    "hash": "ecc98cd42f300c81",
+    "hash": "d19b76260eeee714",
     "date": "2026-12-31",
     "head": "54708a65ba9d2f00"
   },
   "/estudar-sebenta/": {
-    "hash": "f8d6b03b58c5865e",
+    "hash": "e101f69983c42c4c",
     "date": "2026-12-31",
     "head": "3dfa69f568c65d31"
   },
   "/estudar/": {
-    "hash": "04cbe1c3069d92b1",
+    "hash": "f123aed1147be58b",
     "date": "2026-12-31",
     "head": "f2cb98d888aea5b2"
   },
   "/estudar/anatomia/": {
-    "hash": "3ff7af8e9ef48ce4",
+    "hash": "da77071f0f643334",
     "date": "2026-12-31",
     "head": "225356a8f8d88ce4"
   },
   "/estudar/apps-para-estudar/": {
-    "hash": "215192b001702fe1",
+    "hash": "fe223d47d02971b3",
     "date": "2026-12-31",
     "head": "d5b290575f68be5a"
   },
   "/estudar/biologia-geologia/": {
-    "hash": "af9b133d5f51479a",
+    "hash": "1e3edcd0872dcfd1",
     "date": "2026-12-31",
     "head": "73ef3a0aeaa15d45"
   },
   "/estudar/bioquimica/": {
-    "hash": "4d04a17bb19716ac",
+    "hash": "a6bc4b647dafdd0b",
     "date": "2026-12-31",
     "head": "65cdb694fa4ab157"
   },
   "/estudar/calculo/": {
-    "hash": "51e45fb3f45b86f5",
+    "hash": "c77a3e93ec6e8ef0",
     "date": "2026-12-31",
     "head": "85c64b4c1bcbbae8"
   },
   "/estudar/contabilidade/": {
-    "hash": "635354122f7088c6",
+    "hash": "77ae95ec93bd2e04",
     "date": "2026-12-31",
     "head": "a28ea401e1cbd60b"
   },
   "/estudar/direito-civil/": {
-    "hash": "9baefd530b4fe64e",
+    "hash": "6904da91b26617c9",
     "date": "2026-12-31",
     "head": "78dcc8efdcd19131"
   },
   "/estudar/direito-constitucional/": {
-    "hash": "93ec8822a5626f13",
+    "hash": "97614b52567b8421",
     "date": "2026-12-31",
     "head": "fbbcd5508ac9e1a9"
   },
   "/estudar/direito-penal/": {
-    "hash": "2b8429e78c9c7a6c",
+    "hash": "0a55c4958e6688b2",
     "date": "2026-12-31",
     "head": "24e01b4dab136139"
   },
   "/estudar/economia/": {
-    "hash": "7a4dd79b5dc90df4",
+    "hash": "b28ff2fe3129e850",
     "date": "2026-12-31",
     "head": "247b33eb49569539"
   },
   "/estudar/estatistica/": {
-    "hash": "4e61fcf02a139dc2",
+    "hash": "87f3b01e7e7e921d",
     "date": "2026-12-31",
     "head": "f397e760366ad3a8"
   },
   "/estudar/exames-da-faculdade/": {
-    "hash": "6e64a14cb74c9102",
+    "hash": "814b3c0d1c5ef0c3",
     "date": "2026-12-31",
     "head": "29a4bfdc83f6dadd"
   },
   "/estudar/fisica-quimica/": {
-    "hash": "e574761f6b49cf40",
+    "hash": "9878237c5b73a217",
     "date": "2026-12-31",
     "head": "8484b72ae28a5532"
   },
   "/estudar/historia/": {
-    "hash": "e50ae0c68a6042ef",
+    "hash": "9de86c69d8dcbe60",
     "date": "2026-12-31",
     "head": "da0e1087e97da3cf"
   },
   "/estudar/matematica/": {
-    "hash": "845c9e5eabe894ac",
+    "hash": "c40f697a07ce755c",
     "date": "2026-12-31",
     "head": "f7681e139ca00285"
   },
   "/estudar/portugues/": {
-    "hash": "7a888f5e7d92a806",
+    "hash": "427d5faf83160e42",
     "date": "2026-12-31",
     "head": "80fb9f7ece4b57ea"
   },
   "/estudar/sebenta-de-200-paginas/": {
-    "hash": "3aac790433bedd9d",
+    "hash": "76c0c6ca3da9a237",
     "date": "2026-12-31",
     "head": "a4ae8beb5848d143"
   },
   "/flashcards/": {
-    "hash": "35f240cea8d70bdc",
+    "hash": "f58ce8b5de4c3b1b",
     "date": "2026-12-31",
     "head": "265278b347ebd790"
   },
   "/instalar/": {
-    "hash": "2ebf4bf27d8c5d3b",
+    "hash": "05c176b9df1ea01a",
     "date": "2026-12-31",
     "head": "443614f3c840931b"
   },
   "/mapa-da-materia/": {
-    "hash": "a6c9d4868845cc42",
+    "hash": "f3957b0b23f7b2c1",
     "date": "2026-12-31",
     "head": "78291436f8772596"
   },
   "/planos/": {
-    "hash": "5eb579cb005e5b8f",
+    "hash": "6b14bc3e4a244b3c",
     "date": "2026-12-31",
     "head": "d443a9c7f7eb5274"
   },
@@ -225,17 +225,17 @@
     "head": "5e63cd8c0448f415"
   },
   "/simulacao-de-exame/": {
-    "hash": "7130d95a3b797a97",
+    "hash": "a663b4a29883e647",
     "date": "2026-12-31",
     "head": "dec11c934eee8c7a"
   },
   "/sobre/": {
-    "hash": "4279da2c6b135927",
+    "hash": "b4ad423a35fd0af8",
     "date": "2026-12-31",
     "head": "df2a0df1f2d9cef1"
   },
   "/tutor-ia/": {
-    "hash": "3e036e666449468e",
+    "hash": "72c8c56f97474861",
     "date": "2026-12-31",
     "head": "60f0c04ab53f1629"
   }

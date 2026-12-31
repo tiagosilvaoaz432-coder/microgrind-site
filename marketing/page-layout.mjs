@@ -127,18 +127,22 @@ export function pageHero(page, { h1Attr = '', ledeAttr = '', updated = '' } = {}
     kind === 'legal'
         ? ''
         : `<a class="btn btn-ghost" href="${CHROME[page.locale].home}#${page.locale === 'en' ? 'how-it-works' : 'como-funciona'}">${esc(t.how)}</a>`;
+  const first = page.start
+    ? `<a class="btn" href="${WEB_APP}" data-magnetic>${esc(page.start.primary)}${ARROW}</a>`
+    : `<button class="btn js-install" type="button" data-magnetic>${esc(t.install)}${ARROW}</button>`;
+  const note = page.start ? `<p class="ph-note" data-reveal="rise" style="--d:320ms">${esc(page.start.note)}</p>` : '';
   const art = visual(page);
   const lede = page.lede ? `<p class="lede"${ledeAttr} data-reveal="rise" style="--d:160ms">${esc(page.lede)}</p>` : '';
-  return `<header class="ph${art ? '' : ' is-plain'} ph-kind-${kind}">
+  return `<header class="ph${art ? '' : ' is-plain'}${page.start?.compact ? ' is-compact' : ''} ph-kind-${kind}">
 <div class="ph-bg" aria-hidden="true"><div class="mg-aurora mg-aurora-a"></div><div class="mg-aurora mg-aurora-b"></div><div class="mg-grid-paper"></div></div>
 <div class="wrap ph-grid">
 <div class="ph-copy">
 <nav class="ph-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav>
-<p class="kicker">${esc(page.kicker)}</p>
-<h1${h1Attr}>${esc(page.h1)}</h1>
+${page.start?.compact ? '' : `<p class="kicker">${esc(page.kicker)}</p>
+`}<h1${h1Attr}>${esc(page.h1)}</h1>
 ${updated}${lede}
-<div class="hero-actions" data-reveal="rise" style="--d:260ms"><button class="btn js-install" type="button" data-magnetic>${esc(t.install)}${ARROW}</button>${second}</div>
-</div>
+<div class="hero-actions" data-reveal="rise" style="--d:260ms">${first}${second}</div>
+${note}</div>
 ${art ? `<div class="ph-visual" data-reveal="device" style="--d:150ms">${art}</div>` : ''}
 </div>
 </header>`;
