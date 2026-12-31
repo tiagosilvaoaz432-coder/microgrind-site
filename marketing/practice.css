@@ -96,7 +96,7 @@
 .sg-full { margin: -24px 0 0; }
 .sg-full a, .pq-hub > p a { color: var(--blue-2); }
 .sg-muted { color: var(--ink-3); font-size: 0.9rem; }
-@media (max-width: 560px) { .sg-plan li { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 560px) { .sg-plan li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
 /* General guides (/estudar/exames-da-faculdade/ and the others in study/general.mjs) */
 /* The table is wider than a phone: without this it stretches the whole column instead of scrolling. */

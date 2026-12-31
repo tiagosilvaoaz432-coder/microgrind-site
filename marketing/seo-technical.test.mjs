@@ -44,6 +44,15 @@ test('minifyCss keeps meaning and drops only safe whitespace', () => {
   assert.equal(minifyCss('.a { --g: url("data:a  b"); }'), '.a{--g: url("data:a  b")}');
 });
 
+// 31/12/2026: «1fr» alone is at least as wide as its longest word, so on every phone the map demo left its card on both sides.
+test('on a phone a single column never grows past its card, and a long button takes two lines', () => {
+  for (const file of ['mg.css', 'marketing.css', 'practice.css', 'motion.css']) {
+    assert.deepEqual(read(file).match(/[^{}]*\{[^{}]*grid-template-columns:\s*1fr\s*[;}]/g) ?? [], [], `${file}: use minmax(0, 1fr)`);
+  }
+  assert.match(read('mg.css'), /\.mx-panel\{grid-template-columns: minmax\(0, ?1fr\)[;}]/);
+  assert.match(read('mg.css'), /\.page-cta \.btn\{[^}]*white-space: normal/);
+});
+
 test('404.html is a real not-found page', () => {
   const html = read('404.html');
   assert.match(html, /<meta name="robots" content="noindex">/);
