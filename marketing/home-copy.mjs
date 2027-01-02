@@ -89,8 +89,8 @@ export const HOME_COPY = {
         checkpointDone: (score) => `Capítulo concluído! · Pontuação de ${score}%`,
         open: 'Disponível · podes fazê-la já, pela ordem que quiseres.',
         checkpointOpen: 'Disponível · o teste do capítulo, quando quiseres.',
-        outlined: 'Capítulo por gerar · toca em «Gerar este capítulo» para preparar estas lições.',
-        generate: 'Gerar este capítulo',
+        outlined: 'Por gerar · pedes uma lição ou o capítulo inteiro, e vês antes os créditos.',
+        generate: 'Gerar capítulo inteiro',
       },
       subjects: [
         {
@@ -235,7 +235,7 @@ export const HOME_COPY = {
         { icon: 'quiz', h3: 'Respostas escritas', p: 'Escreves a resposta por palavras tuas e a IA avalia-a e explica o que faltou.' },
         { icon: 'camera', h3: 'Corrigir em papel', p: 'Resolves a simulação de exame em papel e fotografas as folhas para a correção.' },
         { icon: 'note', h3: 'Notas', p: 'Os teus resumos de cada disciplina, à vista no mapa, na lição e no podcast.' },
-        { icon: 'edit', h3: 'Ajustar mapa', p: 'Pedes por escrito uma lição mais simples, mais exemplos ou outra ordem, e podes desfazer durante 7 dias.' },
+        { icon: 'lesson', h3: 'Só as lições que queres', p: 'Geras uma lição de cada vez ou um capítulo inteiro, e vês antes os créditos de IA que vais gastar.' },
       ],
     },
     agenda: {
@@ -360,8 +360,8 @@ export const HOME_COPY = {
         checkpointDone: (score) => `Chapter complete! · You scored ${score}%`,
         open: 'Available · take it now, in any order.',
         checkpointOpen: 'Available · the chapter test, whenever you like.',
-        outlined: 'Chapter not generated yet · tap “Generate this chapter” to prepare these lessons.',
-        generate: 'Generate this chapter',
+        outlined: 'Not generated yet · ask for one lesson or the whole chapter, and see the credits first.',
+        generate: 'Generate whole chapter',
       },
       subjects: [
         {
@@ -506,7 +506,7 @@ export const HOME_COPY = {
         { icon: 'quiz', h3: 'Written answers', p: 'Write the answer in your own words and the AI assesses it and explains what was missing.' },
         { icon: 'camera', h3: 'Mark my paper', p: 'Answer a mock exam on paper and photograph your sheets to get it marked.' },
         { icon: 'note', h3: 'Notes', p: 'Your own summaries for each subject, at hand on the map, in lessons and in the podcast.' },
-        { icon: 'edit', h3: 'Adjust map', p: 'Ask in writing for a simpler lesson, more examples or a different order, and undo for 7 days.' },
+        { icon: 'lesson', h3: 'Only the lessons you want', p: 'Generate one lesson at a time or a whole chapter, and see the AI credits it will use first.' },
       ],
     },
     agenda: {

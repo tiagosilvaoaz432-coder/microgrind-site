@@ -34,7 +34,6 @@ const I = {
   play: svg('<path d="M7 4.5v15l12-7.5z"></path>'),
   spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"></path>'),
   mail: svg('<rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path>'),
-  edit: svg('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path>'),
   calendar: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="m9 15 2 2 4-4"></path>'),
   headphones: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16" y="14" width="4.5" height="6.5" rx="1.6"></rect>'),
   pause: svg('<path d="M8.5 5v14M15.5 5v14"></path>'),

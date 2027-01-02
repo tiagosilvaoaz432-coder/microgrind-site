@@ -14,6 +14,9 @@ import { collidingAppFiles } from '../scripts/check-site-static.mjs';
 import {
   AE_TRIAL_CREDITS,
   EXAM_SIMULATIONS,
+  FREE_FIRST_INDEX_CHARACTERS,
+  MAP_CREDITS_PER_1000_CHARACTERS,
+  MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
   PERIOD_MONTHS,
   PLAN_CREDITS,
   PODCAST_MINUTES,
@@ -39,11 +42,15 @@ import {
   creditsPerMapPage,
   euros,
   freeIndexPages,
+  indexCreditsPerMapPage,
+  mapIndexPages,
   mapPages,
   monthlyEquivalentCents,
   periodSavingsPercent,
   planCard,
+  planMapIndexPages,
   planMapPages,
+  planMapPagesText,
   pricingPair,
   savingsPercent,
   tutorCreditsText,
@@ -374,8 +381,8 @@ try {
   assert.match(homePt, /Slides em PDF/);
   assert.match(homeEn, /Slides as PDF/);
   for (const [html, id, h3s] of [
-    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', RANKINGS_ON ? 'Rankings do curso e da faculdade' : 'Pontos fracos', 'Respostas escritas', 'Corrigir em papel', 'Notas', 'Ajustar mapa']],
-    [homeEn, 'more-features', ['Your faculty’s materials', RANKINGS_ON ? 'Course and faculty rankings' : 'Weak points', 'Written answers', 'Mark my paper', 'Notes', 'Adjust map']],
+    [homePt, 'mais-funcionalidades', ['Materiais da tua faculdade', RANKINGS_ON ? 'Rankings do curso e da faculdade' : 'Pontos fracos', 'Respostas escritas', 'Corrigir em papel', 'Notas', 'Só as lições que queres']],
+    [homeEn, 'more-features', ['Your faculty’s materials', RANKINGS_ON ? 'Course and faculty rankings' : 'Weak points', 'Written answers', 'Mark my paper', 'Notes', 'Only the lessons you want']],
   ]) {
     assert.deepEqual([...homeSection(html, id).matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), h3s.map(escapeHtml), `${id} cards`);
   }
@@ -397,10 +404,10 @@ try {
   }
 
   // Subject Map: since MicroGrind PR #322 every ready lesson and checkpoint opens in any order. The next one is only
-  // a suggestion, and a chapter not generated yet waits for «Gerar este capítulo».
+  // a suggestion. A chapter not generated yet waits for the student to ask for one lesson or for all of it.
   for (const [html, open, outlined, generate] of [
-    [homePt, 'Disponível · podes fazê-la já, pela ordem que quiseres.', 'Capítulo por gerar · toca em «Gerar este capítulo» para preparar estas lições.', 'Gerar este capítulo'],
-    [homeEn, 'Available · take it now, in any order.', 'Chapter not generated yet · tap “Generate this chapter” to prepare these lessons.', 'Generate this chapter'],
+    [homePt, 'Disponível · podes fazê-la já, pela ordem que quiseres.', 'Por gerar · pedes uma lição ou o capítulo inteiro, e vês antes os créditos.', 'Gerar capítulo inteiro'],
+    [homeEn, 'Available · take it now, in any order.', 'Not generated yet · ask for one lesson or the whole chapter, and see the credits first.', 'Generate whole chapter'],
   ]) {
     assert.doesNotMatch(html, /termina a lição anterior|lições deste capítulo primeiro|finish the lesson before this one|every lesson in this chapter first/i);
     const explorer = homeSection(html, html === homePt ? 'mapa' : 'subject-map');
@@ -558,7 +565,7 @@ try {
   assert.match(mapa, /Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo/);
   assert.match(mapa, /<h2[^>]*>Um podcast para cada capítulo<\/h2>/);
   assert.match(mapa, /duas vozes explicam a matéria em conversa/);
-  assert.match(mapa, /Ajustar mapa/);
+  assert.match(mapa, /geras uma lição de cada vez ou um capítulo inteiro/);
   assert.doesNotMatch(mapa, /5 a 25|5–25|escolhes a duração/);
   assert.doesNotMatch(mapa, /Direito Penal|irretroatividade|estrutura da cadeira|A partir dele escolhes/);
   assert.doesNotMatch(mapa, /estudantes de Direito/);
@@ -620,7 +627,7 @@ try {
   assert.match(subjectPage, /For any course/);
   assert.match(subjectPage, /a microeconomics course might be organised into supply and demand, consumer theory and market structures\. The structure comes from the material you upload, whatever your course or subject\./);
   assert.match(subjectPage, /When you start a study session, you choose how many items to study/);
-  assert.match(subjectPage, /Adjust map/);
+  assert.match(subjectPage, /generate one lesson at a time or a whole chapter/);
   assert.match(subjectPage, /lesson by lesson, in any order, with a checkpoint for each chapter/);
   assert.match(subjectPage, /<h2[^>]*>A podcast for every chapter<\/h2>/);
   assert.doesNotMatch(subjectPage, /5–25|between 5 and 25|choose (its|a) duration/);
@@ -1171,9 +1178,13 @@ try {
   assert.deepEqual(PERIODS.map((period) => periodSavingsPercent(period)), [0, 16, 23], 'saving shown on each period');
   assert.equal(bestValuePeriod(), 'year', 'Anual is the best value');
   assert.equal(DEFAULT_PERIOD, 'year', 'the page opens on Anual, like the app');
-  // PAG-10 (auditoria da app, fase 4): a page pays its index (0.6) and its chapter (7.5); on Free the first
-  // document's index is free up to ≈100 pages, so those pages pay the chapter only (the app's mapPagesForCredits).
-  assert.equal(creditsPerMapPage(), 8.1, 'a 3 000-character map page costs 8.1 credits: its index (0.6) and its chapter (7.5)');
+  // PAG-10 (auditoria da app, fase 4) with the prices of 2 Jan 2027: a page pays the chapters and the list of lessons
+  // (1.2) and its lessons (75); on Free the first document's list is free up to ≈100 pages, so those pages pay only
+  // their lessons (the app's mapPagesForCredits).
+  assert.equal(MAP_INDEX_CREDITS_PER_1000_CHARACTERS, 0.4);
+  assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, 25);
+  assert.equal(indexCreditsPerMapPage(), 1.2, 'a 3 000-character page without lessons');
+  assert.equal(creditsPerMapPage(), 76.2, 'a 3 000-character page with every lesson made');
   assert.equal(freeIndexPages(), 100, 'the free index of the first document is ≈100 pages');
   // NOVO-44 (auditoria da app, fase 4): a tutor message uses about 4.5 credits (the app's
   // TUTOR_TYPICAL_CREDITS_PER_MESSAGE and its Terms, «cerca de 4,5 créditos»), not one credit.
@@ -1187,13 +1198,20 @@ try {
   assert.deepEqual([tutorCreditsText('pt'), tutorCreditsText('en')], ['4,5', '4.5']);
   assert.deepEqual(
     Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, planMapPages(code)])),
-    { free: 130, plus: 246, pro: 493, ultra: 1234 },
-    'map pages per plan, floored like the app'
+    { free: 13, plus: 26, pro: 52, ultra: 131 },
+    'pages with every lesson made per plan, floored like the app'
   );
-  assert.equal(mapPages(2500, 300_000), 316, 'the AE trial (2 500 credits on Free): 100 pages at 7.5, the rest at 8.1');
-  assert.equal(mapPages(8.1), 1);
-  assert.equal(mapPages(8), 0);
-  assert.equal(mapPages(0), 0);
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(PLAN_FACTS).map((code) => [code, planMapIndexPages(code)])),
+    { free: 933, plus: 1666, pro: 3333, ultra: 8333 },
+    'pages without lessons per plan (Free: the 100 free ones and 833 paid)'
+  );
+  assert.equal(mapPages(AE_TRIAL_CREDITS, FREE_FIRST_INDEX_CHARACTERS), 33, 'the free month with a code, with every lesson made');
+  assert.equal(mapIndexPages(AE_TRIAL_CREDITS, FREE_FIRST_INDEX_CHARACTERS), 2183, 'the free month with a code, without lessons');
+  assert.deepEqual([0, 76, 76.2, 7500].map((credits) => mapPages(credits)), [0, 0, 1, 98]);
+  assert.equal(mapPages(7575, FREE_FIRST_INDEX_CHARACTERS), 100, '100 pages on the free list at 75, and no whole page more');
+  assert.deepEqual([Number.NaN, -5, 0, 1, 1.2].map((credits) => mapIndexPages(credits)), [0, 0, 0, 0, 1]);
+  assert.equal(mapIndexPages(0, FREE_FIRST_INDEX_CHARACTERS), 0);
   // PAG-11 (D23): the amount charged next to the cheapest price per month.
   assert.deepEqual(cheapestOffer(), { code: 'plus', period: 'year', monthlyCents: 459, chargedCents: 5508 });
   assert.equal(cheapestBilled('pt'), '55,08\u00a0€ cobrados por ano');
@@ -1206,7 +1224,14 @@ try {
   assert.deepEqual(plusPt.periods.year.facts, [
     'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
     '2\u202f000 créditos de IA por mês, para o tutor, exercícios, mapas e exames',
-    'Dá para ≈ 440 mensagens do tutor ou ≈ 246 páginas de mapa',
+    {
+      text: 'Os 2\u202f000 créditos dão para uma destas opções:',
+      items: [
+        ['≈ 440 mensagens', ' do tutor'],
+        ['≈ 1\u202f666 páginas', ' de mapa sem as lições (só os capítulos e a lista das lições)'],
+        ['≈ 26 páginas', ' de mapa com todas as lições feitas'],
+      ],
+    },
     '3 simulações de exame com IA por mês',
     'Renova automaticamente todos os anos, por 55,08\u00a0€, até cancelares. Se cancelares, o acesso mantém-se até ao fim do ano pago.',
     'Os créditos de IA renovam todos os meses, não só no fim do período',
@@ -1267,15 +1292,22 @@ try {
     'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
     '1,000 AI credits in the free month (you add a card), for the tutor, exercises, maps and exams',
     'With a code: 2,500 AI credits. With or without a code, you only pay after the month, unless you cancel before',
-    'Enough for ≈ 220 tutor messages or ≈ 130 map pages',
-    'The full index of your first document uses no credits (up to ≈ 100 pages): the credits go to the chapters',
+    {
+      text: 'The 1,000 credits are enough for one of these:',
+      items: [
+        ['≈ 220 messages', ' to the tutor'],
+        ['≈ 933 pages', ' of map without the lessons (only the chapters and the list of lessons)'],
+        ['≈ 13 pages', ' of map with every lesson made'],
+      ],
+    },
+    'In your first document, the chapters and the list of lessons use no credits (up to ≈ 100 pages): the credits go to the lessons',
     'No AI exam simulations',
   ]);
   assert.ok(
-    planCard('free', 'pt').facts.includes('O índice completo do teu primeiro documento não gasta créditos (até ≈ 100 páginas): os créditos ficam para os capítulos'),
+    planCard('free', 'pt').facts.includes('No teu primeiro documento, os capítulos e a lista das lições não gastam créditos (até ≈ 100 páginas): os créditos ficam para as lições'),
     'the Free card names the free index of the first document'
   );
-  assert.ok(!planCard('plus', 'pt').facts.some((fact) => fact.includes('primeiro documento')), 'only Free has the free index');
+  assert.ok(!JSON.stringify(planCard('plus', 'pt').facts).includes('primeiro documento'), 'only Free has the free index');
   assert.deepEqual(planCard('free', 'pt').facts.slice(1, 3), [
     '1\u202f000 créditos de IA no mês grátis (registas um cartão), para o tutor, exercícios, mapas e exames',
     'Com um código: 2\u202f500 créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes',
@@ -1302,8 +1334,12 @@ try {
       `${rel} says about 4.5 credits per tutor message`
     );
     assert.ok(
-      pageText.includes(locale === 'pt' ? 'uma página de mapa cerca de 8 (o índice e o capítulo)' : 'a map page about 8 (its index and its chapter)'),
-      `${rel} says about 8 credits per map page, rounded`
+      pageText.includes(
+        locale === 'pt'
+          ? 'uma página gasta cerca de 1,2 créditos sem as lições (só os capítulos e a lista das lições, no mínimo 12 por ficheiro) e cerca de 76 com todas as lições feitas. Cada lição gasta no máximo 55'
+          : 'a page uses about 1.2 credits without the lessons (only the chapters and the list of lessons, at least 12 per file) and about 76 with every lesson made. Each lesson uses at most 55'
+      ),
+      `${rel} says what a map page and a lesson cost`
     );
     assert.ok(!/gasta 1 crédito|uses 1 credit\b|1,5 créditos|1\.5 credits|modo Rápido|Fast mode|modo avançado|advanced tutor/i.test(pageText), `${rel} no longer counts one credit per message nor names the old tutor modes`);
     const t = PLAN_COPY[locale];
@@ -1408,6 +1444,31 @@ try {
         : ['AI credits', '1,000 in the free month, or 2,500 with a code (you add a card)', '2,000 a month', '4,000 a month', '10,000 a month'],
       `${rel} AI credits row`
     );
+    // What the credits are enough for: the two numbers of map pages in two rows, one under the other.
+    const enough = rows.findIndex((row) => /^(Dão para|Enough for)/.test(row[0]));
+    assert.deepEqual(
+      rows.slice(enough, enough + 3),
+      locale === 'pt'
+        ? [
+            ['Dão para mensagens do tutor', '≈ 220', '≈ 440 por mês', '≈ 880 por mês', '≈ 2 200 por mês'],
+            ['ou páginas de mapa sem as lições (só os capítulos e a lista das lições)', '≈ 933', '≈ 1 666 por mês', '≈ 3 333 por mês', '≈ 8 333 por mês'],
+            ['ou páginas de mapa com todas as lições feitas', '≈ 13', '≈ 26 por mês', '≈ 52 por mês', '≈ 131 por mês'],
+          ]
+        : [
+            ['Enough for tutor messages', '≈ 220', '≈ 440 a month', '≈ 880 a month', '≈ 2,200 a month'],
+            ['or map pages without the lessons (only the chapters and the list of lessons)', '≈ 933', '≈ 1,666 a month', '≈ 3,333 a month', '≈ 8,333 a month'],
+            ['or map pages with every lesson made', '≈ 13', '≈ 26 a month', '≈ 52 a month', '≈ 131 a month'],
+          ],
+      `${rel} what the credits are enough for`
+    );
+    // On each card both numbers are marked up alike, one line each.
+    for (const code of PLAN_ORDER) {
+      const lines = [...cards[code].match(/<ul class="pl-choices">([\s\S]*?)<\/ul>/)[1].matchAll(/<li><b>([^<]+)<\/b>([^<]+)<\/li>/g)].map((m) => textOf(m[1] + m[2]));
+      assert.equal(lines.length, 3, `${rel} ${code} choices`);
+      assert.match(lines[1], locale === 'pt' ? /páginas de mapa sem as lições \(só os capítulos e a lista das lições\)$/ : /pages of map without the lessons \(only the chapters and the list of lessons\)$/);
+      assert.match(lines[2], locale === 'pt' ? /páginas de mapa com todas as lições feitas$/ : /pages of map with every lesson made$/);
+      assert.ok(pageText.includes(textOf(planMapPagesText(code, locale, { short: true }))), `${rel} ${code}: both numbers in the questions`);
+    }
     // Meta description, FAQ and structured data state the 2027 prices; Passe Época is not offered anywhere.
     const description = decode(html.match(/<meta name="description" content="(.*?)"/)[1]);
     assert.ok(description.length <= 160, `${rel} description has ${description.length} characters`);
@@ -1587,9 +1648,21 @@ try {
   }
   // What a 200-page sebenta costs follows the plans, and the page says who writes the list of apps.
   const longSebenta = read('estudar/sebenta-de-200-paginas/index.html');
-  assert.equal(Math.round((200 * creditsPerMapPage()) / 100) * 100, 1600, 'credits for 200 pages changed: check the copy');
-  assert.match(longSebenta, /cerca de 1 600 créditos de IA/);
-  assert.ok(longSebenta.includes(`cerca de ${planMapPages('free')} páginas de mapa`));
+  assert.equal(Math.round((200 * creditsPerMapPage()) / 100) * 100, 15_200, 'credits for 200 pages changed: check the copy');
+  assert.match(longSebenta, /só os capítulos e a lista das lições\), o mapa de 200 páginas usa cerca de 240 créditos de IA\. Com todas as lições feitas, usa cerca de 15 200, mais do que os 10 000 de um mês do Ultra/);
+  for (const code of ['free', 'plus']) assert.ok(longSebenta.includes(planMapPagesText(code, 'pt')), `the guide gives both numbers of ${code}`);
+
+  // 2 Jan 2027 (Tiago): the pages of map with lessons never appear without the pages without them, and the first is never
+  // called just «páginas de mapa». Nothing is left of the first chapter made by itself, nor of «Ajustar mapa».
+  for (const rel of builtFiles.filter((file) => file.endsWith('.html'))) {
+    const text = decode(read(rel).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    const without = (text.match(/páginas (?:de mapa )?sem as lições|pages (?:of map )?without the lessons/g) ?? []).length;
+    const withAll = (text.match(/páginas (?:de mapa )?com todas as lições feitas|pages (?:of map )?with every lesson made/g) ?? []).length;
+    assert.equal(without, withAll, `${rel}: both numbers of map pages, always together`);
+    if (without) assert.match(text, /sem as lições \(só os capítulos e a lista das lições|without the lessons \(only the chapters and the list of lessons/, `${rel}: says what a map without lessons has`);
+    assert.doesNotMatch(text, /≈ [\d\s,.]+ (?:páginas de mapa(?! sem| com todas)|map pages|pages of map(?! without| with every))/, `${rel}: pages of map without saying if they have lessons`);
+    assert.doesNotMatch(text, /Ajustar mapa|Adjust map|(?:gera|tens) logo (?:a estrutura completa e )?o primeiro capítulo|first chapter straight away/i, `${rel}: a feature that is gone`);
+  }
   assert.equal(PLAN_FACTS.free.credits, 1000);
   assert.match(read('estudar/apps-para-estudar/index.html'), /Este guia é da MicroGrind, uma das apps da lista/);
   assert.equal(readFileSync(join(siteStatic, 'estudar/index.html'), 'utf8'), studyHub, 'estudar/index.html is stale');

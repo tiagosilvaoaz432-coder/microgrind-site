@@ -165,7 +165,7 @@ export function featurePages({ webApp, filesFaq }) {
           type: 'list',
           items: [
             'Carregas a sebenta, o manual ou os slides e a app monta o mapa da matéria.',
-            'Os cartões saem dos capítulos do mapa.',
+            'Os cartões saem das lições que geras no mapa.',
             'Lês a pergunta, tentas responder de cabeça e viras o cartão.',
             'Dizes como correu: «Outra vez», «Difícil», «Bom» ou «Fácil».',
           ],
@@ -192,7 +192,7 @@ export function featurePages({ webApp, filesFaq }) {
           type: 'faq',
           title: 'Perguntas frequentes',
           items: [
-            { q: 'Rever flashcards gasta créditos de IA?', a: 'Não. O que gasta créditos é criar o mapa e os capítulos. Rever os cartões não gasta.' },
+            { q: 'Rever flashcards gasta créditos de IA?', a: 'Não. O que gasta créditos é criar o mapa e as lições. Rever os cartões não gasta.' },
             { q: 'Posso importar cartões do Anki?', a: 'Não. Os cartões saem do teu material ou são criados por ti na app.' },
             filesFaq.pt,
           ],
@@ -334,7 +334,7 @@ export function featurePages({ webApp, filesFaq }) {
           type: 'list',
           items: [
             'Upload your notes, textbook or slides and the app builds your Subject Map.',
-            'The cards come from the chapters of your map.',
+            'The cards come from the lessons you generate in your map.',
             'Read the question, try to answer from memory and flip the card.',
             'Say how it went, from having to see it again to easy.',
           ],
@@ -361,7 +361,7 @@ export function featurePages({ webApp, filesFaq }) {
           type: 'faq',
           title: 'Common questions',
           items: [
-            { q: 'Does reviewing flashcards use AI credits?', a: 'No. Building the map and its chapters uses credits. Reviewing cards does not.' },
+            { q: 'Does reviewing flashcards use AI credits?', a: 'No. Building the map and its lessons uses credits. Reviewing cards does not.' },
             { q: 'Can I import cards from Anki?', a: 'No. Cards come from your material or are written by you in the app.' },
             filesFaq.en,
           ],

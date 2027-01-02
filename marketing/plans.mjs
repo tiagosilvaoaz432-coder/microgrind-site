@@ -21,10 +21,11 @@
  * - «Melhor preço · o mais barato por mês» shows on the Pro card only, on the best-value period (Tiago, 12 Dec 2026).
  *   The app's PeriodPrice shows it on every paid plan; the period picker keeps its «Melhor preço» badge on Anual.
  * - "Enough for": ≈ tutor messages (about 4.5 credits each, TUTOR_CREDITS_PER_MESSAGE, rounded
- *   down like the app's tutorMessagesForCredits(); NOVO-44) or ≈ map pages, like the app's
- *   mapPagesForCredits() (PAG-10): a 3 000-character page pays its index (0.2 credits per 1 000 characters) and its
- *   chapter (2.5 per 1 000); on Free the index of the first document is free up to 300 000 characters (≈100 pages), so
- *   those pages pay only the chapter, and the Free card says so.
+ *   down like the app's tutorMessagesForCredits(); NOVO-44) or ≈ map pages. Pages always come as two numbers, one under
+ *   the other and alike (Tiago, 2 Jan 2027): without the lessons (only the chapters and the list of lessons, 0.4 credits
+ *   per 1 000 characters) and with every lesson made (25 more per 1 000), like the app's mapPagesForCredits() (PAG-10).
+ *   A page is 3 000 characters. On Free the index of the first document is free up to 300 000 characters (≈100 pages),
+ *   so those pages pay only their lessons, and the Free card says so. Never show one of the two without the other.
  * - AI exam simulations: EXAM_SIMULATION_ALLOWANCE in supabase/functions/_shared/ai-exam/limits.ts.
  * - The tutor has one mode, the same on every plan (19 Dec 2026): no plan sells an advanced one.
  * scripts/check-app-parity.mjs compares lib/app-limits.mjs with the app before every publish, and the test in
@@ -37,6 +38,8 @@ import {
   FREE_FIRST_INDEX_CHARACTERS,
   MAP_CREDITS_PER_1000_CHARACTERS,
   MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
+  MAP_INDEX_MIN_CREDITS,
+  MAP_LESSON_MAX_CREDITS,
   PERIOD_MONTHS,
   PRICES_2027,
   TUTOR_CREDITS_PER_MESSAGE,
@@ -55,6 +58,8 @@ export const FEATURED_PLAN = 'pro';
 /** The only card that says «Melhor preço · o mais barato por mês», on the best-value period. */
 export const BEST_VALUE_PLAN = 'pro';
 export const CHARACTERS_PER_PAGE = 3000;
+/** The same page in the words a student counts (about six characters each, spaces included). */
+const WORDS_PER_PAGE = CHARACTERS_PER_PAGE / 6;
 
 /**
  * Billing periods, in the order of the app's period picker: PERIOD_ORDER in lib/plan-catalog.logic.ts, keeping only
@@ -108,20 +113,30 @@ export function bestValuePeriod() {
   return best;
 }
 
-/** Credits the chapter of one map page uses. */
-function chapterCreditsPerMapPage() {
+/** Credits the lessons of one map page use. */
+function lessonCreditsPerMapPage() {
   return (CHARACTERS_PER_PAGE * MAP_CREDITS_PER_1000_CHARACTERS) / 1000;
 }
 
-/** Credits one map page uses: its index and its chapter (PAG-10). */
+/** Credits one page uses in a map without lessons: only the chapters and the list of lessons. */
+export function indexCreditsPerMapPage() {
+  return (CHARACTERS_PER_PAGE * MAP_INDEX_CREDITS_PER_1000_CHARACTERS) / 1000;
+}
+
+/** Credits one page uses with every lesson made: the list of lessons and the lessons (PAG-10). */
 export function creditsPerMapPage() {
-  return chapterCreditsPerMapPage() + (CHARACTERS_PER_PAGE * MAP_INDEX_CREDITS_PER_1000_CHARACTERS) / 1000;
+  return lessonCreditsPerMapPage() + indexCreditsPerMapPage();
+}
+
+/** A number as the text writes it: «1,2» in Portuguese, «1.2» in English. */
+function decimal(value, locale) {
+  const text = String(Math.round(value * 10) / 10);
+  return locale === 'en' ? text : text.replace('.', ',');
 }
 
 /** The credits of one tutor message as the text writes them: «4,5» in Portuguese, «4.5» in English. */
 export function tutorCreditsText(locale) {
-  const text = String(TUTOR_CREDITS_PER_MESSAGE);
-  return locale === 'en' ? text : text.replace('.', ',');
+  return decimal(TUTOR_CREDITS_PER_MESSAGE, locale);
 }
 
 /** ≈ pages of the free index of the first document on Free (freeFirstIndexPages() in the app). */
@@ -130,21 +145,50 @@ export function freeIndexPages() {
 }
 
 /**
- * ≈ map pages a credit pool pays for, floored like the app's mapPagesForCredits(): the pages inside a free index pay
- * only their chapter.
+ * ≈ pages with every lesson made that a credit pool pays for, floored like the app's mapPagesForCredits(): the pages
+ * inside a free index pay only their lessons.
  */
 export function mapPages(credits, freeIndexCharacters = 0) {
   if (!Number.isFinite(credits) || credits <= 0) return 0;
-  const chapter = chapterCreditsPerMapPage();
+  const lessons = lessonCreditsPerMapPage();
   const freePages = Math.max(0, Number(freeIndexCharacters) || 0) / CHARACTERS_PER_PAGE;
-  const onFreeIndex = Math.min(freePages, credits / chapter);
-  const rest = credits - onFreeIndex * chapter;
+  const onFreeIndex = Math.min(freePages, credits / lessons);
+  const rest = credits - onFreeIndex * lessons;
   return Math.floor(onFreeIndex + rest / creditsPerMapPage() + 1e-9);
 }
 
-/** ≈ map pages of a plan's credits: on Free, the first document's index is free (PAG-10). */
+/** ≈ pages in maps without lessons (the chapters and the list of lessons) a credit pool pays for, the free ones included. */
+export function mapIndexPages(credits, freeIndexCharacters = 0) {
+  if (!Number.isFinite(credits) || credits <= 0) return 0;
+  const freePages = Math.max(0, Number(freeIndexCharacters) || 0) / CHARACTERS_PER_PAGE;
+  return Math.floor(freePages + credits / indexCreditsPerMapPage() + 1e-9);
+}
+
+/** What the first document of the free month maps without using credits (PAG-10). */
+const freeIndexOf = (code) => (code === 'free' ? FREE_FIRST_INDEX_CHARACTERS : 0);
+
+/** ≈ pages of a plan's credits with every lesson made. Shown only next to planMapIndexPages(). */
 export function planMapPages(code) {
-  return mapPages(PLAN_FACTS[code].credits, code === 'free' ? FREE_FIRST_INDEX_CHARACTERS : 0);
+  return mapPages(PLAN_FACTS[code].credits, freeIndexOf(code));
+}
+
+/** ≈ pages of a plan's credits without lessons. Shown only next to planMapPages(). */
+export function planMapIndexPages(code) {
+  return mapIndexPages(PLAN_FACTS[code].credits, freeIndexOf(code));
+}
+
+/**
+ * Both numbers of a plan in one phrase, for running text: the guides, the questions and the map page. `short` leaves out
+ * what a map without lessons has, for a text that has just said it.
+ */
+export function planMapPagesText(code, locale, { short = false } = {}) {
+  const en = locale === 'en';
+  // The number never leaves its «≈» nor its «páginas» at the end of a line.
+  const pages = (n) => `≈\u00a0${count(n, locale)}\u00a0${en ? 'pages' : 'páginas'}`;
+  const only = short ? '' : en ? ' (only the chapters and the list of lessons)' : ' (só os capítulos e a lista das lições)';
+  return en
+    ? `maps of ${pages(planMapIndexPages(code))} without the lessons${only} or of ${pages(planMapPages(code))} with every lesson made`
+    : `mapas de ${pages(planMapIndexPages(code))} sem as lições${only} ou de ${pages(planMapPages(code))} com todas as lições feitas`;
 }
 
 /**
@@ -208,7 +252,7 @@ const PT = {
   taglines: {
     free: 'Para experimentar com uma disciplina.',
     plus: 'Para estudar todas as semanas.',
-    pro: 'Para várias disciplinas e mais simulações de exame.',
+    pro: 'O dobro dos créditos do Plus e mais simulações de exame.',
     ultra: 'Para quem usa muito o tutor e os mapas.',
   },
   featured: 'Mais escolhido',
@@ -242,8 +286,15 @@ const PT = {
       : `${c} créditos de IA por mês, para o tutor, exercícios, mapas e exames`,
   aeTrial: (c) => `Com um código: ${c} créditos de IA. Com ou sem código, só pagas depois do mês, se não cancelares antes`,
   tableFreeCredits: (c, ae) => `${c} no mês grátis, ou ${ae} com um código (registas um cartão)`,
-  equivalent: (m, p) => `Dá para ≈ ${m} mensagens do tutor ou ≈ ${p} páginas de mapa`,
-  freeIndex: (n) => `O índice completo do teu primeiro documento não gasta créditos (até ≈ ${n} páginas): os créditos ficam para os capítulos`, // app
+  equivalent: (c, m, index, lessons) => ({
+    text: `Os ${c} créditos dão para uma destas opções:`,
+    items: [
+      [`≈ ${m} mensagens`, ' do tutor'],
+      [`≈ ${index} páginas`, ' de mapa sem as lições (só os capítulos e a lista das lições)'],
+      [`≈ ${lessons} páginas`, ' de mapa com todas as lições feitas'],
+    ],
+  }),
+  freeIndex: (n) => `No teu primeiro documento, os capítulos e a lista das lições não gastam créditos (até ≈ ${n} páginas): os créditos ficam para as lições`, // app
   exams: (n) => (n === 0 ? 'Sem simulações de exame com IA' : `${n} ${n === 1 ? 'simulação' : 'simulações'} de exame com IA por mês`),
   base: 'Mapa da matéria, lições, flashcards, quizzes, modo exame e Agenda',
   cta: { free: 'Começar mês grátis', paid: (n) => `Escolher o ${n}` },
@@ -263,7 +314,7 @@ const EN = {
   taglines: {
     free: 'To try it with one subject.',
     plus: 'To study every week.',
-    pro: 'For several subjects and more exam simulations.',
+    pro: 'Twice the credits of Plus and more exam simulations.',
     ultra: 'For heavy use of the tutor and maps.',
   },
   featured: 'Most popular',
@@ -297,8 +348,15 @@ const EN = {
       : `${c} AI credits a month, for the tutor, exercises, maps and exams`,
   aeTrial: (c) => `With a code: ${c} AI credits. With or without a code, you only pay after the month, unless you cancel before`,
   tableFreeCredits: (c, ae) => `${c} in the free month, or ${ae} with a code (you add a card)`,
-  equivalent: (m, p) => `Enough for ≈ ${m} tutor messages or ≈ ${p} map pages`,
-  freeIndex: (n) => `The full index of your first document uses no credits (up to ≈ ${n} pages): the credits go to the chapters`, // app
+  equivalent: (c, m, index, lessons) => ({
+    text: `The ${c} credits are enough for one of these:`,
+    items: [
+      [`≈ ${m} messages`, ' to the tutor'],
+      [`≈ ${index} pages`, ' of map without the lessons (only the chapters and the list of lessons)'],
+      [`≈ ${lessons} pages`, ' of map with every lesson made'],
+    ],
+  }),
+  freeIndex: (n) => `In your first document, the chapters and the list of lessons use no credits (up to ≈ ${n} pages): the credits go to the lessons`, // app
   exams: (n) => (n === 0 ? 'No AI exam simulations' : `${n} AI exam ${n === 1 ? 'simulation' : 'simulations'} per month`),
   base: 'Subject Map, lessons, flashcards, quizzes, exam mode and the Agenda',
   cta: { free: 'Start free month', paid: (n) => `Choose ${n}` },
@@ -319,6 +377,7 @@ export const PLAN_COPY = { pt: PT, en: EN };
  * One card's text, in the order the app's plans screen lists the facts. `facts` holds what every period shares;
  * `periods` (paid plans only) holds, per billing period, the price block and the full list of facts shown when
  * that period is chosen: the shared facts, how it renews and is cancelled, and that credits still renew monthly.
+ * A fact is a string, or { text, items } for the choices the credits are enough for (each item: what stands out, the rest).
  */
 export function planCard(code, locale) {
   const t = PLAN_COPY[locale];
@@ -328,7 +387,7 @@ export function planCard(code, locale) {
     t.credits(count(p.credits, locale), p.creditWindow),
     // Free: or 2 500 credits in the free month a student association's code gives.
     ...(p.prices ? [] : [t.aeTrial(count(AE_TRIAL_CREDITS, locale))]),
-    t.equivalent(count(tutorMessages(p.credits), locale), count(planMapPages(code), locale)),
+    t.equivalent(...[p.credits, tutorMessages(p.credits), planMapIndexPages(code), planMapPages(code)].map((n) => count(n, locale))),
     t.exams(p.exams),
   ];
   // PAG-10: on Free the first document's index uses no credits, like the app's card.
@@ -388,15 +447,22 @@ function creditsRow(locale) {
   });
 }
 
-function equivalentRow(locale) {
-  return PLAN_ORDER.map((code) => {
-    const p = PLAN_FACTS[code];
-    const m = count(tutorMessages(p.credits), locale);
-    const pg = count(planMapPages(code), locale);
-    return locale === 'en'
-      ? `≈ ${m} tutor messages or ≈ ${pg} map pages`
-      : `≈ ${m} mensagens do tutor ou ≈ ${pg} páginas de mapa`;
-  });
+/** What the credits are enough for, one row per choice: the two numbers of map pages sit one under the other. */
+function equivalentRows(locale) {
+  const pt = locale === 'pt';
+  const row = (label, number) => [
+    label,
+    ...PLAN_ORDER.map((code) => {
+      const n = `≈\u00a0${count(number(code), locale)}`;
+      if (PLAN_FACTS[code].creditWindow === 'once') return n; // the column says it is the free month
+      return pt ? `${n} por mês` : `${n} a month`;
+    }),
+  ];
+  return [
+    row(pt ? 'Dão para mensagens do tutor' : 'Enough for tutor messages', (code) => tutorMessages(PLAN_FACTS[code].credits)),
+    row(pt ? 'ou páginas de mapa sem as lições (só os capítulos e a lista das lições)' : 'or map pages without the lessons (only the chapters and the list of lessons)', planMapIndexPages),
+    row(pt ? 'ou páginas de mapa com todas as lições feitas' : 'or map pages with every lesson made', planMapPages),
+  ];
 }
 
 function examRow(locale) {
@@ -431,7 +497,7 @@ function planTable(locale) {
       [link(locale, 'flashcards', 'Flashcards'), ...marks(locale, () => true)],
       [link(locale, 'quiz', 'Quizzes'), ...marks(locale, () => true)],
       [pt ? 'Créditos de IA' : 'AI credits', ...creditsRow(locale)],
-      [pt ? 'Dá para (um ou outro)' : 'Enough for (one or the other)', ...equivalentRow(locale)],
+      ...equivalentRows(locale),
       [link(locale, 'tutor', pt ? 'Tutor IA' : 'AI Tutor'), ...marks(locale, () => true)],
       [link(locale, 'exam', pt ? 'Simulações de exame com IA' : 'AI exam simulations'), ...examRow(locale)],
     ],
@@ -494,7 +560,11 @@ export const pricingPages = [
           },
           {
             q: 'O que são os créditos de IA?',
-            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos e uma página de mapa cerca de ${Math.round(creditsPerMapPage())} (o índice e o capítulo). No mês grátis, o índice do teu primeiro documento não gasta créditos, até ≈ ${freeIndexPages()} páginas. Antes de gerares um mapa, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+            a: `Um só saldo para o tutor, os exercícios, os mapas, os podcasts, os exames com IA e o assistente da Agenda. Cada pedido gasta o que custa: em média, uma mensagem do tutor gasta cerca de ${tutorCreditsText('pt')} créditos. Num mapa, uma página gasta cerca de ${decimal(indexCreditsPerMapPage(), 'pt')} créditos sem as lições (só os capítulos e a lista das lições, no mínimo ${MAP_INDEX_MIN_CREDITS} por ficheiro) e cerca de ${Math.round(creditsPerMapPage())} com todas as lições feitas. Cada lição gasta no máximo ${MAP_LESSON_MAX_CREDITS}, já com os extras dela, como o exemplo e o esquema. Os modos «Simples» e «Aprofundado» e a correção de «Explica tu» contam à parte. Antes de gerares um mapa, uma lição, um capítulo ou um podcast, a app mostra quantos créditos vai usar. Encaixar e reorganizar as sessões da Agenda não gasta créditos.`,
+          },
+          {
+            q: 'Quantas páginas de mapa dá para fazer em cada plano?',
+            a: `Depende de quantas lições gerares. Um mapa novo tem só os capítulos e a lista das lições: as lições geras tu, uma a uma ou um capítulo inteiro. Com os créditos de um mês gastos só em mapas, o Plus dá para ${planMapPagesText('plus', 'pt', { short: true })}, o Pro para ${planMapPagesText('pro', 'pt', { short: true })} e o Ultra para ${planMapPagesText('ultra', 'pt', { short: true })}. Os ${count(PLAN_FACTS.free.credits, 'pt')} créditos do mês grátis (registas um cartão) dão para ${planMapPagesText('free', 'pt', { short: true })}, já a contar com os capítulos e a lista das lições do primeiro documento, que não gastam créditos até ≈\u00a0${freeIndexPages()}\u00a0páginas. São estimativas, para páginas com cerca de ${WORDS_PER_PAGE} palavras.`,
           },
           {
             q: 'Os créditos que não uso passam para o mês seguinte?',
@@ -565,7 +635,11 @@ export const pricingPages = [
           },
           {
             q: 'What are AI credits?',
-            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits and a map page about ${Math.round(creditsPerMapPage())} (its index and its chapter). In the free month, the index of your first document uses no credits, up to about ${freeIndexPages()} pages. Before you generate a map, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+            a: `One balance for the tutor, exercises, maps, podcasts, AI exams and the Agenda assistant. Each request uses what it costs: on average, a tutor message uses about ${tutorCreditsText('en')} credits. In a map, a page uses about ${decimal(indexCreditsPerMapPage(), 'en')} credits without the lessons (only the chapters and the list of lessons, at least ${MAP_INDEX_MIN_CREDITS} per file) and about ${Math.round(creditsPerMapPage())} with every lesson made. Each lesson uses at most ${MAP_LESSON_MAX_CREDITS}, its extras included, such as the example and the diagram. The “Simple” and “In depth” versions and the check in “Explain it yourself” count separately. Before you generate a map, a lesson, a chapter or a podcast, the app shows how many credits it will use. Fitting and re-planning your Agenda sessions uses no credits.`,
+          },
+          {
+            q: 'How many map pages can I make on each plan?',
+            a: `It depends on how many lessons you generate. A new map has only the chapters and the list of lessons: you generate the lessons, one by one or a whole chapter. With a month’s credits spent only on maps, Plus is enough for ${planMapPagesText('plus', 'en', { short: true })}, Pro for ${planMapPagesText('pro', 'en', { short: true })} and Ultra for ${planMapPagesText('ultra', 'en', { short: true })}. The ${count(PLAN_FACTS.free.credits, 'en')} credits of the free month (you add a card) are enough for ${planMapPagesText('free', 'en', { short: true })}, counting the chapters and the list of lessons of the first document, which use no credits up to ≈ ${freeIndexPages()} pages. These are estimates, for pages of about ${WORDS_PER_PAGE} words.`,
           },
           {
             q: 'Do unused credits carry over to the next month?',

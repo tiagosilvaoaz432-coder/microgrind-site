@@ -1,12 +1,12 @@
 {
   "/": {
-    "hash": "d9a5158e60fd7274",
-    "date": "2026-12-31",
+    "hash": "3c774f50ed13056a",
+    "date": "2027-01-02",
     "head": "5c69f034e4804222"
   },
   "/comparar/": {
-    "hash": "e7ae41ca5864ba63",
-    "date": "2026-12-31",
+    "hash": "6212446168e3ceed",
+    "date": "2027-01-02",
     "head": "8f3bb5a33e5fe315"
   },
   "/eliminar-conta/": {
@@ -15,8 +15,8 @@
     "head": "2c5f622a481b5f5c"
   },
   "/en/": {
-    "hash": "b3a6294492baedc0",
-    "date": "2026-12-31",
+    "hash": "2ee0dc4a843fb0cc",
+    "date": "2027-01-02",
     "head": "f0e627831b4dda6d"
   },
   "/en/about/": {
@@ -30,8 +30,8 @@
     "head": "8099843880449d44"
   },
   "/en/compare/": {
-    "hash": "af8c574673f39136",
-    "date": "2026-12-31",
+    "hash": "5be52a8b3133b4e4",
+    "date": "2027-01-02",
     "head": "1e90bca1ab8b4700"
   },
   "/en/delete-account/": {
@@ -40,8 +40,8 @@
     "head": "14309bfc4d14496b"
   },
   "/en/flashcards/": {
-    "hash": "6e179d3177540c3a",
-    "date": "2026-12-31",
+    "hash": "587b300990d19142",
+    "date": "2027-01-02",
     "head": "6f82fb6761726b8f"
   },
   "/en/install/": {
@@ -55,8 +55,8 @@
     "head": "3b7cdb41eb052ea7"
   },
   "/en/pricing/": {
-    "hash": "7daabcd01dbe421a",
-    "date": "2026-12-31",
+    "hash": "dce03e1772c1bcb8",
+    "date": "2027-01-02",
     "head": "cff391c2d08fbd63"
   },
   "/en/privacy/": {
@@ -65,8 +65,8 @@
     "head": "9a03191afa42152f"
   },
   "/en/study-from-pdf/": {
-    "hash": "e21296c854cba2ec",
-    "date": "2026-12-31",
+    "hash": "bf2b515f450c1c55",
+    "date": "2027-01-02",
     "head": "daf90fa509a02c06"
   },
   "/en/study/": {
@@ -100,13 +100,13 @@
     "head": "d3717a857fcac37f"
   },
   "/en/subject-map/": {
-    "hash": "d19b76260eeee714",
-    "date": "2026-12-31",
+    "hash": "647dfe2ccc0155bf",
+    "date": "2027-01-02",
     "head": "54708a65ba9d2f00"
   },
   "/estudar-sebenta/": {
-    "hash": "e101f69983c42c4c",
-    "date": "2026-12-31",
+    "hash": "9f15e245a83e675f",
+    "date": "2027-01-02",
     "head": "3dfa69f568c65d31"
   },
   "/estudar/": {
@@ -195,13 +195,13 @@
     "head": "80fb9f7ece4b57ea"
   },
   "/estudar/sebenta-de-200-paginas/": {
-    "hash": "76c0c6ca3da9a237",
-    "date": "2026-12-31",
+    "hash": "a25fddc6aa9d72b2",
+    "date": "2027-01-02",
     "head": "a4ae8beb5848d143"
   },
   "/flashcards/": {
-    "hash": "f58ce8b5de4c3b1b",
-    "date": "2026-12-31",
+    "hash": "235ab2820afe34af",
+    "date": "2027-01-02",
     "head": "265278b347ebd790"
   },
   "/instalar/": {
@@ -210,13 +210,13 @@
     "head": "443614f3c840931b"
   },
   "/mapa-da-materia/": {
-    "hash": "f3957b0b23f7b2c1",
-    "date": "2026-12-31",
+    "hash": "3f2505f99d787af2",
+    "date": "2027-01-02",
     "head": "78291436f8772596"
   },
   "/planos/": {
-    "hash": "6b14bc3e4a244b3c",
-    "date": "2026-12-31",
+    "hash": "aa3af4a075faf7f0",
+    "date": "2027-01-02",
     "head": "d443a9c7f7eb5274"
   },
   "/privacidade/": {

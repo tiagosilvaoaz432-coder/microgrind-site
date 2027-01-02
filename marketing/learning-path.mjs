@@ -68,7 +68,7 @@ export function lessonPath(nodes, { size = 'md', interactive = false, cont = 'CO
 
 /**
  * Chapter card: header, progress bar and the path. state: 'complete' | 'active' | 'outlined' (lesson titles only:
- * the student generates the chapter when they get there, with «Gerar este capítulo» on top, like the app).
+ * the student generates the chapter when they get there, with «Gerar capítulo inteiro» on top, like the app).
  */
 export function chapterCard({ n, title, state, done, total, nodes, ui, size = 'md', interactive = false, beats = false, fillAttr = '' }) {
   const badge = state === 'complete' ? ICON_CHECK : String(n);
