@@ -1057,6 +1057,10 @@ html:not(.js) .pl-periods { display: none; }
 .pl-facts { display: grid; gap: 9px; margin: 6px 0 14px; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; flex: 1; }
 .pl-facts li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; color: var(--ink-2); font-size: 0.85rem; line-height: 1.4; }
 .pl-facts svg { width: 16px; height: 16px; margin-top: 2px; color: var(--good); }
+/* What the credits are enough for: one choice per line, the two numbers of map pages alike. */
+.legal .pl-choices { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.legal .pl-choices li { display: block; margin: 0; padding-left: 10px; border-left: 2px solid var(--line-2); }
+.pl-choices b { color: var(--ink); font-weight: 700; white-space: nowrap; }
 .pl-card .btn { justify-content: center; width: 100%; align-self: end; }
 .legal .pl-note { max-width: 46em; margin: 20px auto 0; color: var(--ink-3); font-size: 0.8rem; text-align: center; }
 .legal .pl-note + .pl-note { margin-top: 6px; }

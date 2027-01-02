@@ -20,7 +20,7 @@
 import { PLAN_CREDITS, PODCAST_MINUTES } from '../lib/app-limits.mjs';
 import { compareLinks, comparePages, comparePair } from './compare.mjs';
 import { FEATURE_PAIRS, featurePages } from './feature-pages.mjs';
-import { cheapestMonthlyCents, euros, pricingPages, pricingPair } from './plans.mjs';
+import { cheapestMonthlyCents, euros, planMapPagesText, pricingPages, pricingPair } from './plans.mjs';
 
 export const ORIGIN = 'https://microgrind.app';
 export const WEB_APP = 'https://microgrind.app/app/';
@@ -272,13 +272,14 @@ export const pages = [
         items: [
           'Carregas os apontamentos, o manual, a sebenta ou os slides.',
           'A app monta o mapa da matéria: tópicos, conceitos, definições e relações.',
+          'Geras as lições que queres estudar, uma a uma ou um capítulo inteiro.',
           'Estudas o mapa lição a lição, pela ordem que quiseres, com um checkpoint em cada capítulo, ou em sessões em que escolhes quantos itens queres estudar.',
         ],
       },
-      { type: 'h2', text: 'Capítulos quando quiseres e ajustes ao mapa' },
+      { type: 'h2', text: 'Geras só as lições que queres' },
       {
         type: 'p',
-        text: 'O mapa gera logo a estrutura completa e o primeiro capítulo. Os outros geras quando lá chegares, e vês antes os créditos de IA que vão usar. Se quiseres mudar alguma coisa, usas «Ajustar mapa»: pedes por escrito uma lição mais simples, mais exemplos, outra ordem ou dividir e juntar capítulos, vês as alterações antes de aplicar e podes desfazer durante 7 dias.',
+        text: `Primeiro tens a estrutura completa: os capítulos e a lista das lições. Depois geras uma lição de cada vez ou um capítulo inteiro, quando lá chegares, e vês antes os créditos de IA que vais gastar. São as lições que mais gastam: os créditos de um mês do Plus dão para ${planMapPagesText('plus', 'pt')}.`,
       },
       { type: 'h2', text: 'Um podcast para cada capítulo' },
       {
@@ -314,6 +315,7 @@ export const pages = [
         items: [
           'Carregas o ficheiro: PDF, Word, texto ou uma fotografia dos apontamentos.',
           'Vês o mapa da matéria.',
+          'Geras as lições que queres estudar, uma a uma ou um capítulo inteiro.',
           'Estudas a matéria organizada no mapa, lição a lição.',
           'Tiras dúvidas com o tutor IA, que responde a partir do teu documento.',
           'Treinas com perguntas e flashcards: escolhes quantos itens queres estudar.',
@@ -447,10 +449,10 @@ export const pages = [
         type: 'p',
         text: 'The Subject Map organises your material into topics and concepts for study. You work through it lesson by lesson, in any order, with a checkpoint for each chapter, or in sessions where you choose how many items to study.',
       },
-      { type: 'h2', text: 'Chapters when you want them, and changes to the map' },
+      { type: 'h2', text: 'Generate only the lessons you want' },
       {
         type: 'p',
-        text: 'Your map gets its full structure and first chapter straight away. You generate the others when you get there, and see the AI credits they will use first. To change something, use Adjust map: ask in writing for a simpler lesson, more examples, a different order or to split and merge chapters, see the changes before applying them and undo for 7 days.',
+        text: `First you get the full structure: the chapters and the list of lessons. Then you generate one lesson at a time or a whole chapter, when you get there, and see the AI credits it will use first. The lessons are what uses the most: a month of credits on Plus is enough for ${planMapPagesText('plus', 'en')}.`,
       },
       { type: 'h2', text: 'A podcast for every chapter' },
       {
@@ -499,6 +501,7 @@ export const pages = [
         items: [
           'Upload a PDF, a Word file, text or a photo of your notes.',
           'See your Subject Map.',
+          'Generate the lessons you want to study, one by one or a whole chapter.',
           'Study the material organised in your Subject Map, lesson by lesson.',
           'Ask the AI tutor, which answers from your document.',
           'Practise with questions and flashcards: choose how many items to study.',

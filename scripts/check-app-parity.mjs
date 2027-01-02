@@ -30,6 +30,8 @@ import {
   FREE_FIRST_INDEX_CHARACTERS,
   MAP_CREDITS_PER_1000_CHARACTERS,
   MAP_INDEX_CREDITS_PER_1000_CHARACTERS,
+  MAP_INDEX_MIN_CREDITS,
+  MAP_LESSON_MAX_CREDITS,
   PERIOD_MONTHS,
   PLAN_CREDITS,
   PODCAST_MINUTES,
@@ -96,6 +98,12 @@ assert.equal(MAP_CREDITS_PER_1000_CHARACTERS, Number(mapRate[1]), 'map credits p
 const indexRate = uploadLimit.match(/export const MAP_INDEX_CREDITS_PER_THOUSAND_CHARS = (\d+(?:\.\d+)?);/);
 assert.ok(indexRate, 'MAP_INDEX_CREDITS_PER_THOUSAND_CHARS not found in lib/upload-limit.ts');
 assert.equal(MAP_INDEX_CREDITS_PER_1000_CHARACTERS, Number(indexRate[1]), 'map index credits per 1 000 characters');
+// The credits FAQ: «no mínimo 12 por ficheiro» and «uma lição gasta no máximo 55».
+const indexMin = readAppText(path.resolve(appRoot, 'lib/learning-path/map-start-cost.ts')).match(/const MIN_INDEX_CREDITS = (\d+);/);
+assert.ok(indexMin, 'MIN_INDEX_CREDITS not found in lib/learning-path/map-start-cost.ts');
+assert.equal(MAP_INDEX_MIN_CREDITS, Number(indexMin[1]), 'least credits for the index of a file');
+const mapCredits = await load('supabase/functions/_shared/map-credits.ts');
+assert.equal(MAP_LESSON_MAX_CREDITS, mapCredits.MAP_LESSON_CREDITS, 'the most a lesson costs (MAP_LESSON_CREDITS)');
 const freeIndex = uploadLimit.match(/export const FREE_FIRST_INDEX_CHARACTERS = ([\d_]+);/);
 assert.ok(freeIndex, 'FREE_FIRST_INDEX_CHARACTERS not found in lib/upload-limit.ts');
 assert.equal(FREE_FIRST_INDEX_CHARACTERS, Number(freeIndex[1].replaceAll('_', '')), 'free index of the first document (characters)');

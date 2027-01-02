@@ -104,8 +104,13 @@ function renderFaq(block) {
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>';
 
-function factItem(text, periods = '') {
-  return `<li${periods ? ` data-period="${periods}"` : ''}>${CHECK}<span>${escapeHtml(text)}</span></li>`;
+function factItem(fact, periods = '') {
+  // The choices the credits are enough for (planCard() in plans.mjs): one line each, every number alike.
+  const inner =
+    typeof fact === 'string'
+      ? `<span>${escapeHtml(fact)}</span>`
+      : `<div>${escapeHtml(fact.text)}<ul class="pl-choices">${fact.items.map(([strong, rest]) => `<li><b>${escapeHtml(strong)}</b>${escapeHtml(rest)}</li>`).join('')}</ul></div>`;
+  return `<li${periods ? ` data-period="${periods}"` : ''}>${CHECK}${inner}</li>`;
 }
 
 /**
@@ -255,8 +260,8 @@ export const APP_PRICE_RANGE = {
 export const APP_FEATURES = {
   pt: [
     'Mapa da matéria a partir dos teus apontamentos, sebenta, manual ou slides (PDF, Word, texto, fotos)',
-    'Capítulos e lições na ordem dos teus resumos, gerados quando quiseres; lições pela ordem que quiseres',
-    'Ajustar mapa: pedir alterações por escrito, com pré-visualização e desfazer',
+    'Capítulos e lista das lições na ordem dos teus resumos',
+    'Lições geradas uma a uma ou por capítulo inteiro, pela ordem que quiseres, com os créditos à vista antes de gerar',
     'Tutor IA em cada disciplina, a qualquer hora, que responde a partir dos teus ficheiros e mostra o ficheiro e a página',
     'Lições, flashcards com revisão espaçada, quizzes e respostas escritas avaliadas pela IA',
     'Simulações de exame com tempo contado; com IA, perguntas de desenvolvimento e casos práticos corrigidos',
@@ -274,8 +279,8 @@ export const APP_FEATURES = {
   ],
   en: [
     'Subject Map from your notes, course pack, textbook or slides (PDF, Word, text, photos)',
-    'Chapters and lessons in the order of your own summaries, generated when you want them; lessons in any order',
-    'Adjust map: ask for changes in writing, with a preview and undo',
+    'Chapters and the list of lessons in the order of your own summaries',
+    'Lessons generated one by one or a whole chapter at a time, in any order, with the credits shown before you generate',
     'AI Tutor for each subject, at any hour, answering from your files and showing the file and page',
     'Lessons, flashcards with spaced repetition, quizzes and AI-graded written answers',
     'Mock exams against the clock; with AI, written questions and practical cases are marked',

@@ -14,12 +14,13 @@
  * MicroGrind's numbers come from plans.mjs. What the page says about other apps was read on their official pages on
  * 29 Dec 2026; keep it to what each one is for, without prices (those are in /comparar/, with their date).
  */
-import { PLAN_FACTS, creditsPerMapPage, freeIndexPages, planMapPages } from '../plans.mjs';
+import { PLAN_FACTS, creditsPerMapPage, freeIndexPages, indexCreditsPerMapPage, planMapPagesText } from '../plans.mjs';
 
 const RESEARCH = 'https://www.aft.org/ae/fall2013/dunlosky';
 
 const credits = (value) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-/** Credits for the whole map of a 200-page document, to the nearest hundred. */
+/** Credits for the map of a 200-page document: without the lessons, and with all of them, to the nearest hundred. */
+const INDEX_200 = credits(Math.round(200 * indexCreditsPerMapPage()));
 const MAP_200 = credits(Math.round((200 * creditsPerMapPage()) / 100) * 100);
 
 const exames = {
@@ -233,7 +234,8 @@ const sebenta = {
       h2: 'Fazer isto com a MicroGrind',
       blocks: [
         { p: 'A MicroGrind é a app de estudo que faz este site, e parte deste trabalho é o que ela faz por ti. Carregas a sebenta em PDF ou Word e ela monta o [mapa da matéria](/mapa-da-materia/): a sebenta inteira em capítulos e lições. Depois estudas lição a lição, com perguntas e flashcards tirados do teu documento, e tiras dúvidas com o [tutor IA](/tutor-ia/). [Vê como funciona com a sebenta](/estudar-sebenta/).' },
-        { p: `Quanto gasta: os capítulos geram-se um a um, quando lá chegas, por isso não precisas de gastar tudo no início. O mapa completo de 200 páginas usa cerca de ${MAP_200} créditos de IA. O mês grátis (registas um cartão) tem ${credits(PLAN_FACTS.free.credits)} créditos: o índice do primeiro documento não gasta créditos até cerca de ${freeIndexPages()} páginas, e os créditos dão para cerca de ${planMapPages('free')} páginas de mapa. O Plus tem ${credits(PLAN_FACTS.plus.credits)} por mês. [Ver os planos](/planos/).` },
+        { p: `Quanto gasta: sem as lições (só os capítulos e a lista das lições), o mapa de 200 páginas usa cerca de ${INDEX_200} créditos de IA. Com todas as lições feitas, usa cerca de ${MAP_200}, mais do que os ${credits(PLAN_FACTS.ultra.credits)} de um mês do Ultra, o maior plano. Por isso não geras tudo no início: escolhes as lições dos temas que mais saem ou que não percebeste, uma a uma ou um capítulo inteiro.` },
+        { p: `O mês grátis (registas um cartão) tem ${credits(PLAN_FACTS.free.credits)} créditos, que dão para ${planMapPagesText('free', 'pt')}: no primeiro documento, os capítulos e a lista das lições não gastam créditos, até cerca de ${freeIndexPages()} páginas. O Plus tem ${credits(PLAN_FACTS.plus.credits)} por mês, que dão para ${planMapPagesText('plus', 'pt')}. [Ver os planos](/planos/).` },
       ],
     },
   ],
