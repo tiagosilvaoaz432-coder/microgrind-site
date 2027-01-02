@@ -406,8 +406,8 @@ try {
   // Subject Map: since MicroGrind PR #322 every ready lesson and checkpoint opens in any order. The next one is only
   // a suggestion. A chapter not generated yet waits for the student to ask for one lesson or for all of it.
   for (const [html, open, outlined, generate] of [
-    [homePt, 'Disponível · podes fazê-la já, pela ordem que quiseres.', 'Por gerar · pedes uma lição ou o capítulo inteiro, e vês antes os créditos.', 'Gerar este capítulo'],
-    [homeEn, 'Available · take it now, in any order.', 'Not generated yet · ask for one lesson or the whole chapter, and see the credits first.', 'Generate this chapter'],
+    [homePt, 'Disponível · podes fazê-la já, pela ordem que quiseres.', 'Por gerar · pedes uma lição ou o capítulo inteiro, e vês antes os créditos.', 'Gerar capítulo inteiro'],
+    [homeEn, 'Available · take it now, in any order.', 'Not generated yet · ask for one lesson or the whole chapter, and see the credits first.', 'Generate whole chapter'],
   ]) {
     assert.doesNotMatch(html, /termina a lição anterior|lições deste capítulo primeiro|finish the lesson before this one|every lesson in this chapter first/i);
     const explorer = homeSection(html, html === homePt ? 'mapa' : 'subject-map');

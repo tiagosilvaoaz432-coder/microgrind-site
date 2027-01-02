@@ -90,7 +90,7 @@ export const HOME_COPY = {
         open: 'Disponível · podes fazê-la já, pela ordem que quiseres.',
         checkpointOpen: 'Disponível · o teste do capítulo, quando quiseres.',
         outlined: 'Por gerar · pedes uma lição ou o capítulo inteiro, e vês antes os créditos.',
-        generate: 'Gerar este capítulo',
+        generate: 'Gerar capítulo inteiro',
       },
       subjects: [
         {
@@ -361,7 +361,7 @@ export const HOME_COPY = {
         open: 'Available · take it now, in any order.',
         checkpointOpen: 'Available · the chapter test, whenever you like.',
         outlined: 'Not generated yet · ask for one lesson or the whole chapter, and see the credits first.',
-        generate: 'Generate this chapter',
+        generate: 'Generate whole chapter',
       },
       subjects: [
         {
